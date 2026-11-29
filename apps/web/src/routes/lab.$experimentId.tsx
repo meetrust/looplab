@@ -1,10 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen } from "lucide-react";
+import { useEffect } from "react";
 import { LabView } from "@/components/labs/registry";
 import { Atlas } from "@/components/shell/atlas";
 import { Eyebrow, Note } from "@/components/ts/primitives";
 import { labById, LABS } from "@/content/labs";
 import { lessonById } from "@/content/lessons";
+import { markLabOpened } from "@/lib/progress";
 
 export const Route = createFileRoute("/lab/$experimentId")({
   loader: ({ params }) => {
@@ -22,6 +24,7 @@ function LabDetail() {
   const lesson = lessonById(lab.lesson);
   const i = LABS.findIndex((l) => l.id === id);
   const next = LABS[(i + 1) % LABS.length]!;
+  useEffect(() => markLabOpened(lab.id), [lab.id]);
   return (
     <Atlas>
       <section className="page-head">

@@ -39,7 +39,20 @@ test("预备诊断：作答后给出解析与复习建议，并持久化", async
   await q.getByRole("button", { name: /展开第 1 级提示/ }).click();
   await expect(q.getByLabel("提示")).toContainText("HINT 1");
   await page.reload({ waitUntil: "networkidle" });
+  // 重新打开时停在第一道未答的题（Q02），Q01 的结果仍可从题号回看
+  await expect(page.locator(".step-pane")).toContainText("Q02");
+  await expect(page.getByRole("button", { name: "第 1 题：矩阵维度，回答不对" })).toBeVisible();
+  await page.getByRole("button", { name: /第 1 题/ }).click();
   await expect(q.getByRole("status")).toContainText("回答不对");
+});
+
+test("预备诊断逐题切换：下一题从右进入，焦点移到新题题干", async ({ page }) => {
+  await open(page, "/");
+  await page.getByRole("button", { name: "下一题" }).click();
+  await expect(page.locator(".step-pane")).toContainText("Q02");
+  await expect(page.locator(".step-pane legend")).toBeFocused();
+  await page.getByRole("button", { name: "上一题" }).click();
+  await expect(page.locator(".step-pane")).toContainText("Q01");
 });
 
 test("提示逐级展开，答案默认折叠，查看后记录状态", async ({ page }) => {

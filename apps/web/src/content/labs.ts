@@ -13,7 +13,7 @@ export interface LabMeta {
   lesson: string;
 }
 
-/** 八个实验：数值全部由 packages/core 的确定性计算驱动，与 Python 参考实现共享 fixtures。 */
+/** 八个实验：数值全部由 packages/core 的确定性计算驱动，与 Python 参考实现共享 fixtures。颜色与配套课程一致。 */
 export const LABS: LabMeta[] = [
   {
     id: "tensor",
@@ -29,7 +29,7 @@ export const LABS: LabMeta[] = [
   {
     id: "gradient",
     no: 2,
-    c: "l6",
+    c: "l1",
     title: "Gradient Playground",
     eyebrow: "BACKPROP",
     goal: "调整 w、b、x、y，逐节点看前向值与反向梯度，再走一步梯度下降。",
@@ -95,7 +95,7 @@ export const LABS: LabMeta[] = [
   {
     id: "ablation",
     no: 8,
-    c: "l1",
+    c: "l6",
     title: "Ablation Workbench",
     eyebrow: "ABLATION",
     goal: "导入 Python 消融导出的 JSON，比较四类架构的损失、路由负载、门控分布与预算差异。",

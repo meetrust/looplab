@@ -1,5 +1,6 @@
 import { type Core2D, countLoopParams, type GateParams, type Matrix, runLoop, scalarChain, type Vec2 } from "@looplab/core";
 import { useMemo, useState } from "react";
+import { Inline } from "@/components/ts/inline";
 import { Note } from "@/components/ts/primitives";
 import { ScrollRegion } from "@/components/ts/scroll-region";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,18 @@ function Trajectory({ points, candidates }: { points: Vec2[]; candidates: Vec2[]
         横轴 s₁ · 纵轴 s₂
       </span>
     </div>
+  );
+}
+
+/** 表头里的公式：KaTeX 的 HTML 对读屏隐藏，另给一份可读文本（axe 要求表头有可辨识文字）。 */
+function MathTh({ tex, say }: { tex: string; say: string }) {
+  return (
+    <>
+      <span aria-hidden="true">
+        <Inline text={tex} />
+      </span>
+      <span className="sr-only">{say}</span>
+    </>
   );
 }
 
@@ -183,17 +196,25 @@ export function LoopLab() {
                 candidates={r.value.steps.map((s) => s.candidate)}
               />
               <p className="faint" style={{ margin: 0, fontSize: "var(--fs-2xs)" }}>
-                实心点 = 更新后的状态 S_r；空心点与虚线 = 核心给出的候选 Ŝ_r+1。这是可复算的二维教学示例，不代表真实 LLM 的隐空间轨迹。
+                <Inline text="实心点 = 更新后的状态 $S_r$；空心点与虚线 = 核心给出的候选 $\hat S_{r+1}$。这是可复算的二维教学示例，不代表真实 LLM 的隐空间轨迹。" />
               </p>
               <ScrollRegion className="tbl" label="逐轮状态表">
                 <table>
                   <thead>
                     <tr>
                       <th scope="col">轮 r</th>
-                      <th scope="col">S_r</th>
-                      <th scope="col">Ŝ_r+1 = tanh(W S_r + c)</th>
-                      <th scope="col">β_r</th>
-                      <th scope="col">S_r+1</th>
+                      <th scope="col">
+                        <MathTh tex="$S_r$" say="第 r 轮的状态 S" />
+                      </th>
+                      <th scope="col">
+                        <MathTh tex="$\hat S_{r+1}=\tanh(W S_r + c)$" say="候选状态 Ŝ = tanh(W·S + c)" />
+                      </th>
+                      <th scope="col">
+                        <MathTh tex="$\beta_r$" say="第 r 轮门控 β" />
+                      </th>
+                      <th scope="col">
+                        <MathTh tex="$S_{r+1}$" say="第 r+1 轮的状态 S" />
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -223,12 +244,22 @@ export function LoopLab() {
                   { k: "同深度不共享", v: r.value.params.unsharedTotal, unit: "= 6T + 门控" },
                 ]}
               />
-              {gateKind === "fixed" && beta === 0 && <Note title="β = 0">每轮 S_r+1 = S_r，核心的候选被完全忽略，T 轮后状态等于 S₀。</Note>}
-              {gateKind === "fixed" && beta === 1 && <Note title="β = 1">每轮 S_r+1 = Ŝ_r+1，等于把核心直接迭代 T 次，没有门控。</Note>}
+              {gateKind === "fixed" && beta === 0 && (
+                <Note title="β = 0">
+                  <Inline text="每轮 $S_{r+1}=S_r$，核心的候选被完全忽略，T 轮后状态等于 $S_0$。" />
+                </Note>
+              )}
+              {gateKind === "fixed" && beta === 1 && (
+                <Note title="β = 1">
+                  <Inline text="每轮 $S_{r+1}=\hat S_{r+1}$，等于把核心直接迭代 T 次，没有门控。" />
+                </Note>
+              )}
             </>
           )}
           <div className="card" style={{ padding: "var(--sp-4)" }}>
-            <p className="card-title">共享参数的梯度：f_w(x) = w·x 连续作用 T 次</p>
+            <p className="card-title">
+              <Inline text="共享参数的梯度：$f_w(x)=w\cdot x$ 连续作用 T 次" />
+            </p>
             <div className="grid two" style={{ gap: "var(--sp-3)" }}>
               <NumberField label="w" value={cw} min={-2} max={2} step={0.05} onChange={setCw} />
               <NumberField label="x" value={cx} min={-2} max={2} step={0.05} onChange={setCx} />

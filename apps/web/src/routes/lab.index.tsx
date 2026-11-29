@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Atlas } from "@/components/shell/atlas";
 import { TeX } from "@/components/ts/math";
-import { colorVar, Eyebrow, SectionHead } from "@/components/ts/primitives";
+import { colorVar, Eyebrow, IconTile, SectionHead } from "@/components/ts/primitives";
+import { LAB_ICON } from "@/components/ts/topic-icons";
 import { LABS } from "@/content/labs";
 import { lessonById } from "@/content/lessons";
 
@@ -23,13 +24,16 @@ function LabIndex() {
       </section>
       <section aria-labelledby="lab-list-h">
         <SectionHead idx="01" title="实验目录与目标" meta="CATALOG" id="lab-list-h" />
-        <ul className="grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul className="lab-grid4">
           {LABS.map((lab) => {
             const lesson = lessonById(lab.lesson);
             return (
               <li key={lab.id} style={{ display: "contents" }}>
                 <Link to="/lab/$experimentId" params={{ experimentId: lab.id }} className="lab-card" style={colorVar(lab.c)}>
-                  <span className="no">{String(lab.no).padStart(2, "0")}</span>
+                  <span className="lab-top">
+                    <IconTile icon={LAB_ICON[lab.id]} c={lab.c} />
+                    <span className="no">{String(lab.no).padStart(2, "0")}</span>
+                  </span>
                   <h3>{lab.title}</h3>
                   <p>{lab.goal}</p>
                   <p className="dim">

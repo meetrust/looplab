@@ -77,7 +77,7 @@ function References() {
       </section>
       <section aria-labelledby="glossary-h">
         <SectionHead idx="02" title="术语表" meta="GLOSSARY" id="glossary-h" />
-        <ScrollRegion className="tbl sticky-first" label="术语表">
+        <ScrollRegion className="tbl sticky-first" label="术语表：术语、英文与含义">
           <table>
             <thead>
               <tr>

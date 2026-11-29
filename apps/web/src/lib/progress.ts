@@ -25,6 +25,8 @@ export interface Progress {
   mastery: Record<string, LessonMastery>;
   diagnostic: { answers: Record<string, number>; hints: Record<string, number> };
   assessment: { scores: Record<string, number>; rebuilt: Record<string, boolean>; checklist: Record<string, boolean> };
+  /** 打开过的实验 → 第一次打开的时间（ISO）。v1 之后新增的可选字段，旧记录读取时补空对象，无需迁移。 */
+  labs: Record<string, string>;
 }
 
 export function emptyProgress(): Progress {
@@ -36,6 +38,7 @@ export function emptyProgress(): Progress {
     mastery: {},
     diagnostic: { answers: {}, hints: {} },
     assessment: { scores: {}, rebuilt: {}, checklist: {} },
+    labs: {},
   };
 }
 
@@ -71,6 +74,7 @@ export function migrate(raw: string | null, migrations: Record<number, Migration
   const p = { ...base, ...data } as Progress;
   p.diagnostic = { ...base.diagnostic, ...p.diagnostic };
   p.assessment = { ...base.assessment, ...p.assessment };
+  p.labs = { ...p.labs };
   return { progress: p, reset: false, migratedFrom: from === current ? null : from };
 }
 
@@ -162,4 +166,19 @@ export function lessonMastery(p: Progress, id: string): LessonMastery {
 export function ensureMastery(p: Progress, id: string): LessonMastery {
   p.mastery[id] ??= { criteria: {}, predictions: {}, drills: {} };
   return p.mastery[id]!;
+}
+
+/** 记录第一次打开某个实验；已记录过就不写入，避免每次访问都改动 updatedAt。 */
+export function markLabOpened(id: string) {
+  load();
+  if (state.labs[id]) return;
+  update((d) => {
+    d.labs[id] = new Date().toISOString();
+  });
+}
+
+/** 在事件处理或 effect 里读取当前记录（不订阅变化）；渲染中请用 useProgress。 */
+export function getProgress(): Progress {
+  load();
+  return state;
 }

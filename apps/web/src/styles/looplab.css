@@ -11,14 +11,35 @@ body {
 .app-bg {
   min-height: 100vh;
 }
+/* 标题：均衡折行，且中文只在标点或空格处断行（不把“注意力”拆成“注意 / 力”）；放不下时才任意断开 */
 h1,
 h2,
 h3,
 h4 {
   text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-p {
-  text-wrap: pretty;
+/* 正文类文字避免最后一行只剩一个字。只设 text-wrap-style：简写 text-wrap 会把 nowrap 的元素重新变成可折行 */
+p,
+li,
+td,
+th,
+dd,
+legend,
+figcaption,
+label,
+small,
+.stat > span {
+  text-wrap-style: pretty;
+}
+/* 表头同标题：中文词不拆开；术语表这类吸顶首列的行标题都很短，整行不折 */
+th {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sticky-first th[scope="row"] {
+  white-space: nowrap;
 }
 .skip {
   position: absolute;
@@ -488,6 +509,10 @@ a.act:hover {
 }
 .inline-math .katex {
   font-size: 1em;
+}
+/* 表头里的公式跟随表头颜色（琥珀） */
+th .katex {
+  color: inherit;
 }
 
 /* 代码块：基于 Tight Surface .term */

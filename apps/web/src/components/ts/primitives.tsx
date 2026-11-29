@@ -1,5 +1,5 @@
 /** Tight Surface 原生内容组件（React 写法，类名与 bundle.css 一致）。 */
-import { ArrowUp, ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, CircleAlert, Info, type LucideIcon, TriangleAlert, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
 export type DataColor = "l0" | "l1" | "l2" | "l3" | "l4" | "l5" | "l6" | "l7";
@@ -14,6 +14,7 @@ export function SectionHead({
   meta,
   id,
   level = 2,
+  variant = "bar",
 }: {
   idx: string;
   title: string;
@@ -21,8 +22,24 @@ export function SectionHead({
   meta?: string;
   id?: string;
   level?: 2 | 3;
+  /** big：首页用的 .sec-head（88px 描边编号 + 英文眉题）；默认 .sh 横条 */
+  variant?: "bar" | "big";
 }) {
   const H = level === 2 ? "h2" : "h3";
+  if (variant === "big") {
+    return (
+      <div className="sec-head">
+        <span className="sec-no" aria-hidden="true">
+          {idx}
+        </span>
+        <div>
+          {meta && <p className="eyebrow">{meta}</p>}
+          <H id={id}>{title}</H>
+          {sub && <p className="sub">{sub}</p>}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="sh">
       <span className="sh-idx" aria-hidden="true">
@@ -34,6 +51,15 @@ export function SectionHead({
       </div>
       {meta && <span className="sh-meta">{meta}</span>}
     </div>
+  );
+}
+
+/** 32px 主题图标块：12% 底色 + 45% 边框 + 16px Lucide 图标，颜色跟随对象（--c）。纯装饰，读屏跳过。 */
+export function IconTile({ icon: Icon, c }: { icon: LucideIcon; c?: DataColor }) {
+  return (
+    <span className="ico-tile" style={colorVar(c)} aria-hidden="true">
+      <Icon className="i" />
+    </span>
   );
 }
 

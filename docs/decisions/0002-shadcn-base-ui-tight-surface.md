@@ -1,6 +1,6 @@
 # 0002 · 组件系统：shadcn/ui（Base UI）+ Tight Surface 样式层
 
-- 状态：采纳，待用户确认（2026-11-29）
+- 状态：已确认（2026-11-29，用户决定本项目维持现有设计，不改用 Kumo）
 
 ## 背景
 
@@ -22,3 +22,4 @@
 
 - Kumo 适配层自带的 `probe.py` 对照检查不适用；改为本项目 `tests/e2e/tight-surface.spec.ts` 中的尺寸、标签、文案、行长与减弱动效检查，以及 axe 扫描。
 - 如果你更希望回到 Kumo：替换 `src/components/ui/*` 为 Kumo 适配组件即可，样式 token 与内容组件不受影响。
+- 2026-11-29 用户确认维持 shadcn/ui（Base UI）+ 本样式层，不迁移到 Kumo；Tight Surface 的其余规则（token、内容组件、动效、图标、QA 清单）照常执行。
