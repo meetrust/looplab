@@ -53,16 +53,21 @@ LoopLab is an interactive textbook, a visual math and model laboratory, and a re
 
 ## 本地运行 · Run locally
 
-Web（Node 22、pnpm 10）：
+Web（Node 22.12+、pnpm 10；`corepack enable` 后自动使用 `package.json` 锁定的 pnpm 版本）：
 
-Web (Node 22, pnpm 10):
+Web (Node 22.12+, pnpm 10; after `corepack enable` the pnpm version pinned in `package.json` is used):
 
 ```bash
-pnpm install
+corepack enable
+pnpm install             # 首次安装耗时较长，请等到出现 Done
 pnpm dev                 # http://localhost:3000
 pnpm check               # oxlint + oxfmt + tsc + vitest + build
 pnpm test:e2e            # Playwright（需要已安装的 Chromium）
 ```
+
+若 `pnpm dev` 报 `vite: command not found` 或 `node_modules missing`，说明首次安装没有完成：再运行一次 `pnpm install` 即可，已下载的包不会重复下载。`pnpm run` 也会在依赖不完整时自动补装。
+
+If `pnpm dev` reports `vite: command not found` or `node_modules missing`, the first install did not finish: run `pnpm install` again; packages already downloaded are reused. `pnpm run` also completes a partial install before running.
 
 Python（uv，CPU 即可，检测到 CUDA / MPS 时自动使用）：
 

@@ -3,8 +3,8 @@
   "private": true,
   "description": "LoopLab · Interactive LLM Engineering Lab",
   "license": "MIT",
-  "packageManager": "pnpm@10.0.0",
-  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@10.34.9",
+  "engines": { "node": ">=22.12" },
   "scripts": {
     "dev": "pnpm --filter @looplab/web dev",
     "build": "pnpm --filter @looplab/web build",

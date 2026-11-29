@@ -1,3 +1,6 @@
 packages:
   - apps/*
   - packages/*
+
+# 依赖不完整时（例如首次安装被中断），pnpm run / pnpm exec 先自动补装再执行。
+verifyDepsBeforeRun: install
