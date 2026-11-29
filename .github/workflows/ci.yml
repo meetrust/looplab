@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint (Oxlint) and format check (Oxfmt)
+        run: pnpm lint && pnpm fmt:check
+      - name: Type check (tsrs fast path + official tsc)
+        run: pnpm typecheck:fast && pnpm typecheck
+      - name: Unit tests (Vitest, includes cross-language fixtures)
+        run: pnpm test
+      - name: Production build
+        run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm --filter @looplab/web exec playwright install --with-deps chromium
+      - name: End-to-end, accessibility and Tight Surface checks
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+      - name: README check (Tight Surface principle 10)
+        run: python3 tools/readme_check.py README.md
+
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install (locked; PyTorch from PyPI, runs on CPU)
+        run: uv sync --locked
+      - name: Lint and format check (Ruff)
+        run: uv run ruff check src tests exercises solutions && uv run ruff format --check src tests exercises solutions
+      - name: Reference tests (includes fixture freshness and JSON Schema)
+        run: uv run pytest
+      - name: Exercise tests against reference solutions
+        run: LOOPLAB_TARGET=solutions uv run pytest exercises
+      - name: CLI smoke
+        run: uv run looplab params --preset reference

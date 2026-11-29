@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+apps/web/tests/e2e/__screenshots__/actual/
+# Python
+python/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+python/runs/*
+!python/runs/ablation-vartrack-params.json
+python/checkpoints/
+*.pt
+.DS_Store

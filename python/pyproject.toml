@@ -1,0 +1,49 @@
+[project]
+name = "looplab"
+version = "0.1.0"
+description = "LoopLab 参考实现：Decoder-only MoE + Loop Transformer 的教学级 PyTorch 工程"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "torch>=2.6",
+  "numpy>=1.26",
+]
+
+[project.scripts]
+looplab = "looplab.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.9",
+  "jsonschema>=4.23",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/looplab"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "exercises", "solutions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "E741", "SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+"exercises/**" = ["F841", "ARG001", "B018", "F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = [
+  "exercise: 学生练习的验收测试（默认针对参考实现运行）",
+  "slow: 运行时间较长的训练测试",
+]

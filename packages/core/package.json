@@ -1,0 +1,26 @@
+{
+  "name": "@looplab/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LoopLab 确定性小规模数学引擎：张量、Softmax、注意力、MoE 路由、循环门控与参数计数",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
+    "typecheck:fast": "tsrs --noEmit -p .",
+    "schema": "node --experimental-strip-types scripts/emit-schema.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsrs": "7.1.0-beta.tsrs5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

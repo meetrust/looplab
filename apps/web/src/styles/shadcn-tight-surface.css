@@ -1,0 +1,420 @@
+/* shadcn/ui（Base UI）组件的 Tight Surface 样式层。
+   与 Tight Surface 的 Kumo 适配层同一套规则：控件 36px（h-filter），紧凑 26px（h-pill），
+   焦点 2px amber 外偏移 3px，浮层 pop + rule-2 描边、无投影，选中为琥珀实底 + on-amber，
+   主操作为琥珀淡底（不用琥珀实底按钮），悬停只在精确指针下生效。 */
+
+/* ---------- Button（= .act） ---------- */
+.cn-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--h-filter);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule-2);
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 var(--fs-sm)/1.4 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.cn-button svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+}
+.cn-button-variant-primary {
+  border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+  background: color-mix(in srgb, var(--amber) 11%, transparent);
+  color: var(--amber-ink);
+}
+.cn-button-variant-danger {
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  background: color-mix(in srgb, var(--bad) 11%, transparent);
+  color: var(--bad);
+}
+.cn-button-variant-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.cn-button-size-sm {
+  min-height: var(--h-pill);
+  padding: 0 var(--sp-2);
+  border-radius: 6px;
+  font-size: var(--fs-2xs);
+}
+.cn-button-size-sm svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+.cn-button-size-icon {
+  width: var(--h-filter);
+  padding: 0;
+}
+.cn-button:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+  border-style: dashed;
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--faint);
+  cursor: default;
+}
+:where([data-theme="day"]) .cn-button:not(.cn-button-variant-primary, .cn-button-variant-danger, .cn-button-variant-ghost) {
+  background: var(--panel);
+}
+
+/* ---------- Input / Textarea / Label ---------- */
+.cn-label {
+  display: block;
+  font: 500 var(--fs-xs)/1.4 var(--font-body);
+  color: var(--ink-2);
+}
+.cn-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--h-filter);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule-2);
+  background: var(--pop);
+  color: var(--ink);
+  font: 400 var(--fs-sm)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur) var(--ease);
+}
+.cn-input::placeholder {
+  color: var(--faint);
+}
+.cn-input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.cn-textarea {
+  padding: var(--sp-2) var(--sp-3);
+  line-height: 1.6;
+  resize: vertical;
+  min-height: calc(var(--h-filter) * 2);
+}
+
+/* ---------- Slider ---------- */
+.cn-slider-root {
+  width: 100%;
+}
+.cn-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--h-pill);
+  touch-action: none;
+  user-select: none;
+}
+.cn-slider-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule-2);
+}
+.cn-slider-range {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.cn-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 3px solid var(--void);
+  box-shadow: 0 0 0 1px var(--amber);
+}
+.cn-slider-thumb:has(:focus-visible) {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.cn-slider-root[data-disabled] .cn-slider-range,
+.cn-slider-root[data-disabled] .cn-slider-thumb {
+  background: var(--faint);
+  box-shadow: 0 0 0 1px var(--faint);
+}
+
+/* ---------- Tabs（SlideTabs：选中底块滑动） ---------- */
+.cn-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.cn-tabs-list {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  background: var(--void);
+}
+.cn-tabs-trigger {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: calc(var(--h-filter) - 8px);
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim);
+  font: 400 var(--fs-sm)/1 var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.cn-tabs-trigger[data-active],
+.cn-tabs-trigger[aria-selected="true"] {
+  color: var(--ink);
+}
+.cn-tabs-indicator {
+  position: absolute;
+  z-index: 0;
+  left: var(--active-tab-left);
+  top: var(--active-tab-top);
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  border: 1px solid var(--rule-2);
+  border-radius: 6px;
+  background: var(--panel);
+  transition:
+    left var(--dur) var(--ease),
+    top var(--dur) var(--ease),
+    width var(--dur) var(--ease);
+}
+.cn-tabs-list[data-size="sm"] {
+  padding: 2px;
+}
+.cn-tabs-list[data-size="sm"] .cn-tabs-trigger {
+  height: calc(var(--h-pill) - 6px);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+}
+.cn-tabs-content {
+  min-width: 0;
+  outline: none;
+}
+
+/* ---------- Switch / Checkbox / Radio（选中：琥珀实底） ---------- */
+.cn-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule-2);
+  background: var(--void);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.cn-switch-thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition:
+    transform var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.cn-switch[data-checked] {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.cn-switch[data-checked] .cn-switch-thumb {
+  transform: translateX(16px);
+  background: var(--on-amber);
+}
+.cn-checkbox {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--rule-2);
+  background: var(--panel);
+  color: var(--on-amber);
+  cursor: pointer;
+}
+.cn-checkbox[data-checked] {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.cn-checkbox-indicator svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.cn-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.cn-radio-group-item {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-2);
+  background: var(--panel);
+  cursor: pointer;
+  padding: 0;
+}
+.cn-radio-group-item[data-checked] {
+  border: 5px solid var(--amber);
+  background: var(--on-amber);
+}
+.cn-radio-group-indicator {
+  display: none;
+}
+
+/* ---------- Collapsible ---------- */
+.cn-collapsible-trigger {
+  cursor: pointer;
+}
+.cn-collapsible-content {
+  overflow: hidden;
+}
+
+/* ---------- AlertDialog（遮罩 void 80%，浮层 pop，无投影） ---------- */
+.cn-alert-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: color-mix(in srgb, var(--void) 80%, transparent);
+}
+.cn-alert-dialog-content {
+  position: fixed;
+  z-index: 81;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 2 * var(--sp-4)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg);
+  background: var(--pop);
+  color: var(--ink);
+}
+.cn-alert-dialog-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.cn-alert-dialog-description {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--dim);
+  line-height: 1.7;
+}
+.cn-alert-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+/* ---------- Tooltip ---------- */
+.cn-tooltip-positioner {
+  z-index: 90;
+}
+.cn-tooltip-content {
+  padding: 4px var(--sp-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 6px;
+  background: var(--pop);
+  color: var(--ink);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cn-button:not(:disabled, [data-disabled], [aria-disabled="true"]):hover {
+    transform: var(--lift);
+    border-color: var(--ice);
+    background: color-mix(in srgb, var(--ice) 8%, transparent);
+  }
+  .cn-button-variant-primary:not(:disabled, [data-disabled]):hover {
+    border-color: var(--amber);
+    background: color-mix(in srgb, var(--amber) 11%, transparent);
+  }
+  .cn-button-variant-danger:not(:disabled, [data-disabled]):hover {
+    border-color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 11%, transparent);
+  }
+  .cn-button-variant-ghost:not(:disabled, [data-disabled]):hover {
+    border-color: transparent;
+  }
+  .cn-tabs-trigger:not([data-active]):hover {
+    color: var(--ink);
+  }
+  .cn-input:hover {
+    border-color: color-mix(in srgb, var(--ice) 45%, var(--rule-2));
+  }
+  .cn-switch:hover,
+  .cn-checkbox:not([data-checked]):hover,
+  .cn-radio-group-item:not([data-checked]):hover {
+    border-color: var(--amber);
+  }
+}
+@media (forced-colors: active) {
+  .cn-button,
+  .cn-input,
+  .cn-switch,
+  .cn-checkbox,
+  .cn-radio-group-item {
+    border: 1px solid ButtonText;
+  }
+  .cn-tabs-indicator {
+    display: none;
+  }
+  .cn-tabs-trigger[data-active] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .cn-switch[data-checked],
+  .cn-checkbox[data-checked],
+  .cn-radio-group-item[data-checked] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .cn-slider-range,
+  .cn-slider-thumb {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

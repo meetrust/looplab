@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "generator": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "scale": {
+      "type": "string",
+      "enum": [
+        "smoke",
+        "small",
+        "reference"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "runs": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "A_dense",
+              "B_moe",
+              "C_loop_dense",
+              "D_loop_moe"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "d": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "heads": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "vocab": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 9007199254740991
+              },
+              "context": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prelude": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "core": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "coda": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "T": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ffn": {
+                "type": "string",
+                "enum": [
+                  "moe",
+                  "dense"
+                ]
+              },
+              "E": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "k": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "f": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "gate": {
+                "type": "string",
+                "enum": [
+                  "learned",
+                  "fixed"
+                ]
+              },
+              "fixedBeta": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "routeMode": {
+                "type": "string",
+                "enum": [
+                  "renorm",
+                  "raw"
+                ]
+              },
+              "tieEmbeddings": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "d",
+              "heads",
+              "vocab",
+              "context",
+              "prelude",
+              "core",
+              "coda",
+              "T",
+              "ffn",
+              "E",
+              "k",
+              "f",
+              "gate",
+              "fixedBeta",
+              "routeMode",
+              "tieEmbeddings"
+            ],
+            "additionalProperties": false
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "executedPerToken": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "total",
+              "executedPerToken"
+            ],
+            "additionalProperties": false
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "trainTokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "trainFlopsEstimate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "flopsFormula": {
+                "type": "string"
+              },
+              "matchMode": {
+                "type": "string",
+                "enum": [
+                  "data",
+                  "params",
+                  "flops"
+                ]
+              },
+              "matchError": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "trainTokens",
+              "trainFlopsEstimate",
+              "flopsFormula",
+              "matchMode",
+              "matchError"
+            ],
+            "additionalProperties": false
+          },
+          "runtime": {
+            "type": "object",
+            "properties": {
+              "device": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "torchVersion": {
+                "type": "string"
+              },
+              "durationSec": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tokensPerSec": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "device",
+              "command",
+              "torchVersion",
+              "durationSec",
+              "tokensPerSec"
+            ],
+            "additionalProperties": false
+          },
+          "curves": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "trainLoss": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "valLoss": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "gradNorm": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "step",
+              "trainLoss",
+              "valLoss",
+              "gradNorm"
+            ],
+            "additionalProperties": false
+          },
+          "final": {
+            "type": "object",
+            "properties": {
+              "valLoss": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "valPerplexity": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lengthEval": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "length": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "accuracy": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "inDistribution": {
+                      "type": "boolean"
+                    },
+                    "samples": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "length",
+                    "accuracy",
+                    "inDistribution",
+                    "samples"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "valLoss",
+              "valPerplexity",
+              "lengthEval"
+            ],
+            "additionalProperties": false
+          },
+          "routing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "layers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "load": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  "balanceLoss": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "layers",
+                  "load",
+                  "balanceLoss"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gates": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "meanBeta": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "histogram": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "meanBeta",
+                  "histogram"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variant",
+          "seed",
+          "task",
+          "config",
+          "params",
+          "budget",
+          "runtime",
+          "curves",
+          "final",
+          "routing",
+          "gates",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generator",
+    "createdAt",
+    "synthetic",
+    "scale",
+    "description",
+    "runs"
+  ],
+  "additionalProperties": false
+}

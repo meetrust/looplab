@@ -1,0 +1,15 @@
+LoopLab 教学语料（本项目原创文本，CC BY 4.0）。这份语料只用于离线 smoke test：模型能否在几百步内学会字符的局部统计规律。
+一个语言模型做的事情很朴素：读入前面的字符，给出下一个字符的概率分布。训练时，我们把正确答案的负对数概率叫做交叉熵，并让它尽量小。
+张量是带形状的数组。矩阵乘法要求内维相等，广播要求每一维相等或者其中一方为一。写代码之前先写形状，是避免错误最便宜的办法。
+注意力机制让每个位置去查询之前的位置。查询和键做点积，除以根号下的维度，再加上因果掩码，最后沿着键的方向做 softmax。被遮住的位置权重严格为零。
+专家混合层先由路由器给每个专家打分，再只选出分数最高的几个专家。被选中的专家才会真正计算，这就是稀疏。负载均衡损失鼓励路由器不要把所有 token 都交给同一个专家。
+循环 Transformer 把同一组核心层反复使用。轮数增加时，执行次数增加，但独立参数并不增加。门控决定每一轮的新状态和旧状态各占多少。
+参数共享的梯度会把每一轮的贡献加在一起。如果 f(x) 等于 w 乘以 x，连续用三次，结果是 w 的三次方乘以 x，对 w 的导数是三倍的 w 平方乘以 x。
+实验要有对照组。同样的数据量、接近的参数量、接近的计算量，三种匹配方式回答的是三个不同的问题。换几个随机种子，看结论是否稳定。负结果同样值得记录。
+The model reads characters and predicts the next one. Attention compares queries with keys, the mask hides the future, and softmax turns scores into weights.
+A mixture of experts routes each token to a few experts. Only the selected experts run. A loop transformer reuses the same core blocks for several rounds, and a gate decides how far each round moves the state.
+Shapes first, code second. Test the causal mask by changing a future token and checking that earlier logits stay the same. Count parameters once, even when a block is used twice.
+训练循环由四步组成：取一个批次，前向计算损失，反向传播梯度，优化器更新参数。每隔一段时间在验证集上评估一次，并把检查点写到磁盘，方便中断后恢复。
+生成时，模型每次只看最后一个位置的输出，按温度调整分布后采样一个字符，再把它接到输入后面，重复这个过程直到达到长度上限或者遇到结束符。
+困惑度是交叉熵的指数，可以理解为模型在每一步平均有多少个同样可能的候选。困惑度越低，说明模型越确定，但确定不等于正确，还要看泛化。
+如果训练损失持续下降而验证损失上升，模型可能在记忆训练数据。小语料上这很常见，这正是我们把它叫做 smoke test 的原因：它检查管线是否通畅，而不是证明模型有多强。

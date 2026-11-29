@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 140,
+  "ignorePatterns": ["**/routeTree.gen.ts", "**/dist/**", "**/src/content/data/**", "**/*.md"]
+}

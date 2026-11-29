@@ -1,0 +1,48 @@
+/* LoopLab 入口样式表。
+   层顺序：Tight Surface 组件放在 ts-base（低于 Tailwind 工具类，便于布局微调），
+   shadcn/ui 的 cn-* 样式层与 LoopLab 自有样式放在 components，最后是 utilities。
+   tokens.css 不分层：其 --font-mono 等与 Tailwind 主题同名时以 token 为准。 */
+@layer theme, base, ts-base, components, utilities;
+
+/* 字体自托管（@fontsource），不依赖 Google Fonts CDN */
+@import "@fontsource/noto-sans-sc/400.css";
+@import "@fontsource/noto-sans-sc/500.css";
+@import "@fontsource/noto-sans-sc/700.css";
+@import "@fontsource/noto-sans-sc/900.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "katex/dist/katex.min.css" layer(ts-base);
+
+@import "tailwindcss";
+
+@import "./tight-surface/tokens.css";
+@import "./tight-surface/bundle.css" layer(ts-base);
+@import "./shadcn-tight-surface.css" layer(components);
+@import "./looplab.css" layer(components);
+
+/* Tailwind 主题只映射到 Tight Surface token：布局工具类可用，但不引入新颜色 */
+@theme inline {
+  --color-void: var(--void);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-amber: var(--amber);
+  --color-ice: var(--ice);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --spacing: 4px;
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --default-transition-duration: var(--dur);
+  --default-transition-timing-function: var(--ease);
+}
