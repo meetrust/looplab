@@ -115,7 +115,18 @@ export function pickByDigit(item: Item, seed: number, a: Answer, n: number): Ans
  * 分步推导一步一步核对：选错当步给出说明并停留，全部通过后记录，按第一次就选对的步数计分。
  * 题卡获得焦点时可用键盘：1–9 选选项、Enter 核对、H 展开提示、V 换一组数字。
  */
-export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: ReactNode; legendRef?: Ref<HTMLLegendElement> }) {
+export function QuestionCard({
+  id,
+  chip,
+  legendRef,
+  fresh = false,
+}: {
+  id: string;
+  chip?: ReactNode;
+  legendRef?: Ref<HTMLLegendElement>;
+  /** 复习模式：一打开就是新的一次作答；能换数字或打乱顺序的题先换一组 */
+  fresh?: boolean;
+}) {
   // 课程引用的 id 都存在于题库（单元测试 items.test.ts 核对）
   const item = itemById(id)!;
   const p = useProgress();
@@ -123,7 +134,7 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
   const last = rec.attempts.at(-1);
   const seed = rec.seed;
 
-  const [retry, setRetry] = useState(false);
+  const [retry, setRetry] = useState(fresh);
   const [draft, setDraft] = useState<Answer>(() => emptyAnswer(item, seed));
   const [conf, setConf] = useState<Confidence | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +158,11 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
   useEffect(() => {
     if (checked && justChecked) feedbackRef.current?.focus();
   }, [checked, justChecked]);
+
+  // 复习时发新变式：可换数字的题换一组数字，单选打乱选项，排序重新打乱
+  useEffect(() => {
+    if (fresh && (isParametric(item) || item.kind === "choice" || item.kind === "order")) newVariant(id);
+  }, [fresh, id, item]);
 
   const ready = answered(item, draft) && conf !== null;
   const firstPending = rec.attempts.length === 0;

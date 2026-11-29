@@ -370,6 +370,18 @@ export const MISCONCEPTIONS = {
     counter: "实现错误会伪装成架构差异：先让因果性、稀疏 = 全专家参考、共享梯度等测试通过，再跑对比。",
     at: { lesson: "day7", stage: "verify" },
   },
+  "log-rule": {
+    name: "对数可以随意拆开加法",
+    why: "log 把乘法变成加法，于是容易反过来以为它也能把加法拆开。",
+    counter: "$\\log(ab)=\\log a+\\log b$，但 $\\log(1+1)=\\log 2\\approx0.69$，而 $\\log 1+\\log 1=0$。",
+    at: { lesson: "prep", stage: "math" },
+  },
+  "linear-bias": {
+    name: "nn.Linear 只有一个权重矩阵",
+    why: "公式里常写 $y=Wx$，偏置被省略了。",
+    counter: "`nn.Linear(4, 3)` 默认带 bias：权重 $3\\times4=12$，偏置 3，共 15 个参数。",
+    at: { lesson: "day1", stage: "code" },
+  },
 } satisfies Record<string, Misconception>;
 
 export type MisconceptionId = keyof typeof MISCONCEPTIONS;

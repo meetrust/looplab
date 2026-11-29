@@ -9,6 +9,7 @@ import {
   Clock,
   Cpu,
   FlaskConical,
+  History,
   Lightbulb,
   RotateCcw,
   X,
@@ -31,8 +32,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DIAGNOSTIC } from "@/content/items";
+import { DIAGNOSTIC, itemById } from "@/content/items";
+import { DIAG_TOPICS, diagnosticSequence, type FirstResult, TOPIC_VERDICT_NAME, topicVerdict } from "@/content/items/diagnostic";
 import { byLevel, LEVELS, latestRun } from "@/content/items/checkpoint";
+import { dayLabel, reviewStats } from "@/content/items/review";
 import { LEVEL_NAME } from "@/content/items/types";
 import { LABS } from "@/content/labs";
 import { LESSONS, lessonById, totalMinutes } from "@/content/lessons";
@@ -103,10 +106,11 @@ export function HomePage() {
               </span>
               <span className="lbl">
                 先做预备诊断
-                <small>{DIAGNOSTIC.length} 题 · 约 10 分钟</small>
+                <small>{`${DIAG_TOPICS.length}–${DIAGNOSTIC.length} 题 · 约 10 分钟`}</small>
               </span>
             </a>
           </div>
+          <ReviewCue p={p} />
         </div>
         <ParamFlowFigure />
         <KpiRow p={p} />
@@ -323,11 +327,21 @@ function KpiRow({ p }: { p: Progress }) {
 
 function Diagnostic() {
   const p = useProgress();
-  const recs = DIAGNOSTIC.map((q) => itemRecord(p, q.id));
-  const answered = DIAGNOSTIC.filter((_, i) => recs[i]!.attempts.length > 0);
-  const firstRight = recs.filter((r) => r.attempts[0]?.correct).length;
-  const review = [...new Set(DIAGNOSTIC.filter((_, i) => recs[i]!.attempts.at(-1)?.correct === false).map((q) => q.lesson))];
-  const flagged = DIAGNOSTIC.filter((q) => p.review[q.id]?.flagged).length;
+  const result: FirstResult = (id) => {
+    const a = p.items[id]?.attempts[0];
+    return a ? { first: a.correct } : null;
+  };
+  const seq = diagnosticSequence(result);
+  const verdicts = DIAG_TOPICS.map((t) => ({ t, v: topicVerdict(t, result) }));
+  const mastered = verdicts.filter((x) => x.v === "mastered").length;
+  const decided = verdicts.filter((x) => x.v !== "open" && x.v !== "pending").length;
+  const suggest = [
+    ...new Set(
+      verdicts.flatMap(({ t, v }) =>
+        v === "gap" ? [itemById(t.probe)!.lesson, itemById(t.main)!.lesson] : v === "slip" ? [itemById(t.main)!.lesson] : [],
+      ),
+    ),
+  ];
 
   // 打开页面时停在第一道未答的题；之后只由用户切换（StepFlow：前进从右进入、后退从左进入，焦点移到新题）
   const [cur, setCur] = useState(0);
@@ -335,21 +349,26 @@ function Diagnostic() {
   const legendRef = useRef<HTMLLegendElement>(null);
   useEffect(() => {
     const g = getProgress();
-    const first = DIAGNOSTIC.findIndex((q) => (g.items[q.id]?.attempts.length ?? 0) === 0);
+    const first = diagnosticSequence((id) => {
+      const a = g.items[id]?.attempts[0];
+      return a ? { first: a.correct } : null;
+    }).findIndex((st) => (g.items[st.id]?.attempts.length ?? 0) === 0);
     if (first > 0) setCur(first);
   }, []);
   useEffect(() => {
     if (dir) legendRef.current?.focus({ preventScroll: true });
   }, [cur, dir]);
+  const at = Math.min(cur, seq.length - 1);
   const go = (n: number) => {
-    if (n === cur || n < 0 || n >= DIAGNOSTIC.length) return;
-    setDir(n > cur ? "fwd" : "back");
+    if (n === at || n < 0 || n >= seq.length) return;
+    setDir(n > at ? "fwd" : "back");
     setCur(n);
   };
 
-  const q = DIAGNOSTIC[cur]!;
-  const state = (i: number) => {
-    const a = recs[i]!.attempts.at(-1);
+  const step = seq[at]!;
+  const q = itemById(step.id)!;
+  const state = (id: string) => {
+    const a = p.items[id]?.attempts.at(-1);
     return !a ? "open" : a.correct ? "right" : "wrong";
   };
   return (
@@ -359,22 +378,24 @@ function Diagnostic() {
         idx="02"
         meta="DIAGNOSTIC"
         title="预备知识诊断"
-        sub="不计入课程成绩。先作答、选信心，再核对；答错的题会指出误区和建议先读的课程。"
+        sub="6 个主题，每个主题先做一道主题题；答错时再追问一道更基础的题，分清“没学过”和“细节没吃透”。不计入课程成绩。"
         id="diag-h"
       />
       <div className="diag">
         <div className="diag-main">
           <ol className="diag-rail" aria-label="题目">
-            {DIAGNOSTIC.map((d, i) => {
-              const s = state(i);
+            {seq.map((st, i) => {
+              const s = state(st.id);
+              const it = itemById(st.id)!;
               return (
-                <li key={d.id}>
+                <li key={st.id}>
                   <button
                     type="button"
                     className="diag-pip"
                     data-state={s}
-                    aria-current={i === cur ? "step" : undefined}
-                    aria-label={`第 ${i + 1} 题：${d.topic}，${s === "open" ? "未作答" : s === "right" ? "回答正确" : "回答不对"}`}
+                    data-role={st.role}
+                    aria-current={i === at ? "step" : undefined}
+                    aria-label={`第 ${i + 1} 题${st.role === "probe" ? "（追问）" : ""}：${it.topic}，${s === "open" ? "未作答" : s === "right" ? "回答正确" : "回答不对"}`}
                     onClick={() => go(i)}
                   >
                     {s === "right" && <Check className="i" aria-hidden="true" />}
@@ -391,21 +412,21 @@ function Diagnostic() {
                 id={q.id}
                 legendRef={legendRef}
                 chip={
-                  <span className="k-chip" style={{ "--c": "var(--l1)" } as React.CSSProperties}>
-                    {`Q${pad(cur + 1)} · ${q.topic}`}
+                  <span className="k-chip" style={{ "--c": step.role === "probe" ? "var(--l3)" : "var(--l1)" } as React.CSSProperties}>
+                    {`Q${pad(at + 1)} · ${step.role === "probe" ? "追问 · " : ""}${step.role === "probe" ? q.topic : step.topic.name}`}
                   </span>
                 }
               />
             </div>
           </div>
           <div className="btn-row between">
-            <span className="dim mono step-count">{`${cur + 1} / ${DIAGNOSTIC.length}`}</span>
+            <span className="dim mono step-count">{`${at + 1} / ${seq.length}`}</span>
             <span className="btn-row">
-              <Button size="sm" variant="ghost" disabled={cur === 0} onClick={() => go(cur - 1)}>
+              <Button size="sm" variant="ghost" disabled={at === 0} onClick={() => go(at - 1)}>
                 <ChevronLeft aria-hidden="true" />
                 上一题
               </Button>
-              <Button size="sm" disabled={cur === DIAGNOSTIC.length - 1} onClick={() => go(cur + 1)}>
+              <Button size="sm" disabled={at === seq.length - 1} onClick={() => go(at + 1)}>
                 下一题
                 <ChevronRight aria-hidden="true" />
               </Button>
@@ -419,23 +440,30 @@ function Diagnostic() {
           </span>
           <span className="diag-score">
             <b>
-              <NumberRoll value={String(firstRight)} />
+              <NumberRoll value={String(mastered)} />
             </b>
-            <span>{`/ ${DIAGNOSTIC.length} 题首次答对 · 已作答 ${answered.length} 题`}</span>
+            <span>{`/ ${DIAG_TOPICS.length} 个主题已掌握 · 已有结论 ${decided} 个`}</span>
           </span>
-          <span className="meter" role="img" aria-label={`已作答 ${answered.length} / ${DIAGNOSTIC.length} 题`}>
-            <span style={{ "--v": (answered.length / DIAGNOSTIC.length) * 100 } as React.CSSProperties} />
-          </span>
+          <ul className="diag-topics">
+            {verdicts.map(({ t, v }) => (
+              <li key={t.id} data-verdict={v}>
+                <span>{t.name}</span>
+                <StatusChip tone={v === "mastered" ? "ok" : v === "gap" ? "bad" : v === "slip" || v === "pending" ? "v" : "no"}>
+                  {TOPIC_VERDICT_NAME[v]}
+                </StatusChip>
+              </li>
+            ))}
+          </ul>
           <p>
-            {answered.length === DIAGNOSTIC.length && firstRight === DIAGNOSTIC.length
+            {decided === DIAG_TOPICS.length && mastered === DIAG_TOPICS.length
               ? "预备知识齐全，可以直接从 Day 1 开始。"
-              : review.length > 0
-                ? `${flagged > 0 ? `其中 ${flagged} 题是有把握却答错的误区。` : ""}答错的题对应下面的课程，先读完再回来重答。`
-                : "答完全部题目后，这里会给出建议先读的课程。"}
+              : suggest.length > 0
+                ? "“基础没学过”的主题先读预备或对应课程；“细节没吃透”的主题回看下面的课程后再重答。"
+                : "答完全部主题后，这里会给出建议先读的课程。"}
           </p>
-          {review.length > 0 && (
+          {suggest.length > 0 && (
             <div className="btn-row">
-              {review.map((id) => {
+              {suggest.map((id) => {
                 const l = lessonById(id);
                 return l ? (
                   <Link key={id} className="act" to="/learn/$lessonId" params={{ lessonId: id }}>
@@ -480,7 +508,7 @@ function ProgressAdmin() {
           {Object.values(p.review).some((r) => r.flagged) && (
             <StatusChip tone="bad">{`误区 ${Object.values(p.review).filter((r) => r.flagged).length} 个`}</StatusChip>
           )}
-          <StatusChip tone="no">{`完成关卡 ${Object.values(p.checkpoints).reduce((a, r) => a + r.runs.length, 0)} 次`}</StatusChip>
+          <StatusChip tone="no">{`完成关卡 ${LESSONS.reduce((a, l) => a + (p.checkpoints[l.id]?.runs.length ?? 0), 0)} 次`}</StatusChip>
           <StatusChip tone="no">{`打开实验 ${Object.keys(p.labs).length} 个`}</StatusChip>
           <span className="dim" style={{ fontSize: "var(--fs-xs)" }}>
             最后更新 {p.updatedAt === new Date(0).toISOString() ? "暂无记录" : new Date(p.updatedAt).toLocaleString("zh-CN")}
@@ -528,7 +556,7 @@ const heatClass = (pct: number) => HEAT_BINS.find((b) => pct >= b.min)!.cls;
 function MasteryHeat({ p }: { p: Progress }) {
   const rows = LESSONS.map((l) => {
     const run = latestRun(p, l.id);
-    return { l, run, levels: run ? byLevel(run, l.id) : null };
+    return { l, run, levels: run ? byLevel(run) : null };
   });
   const done = rows.filter((r) => r.run).length;
   return (
@@ -595,5 +623,30 @@ function MasteryHeat({ p }: { p: Progress }) {
         </table>
       </ScrollRegion>
     </Figure>
+  );
+}
+
+/** 首页的复习提醒：今天有到期的题时给出入口；没有到期但队列不空时只说下一次在哪天 */
+function ReviewCue({ p }: { p: Progress }) {
+  const s = reviewStats(p.review);
+  if (s.total === 0) return null;
+  return (
+    <div className="review-cue" data-due={s.due > 0 || undefined}>
+      <History className="i" aria-hidden="true" />
+      <p>
+        {s.due > 0 ? (
+          <>
+            <b>{`今天要复习 ${s.due} 题`}</b>
+            {s.flagged > 0 ? `，其中 ${s.flagged} 题是有把握却答错的误区` : ""}
+          </>
+        ) : (
+          <>今天没有到期的复习{s.next ? `，下一次是${dayLabel(s.next.day)}（${s.next.count} 题）` : ""}</>
+        )}
+      </p>
+      <Link className="act" to="/review">
+        <ArrowRight aria-hidden="true" />
+        {s.due > 0 ? "开始复习" : "查看复习队列"}
+      </Link>
+    </div>
   );
 }

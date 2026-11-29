@@ -46,9 +46,10 @@ LoopLab is an interactive textbook, a visual math and model laboratory, and a re
 |---|---|---|
 | 学习总览<br><sub>Overview</sub> | `/` | 课程路径、进度、预备诊断、掌握度热力格、实验入口<br><sub>Path, progress, diagnostic, mastery heatmap, labs</sub> |
 | 课程<br><sub>Lessons</sub> | `/learn/$lessonId` | 推导、代码、题卡、实验、关卡测验、练习与验收<br><sub>Derivations, code, question cards, labs, checkpoint quiz, exercises, tests</sub> |
+| 复习<br><sub>Review</sub> | `/review` | 三格间隔复习：今天到期的题，每题换新变式<br><sub>Spaced review of due items with fresh variants</sub> |
 | 实验室<br><sub>Labs</sub> | `/lab`、`/lab/$experimentId` | 八个实验：Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture、Ablation<br><sub>Eight labs</sub> |
 | 模型工作台<br><sub>Workbench</sub> | `/workbench` | 结构、参数与预算、实验结果导入<br><sub>Structure, budget, result import</sub> |
-| 独立复现<br><sub>Assessment</sub> | `/assessment` | 闭卷练习、模块重建、评分自评、答辩题<br><sub>Closed-book tasks, rebuild, rubric, defense</sub> |
+| 独立复现<br><sub>Assessment</sub> | `/assessment` | 闭卷练习、模块重建、期末测验、评分自评、答辩题<br><sub>Closed-book tasks, rebuild, final exam, rubric, defense</sub> |
 | 参考资料<br><sub>References</sub> | `/references` | 来源核验状态与术语表<br><sub>Source status and glossary</sub> |
 
 ## 本地运行 · Run locally

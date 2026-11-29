@@ -4,7 +4,7 @@ import { z } from "zod";
 import { LESSONS } from "../lessons";
 import { MISCONCEPTIONS } from "../misconceptions";
 import { gradeItem, isComplete, nextReview, quadrant } from "./grade";
-import { DIAGNOSTIC, ITEMS, itemById, itemsOfLesson } from "./index";
+import { ITEMS, itemById, itemsOfLesson } from "./index";
 import type { Item, NumericItem, ShapeItem } from "./types";
 
 const lessonIds = new Set(LESSONS.map((l) => l.id));
@@ -39,7 +39,8 @@ describe("题库结构", () => {
     }
   });
   it("现有 15 道选择题全部带错因反馈（门槛 1）", () => {
-    const legacy = [...DIAGNOSTIC.map((d) => d.id), "p0-p1", "d1-p1", "d2-p1", "d3-p1", "d4-p1", "d5-p1", "d6-p1", "d7-p1"];
+    const diag = ["diag-matdim", "diag-broadcast", "diag-softmax", "diag-deriv", "diag-topk", "diag-share", "diag-prob"];
+    const legacy = [...diag, "p0-p1", "d1-p1", "d2-p1", "d3-p1", "d4-p1", "d5-p1", "d6-p1", "d7-p1"];
     expect(legacy).toHaveLength(15);
     for (const id of legacy) {
       const it = itemById(id);

@@ -426,7 +426,7 @@ describe("关卡测验", () => {
       expect(run.points, lesson).toBe(18);
       expect(run.max).toBe(18);
       expect(Object.keys(review)).toHaveLength(8);
-      const levels = byLevel(run, lesson);
+      const levels = byLevel(run);
       expect([1, 2, 3, 4].map((l) => levels[l as 1].max)).toEqual([2, 6, 6, 4]);
       expect(Object.values(levels).reduce((a, x) => a + x.points, 0)).toBe(18);
       expect(misconceptionsOf(run)).toEqual([]);

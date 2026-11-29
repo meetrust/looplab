@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as ReferencesRouteImport } from './routes/references'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as WorkbenchRouteImport } from './routes/workbench'
 import { Route as LabIndexRouteImport } from './routes/lab.index'
 import { Route as LabExperimentIdRouteImport } from './routes/lab.$experimentId'
@@ -30,6 +31,11 @@ const AssessmentRoute = AssessmentRouteImport.update({
 const ReferencesRoute = ReferencesRouteImport.update({
   id: '/references',
   path: '/references',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkbenchRoute = WorkbenchRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
   '/references': typeof ReferencesRoute
+  '/review': typeof ReviewRoute
   '/workbench': typeof WorkbenchRoute
   '/lab/$experimentId': typeof LabExperimentIdRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
   '/references': typeof ReferencesRoute
+  '/review': typeof ReviewRoute
   '/workbench': typeof WorkbenchRoute
   '/lab/$experimentId': typeof LabExperimentIdRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
   '/references': typeof ReferencesRoute
+  '/review': typeof ReviewRoute
   '/workbench': typeof WorkbenchRoute
   '/lab/$experimentId': typeof LabExperimentIdRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/assessment'
     | '/references'
+    | '/review'
     | '/workbench'
     | '/lab/$experimentId'
     | '/learn/$lessonId'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/assessment'
     | '/references'
+    | '/review'
     | '/workbench'
     | '/lab/$experimentId'
     | '/learn/$lessonId'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/assessment'
     | '/references'
+    | '/review'
     | '/workbench'
     | '/lab/$experimentId'
     | '/learn/$lessonId'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssessmentRoute: typeof AssessmentRoute
   ReferencesRoute: typeof ReferencesRoute
+  ReviewRoute: typeof ReviewRoute
   WorkbenchRoute: typeof WorkbenchRoute
   LabExperimentIdRoute: typeof LabExperimentIdRoute
   LearnLessonIdRoute: typeof LearnLessonIdRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/references'
       fullPath: '/references'
       preLoaderRoute: typeof ReferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workbench': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssessmentRoute: AssessmentRoute,
   ReferencesRoute: ReferencesRoute,
+  ReviewRoute: ReviewRoute,
   WorkbenchRoute: WorkbenchRoute,
   LabExperimentIdRoute: LabExperimentIdRoute,
   LearnLessonIdRoute: LearnLessonIdRoute,

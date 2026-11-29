@@ -121,3 +121,85 @@ for (const theme of ["night", "day"] as const) {
     expect(heat).toEqual([]);
   });
 }
+
+// 复习页（有到期题）与评估页（期末测验已交卷）也要零违规
+for (const theme of ["night", "day"] as const) {
+  test(`axe 零违规：复习进行中与期末测验结果（${theme}）`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("looplab:theme", t), theme);
+    await page.goto("/");
+    await page.evaluate(() => {
+      const y = new Date(Date.now() - 86_400_000).toISOString();
+      const att = {
+        at: y,
+        seed: 0,
+        answer: { kind: "choice", choice: 3 },
+        correct: false,
+        confidence: "sure",
+        hints: 0,
+        scored: true,
+        score: 0,
+        tags: [],
+      };
+      const run = {
+        at: y,
+        seed: 3,
+        points: 4,
+        max: 56,
+        results: [
+          {
+            id: "p0-lse-bug",
+            seed: 5,
+            answer: { kind: "bug", line: 2, fix: 0 },
+            confidence: "sure",
+            correct: false,
+            credit: 0,
+            points: 0,
+            max: 3,
+            tags: ["lse-overflow"],
+          },
+          {
+            id: "p0-flops",
+            seed: 6,
+            answer: { kind: "estimate", value: "1e9" },
+            confidence: "unsure",
+            correct: true,
+            credit: 1,
+            points: 4,
+            max: 4,
+            tags: [],
+          },
+        ],
+      };
+      localStorage.setItem(
+        "looplab:progress",
+        JSON.stringify({
+          version: 2,
+          updatedAt: y,
+          last: null,
+          reading: {},
+          mastery: {},
+          items: { "d4-p1": { hints: 0, seed: 0, attempts: [att] } },
+          review: { "d4-p1": { box: 1, due: y, flagged: true, tags: [] } },
+          assessment: { scores: {}, rebuilt: {}, checklist: {} },
+          labs: {},
+          checkpoints: { final: { draft: null, runs: [run] } },
+        }),
+      );
+    });
+    const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
+    const scan = async (sel: string) =>
+      (await new AxeBuilder({ page }).include(sel).withTags(rules).exclude(".katex-html").analyze()).violations.map(
+        (v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`,
+      );
+    await open(page, "/review");
+    await expect(page.locator(".step-pane .qcard")).toBeVisible();
+    expect(await scan("main")).toEqual([]);
+    await open(page, "/");
+    await expect(page.locator(".review-cue")).toBeVisible();
+    expect(await scan(".hero")).toEqual([]);
+    await open(page, "/assessment");
+    await page.locator(".cp-item-t").first().click();
+    await expect(page.locator(".cp-review .qfeedback")).toBeVisible();
+    expect(await scan("main")).toEqual([]);
+  });
+}

@@ -80,8 +80,9 @@ test("v1 学习记录升级到 v2：旧答案显示为不计分，原始数据�
   };
   await page.evaluate((d) => localStorage.setItem("looplab:progress", JSON.stringify(d)), v1);
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /第 1 题/ }).click();
-  const q = page.locator(".qcard").filter({ hasText: "Q01" });
+  // 旧版本只记了矩阵维度这一题：它现在是“形状与广播”主题的追问题，仍出现在序列里
+  await page.getByRole("button", { name: /第 2 题（追问）/ }).click();
+  const q = page.locator(".qcard").filter({ hasText: "Q02" });
   await expect(q.getByRole("status")).toContainText("回答不对");
   await expect(q.locator(".qmeta")).toContainText("旧版本记录的作答，不计分");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("looplab:progress:backup") ?? "{}").version)).toBe(1);

@@ -1,7 +1,7 @@
 import type { CheckpointResult, CheckpointRun, Progress } from "@/lib/progress";
 import type { MisconceptionId } from "../misconceptions";
 import { gradeItem, nextReview, quadrant, type ReviewEntry } from "./grade";
-import { itemsOfLesson } from "./index";
+import { itemById, itemsOfLesson } from "./index";
 import type { Answer, Confidence, Item, Level } from "./types";
 
 /** 关卡分值：L1 = 1、L2 = 2、L3 = 3、L4 = 4；每课 8 题（2、3、2、1）满分 18 */
@@ -32,7 +32,17 @@ export function scoreCheckpoint(
   now = new Date(),
   prevReview: Record<string, ReviewEntry> = {},
 ): { run: CheckpointRun; review: Record<string, ReviewEntry> } {
-  const items = itemsOfLesson(lesson);
+  return scoreSet(itemsOfLesson(lesson), runSeed, answers, now, prevReview);
+}
+
+/** 任意一组题的交卷评分（关卡与期末测验共用）：第 i 道题的种子是 itemSeed(runSeed, i) */
+export function scoreSet(
+  items: Item[],
+  runSeed: number,
+  answers: Record<string, DraftAnswer>,
+  now = new Date(),
+  prevReview: Record<string, ReviewEntry> = {},
+): { run: CheckpointRun; review: Record<string, ReviewEntry> } {
   const review: Record<string, ReviewEntry> = {};
   const results: CheckpointResult[] = items.map((it, i) => {
     const seed = itemSeed(runSeed, i);
@@ -66,18 +76,30 @@ export interface LevelScore {
   max: number;
 }
 
-/** 按难度级拆开一次关卡的得分 */
-export function byLevel(run: CheckpointRun, lesson: string): Record<Level, LevelScore> {
-  const items = itemsOfLesson(lesson);
+/** 按难度级拆开一次测验的得分 */
+export function byLevel(run: CheckpointRun): Record<Level, LevelScore> {
   const out = { 1: { points: 0, max: 0 }, 2: { points: 0, max: 0 }, 3: { points: 0, max: 0 }, 4: { points: 0, max: 0 } } as Record<
     Level,
     LevelScore
   >;
   for (const r of run.results) {
-    const it = items.find((x) => x.id === r.id);
+    const it = itemById(r.id);
     if (!it) continue;
     out[it.level].points += r.points;
     out[it.level].max += r.max;
+  }
+  return out;
+}
+
+/** 按课程拆开一次测验的得分（期末测验用） */
+export function byLesson(run: CheckpointRun): Record<string, LevelScore> {
+  const out: Record<string, LevelScore> = {};
+  for (const r of run.results) {
+    const lesson = itemById(r.id)?.lesson;
+    if (!lesson) continue;
+    out[lesson] ??= { points: 0, max: 0 };
+    out[lesson].points += r.points;
+    out[lesson].max += r.max;
   }
   return out;
 }

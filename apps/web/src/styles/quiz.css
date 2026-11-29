@@ -893,3 +893,103 @@
     grid-column: 2;
   }
 }
+
+/* 复习 */
+.review-cue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-4);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  max-width: 75ch;
+}
+.review-cue[data-due] {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--rule));
+}
+.review-cue > .i {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--amber);
+}
+.review-cue p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.review-cue b {
+  color: var(--ink);
+}
+.review-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  align-items: start;
+}
+.review-stats .stat span {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
+.rv-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.rv-meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
+@media (max-width: 760px) {
+  .review-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 自适应诊断 */
+.diag-pip[data-role="probe"] {
+  border-style: dashed;
+}
+.diag-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.diag-topics li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+/* 期末测验与评估页总分 */
+.cp-scaled {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.as-split {
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
