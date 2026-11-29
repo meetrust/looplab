@@ -9,6 +9,8 @@
 七天，从张量到 Loop-MoE：推导、实现并训练一个 Decoder-only MoE + Loop Transformer<br>
 *Seven days from tensors to Loop-MoE: derive, implement and train a decoder-only MoE + Loop Transformer*
 
+<a href="https://github.com/meetrust/looplab/actions/workflows/ci.yml"><img alt="CI 状态 · CI status" src="https://github.com/meetrust/looplab/actions/workflows/ci.yml/badge.svg"></a>
+
 <a href="#课程路线--course-path">课程 Course</a> · <a href="#本地运行--run-locally">运行 Run</a> · <a href="#项目结构--structure">结构 Structure</a> · <a href="docs/experiments.md">实验 Experiments</a> · <a href="docs/sources.md">来源 Sources</a>
 
 </div>

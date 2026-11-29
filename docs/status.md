@@ -29,4 +29,4 @@
 
 1. **组件系统**：按主提示词采用 shadcn/ui（Base UI），而 Tight Surface 规定应用控件用 Kumo（见 `decisions/0002`）。如果要换回 Kumo，只需替换 `apps/web/src/components/ui/`。
 2. **许可证**：代码 MIT、课程文本 CC BY 4.0 是参照你其他仓库的默认选择，可改。
-3. **仓库与发布**：本地工作区已 `git init`，尚未提交、未创建 GitHub 仓库、未部署。需要时告诉我仓库名（如 `meetrust/looplab`）。
+3. **部署**：代码已推送到 [meetrust/looplab](https://github.com/meetrust/looplab)，GitHub Actions 的 web 与 python 两个任务均通过；尚未部署到公网。TanStack Start 当前为 SSR 输出，若要用 GitHub Pages 需先改为静态预渲染，或选择支持 Node 服务的托管方式。
