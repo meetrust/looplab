@@ -1,3 +1,4 @@
+import { mulberry32 } from "@looplab/core";
 import type { CheckpointResult, CheckpointRun, Progress } from "@/lib/progress";
 import type { MisconceptionId } from "../misconceptions";
 import { gradeItem, nextReview, quadrant, type ReviewEntry } from "./grade";
@@ -9,6 +10,30 @@ export const POINTS: Record<Level, number> = { 1: 1, 2: 2, 3: 3, 4: 4 };
 export const LEVELS: Level[] = [1, 2, 3, 4];
 
 export const maxPoints = (items: Item[]) => items.reduce((a, it) => a + POINTS[it.level], 0);
+
+/** 关卡每次抽题的配比：L1 ×2、L2 ×3、L3 ×2、L4 ×1，共 8 题、满分 18 */
+export const LEVEL_COUNT: Record<Level, number> = { 1: 2, 2: 3, 3: 2, 4: 1 };
+
+/**
+ * 一次关卡的题目：按难度配比从本课题库里抽。某一级的题多于配比时，按关卡种子轮换抽取；
+ * 输出保持题库里的顺序。同一课、同一种子，抽到的题永远一样（草稿与成绩都能复原）。
+ */
+export function checkpointItems(lesson: string, runSeed: number): Item[] {
+  const bank = itemsOfLesson(lesson);
+  let h = 2166136261;
+  for (const ch of lesson) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = mulberry32((h ^ Math.imul(runSeed, 2654435761)) >>> 0);
+  const keep = new Set<string>();
+  for (const l of LEVELS) {
+    const pool = bank.filter((it) => it.level === l).map((it) => it.id);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    for (const id of pool.slice(0, LEVEL_COUNT[l])) keep.add(id);
+  }
+  return bank.filter((it) => keep.has(it.id));
+}
 
 /** 一次关卡里第 index 道题的种子：由这次关卡的种子派生，永不为 0（0 是课程正文里那组数字） */
 export function itemSeed(runSeed: number, index: number): number {
@@ -32,7 +57,7 @@ export function scoreCheckpoint(
   now = new Date(),
   prevReview: Record<string, ReviewEntry> = {},
 ): { run: CheckpointRun; review: Record<string, ReviewEntry> } {
-  return scoreSet(itemsOfLesson(lesson), runSeed, answers, now, prevReview);
+  return scoreSet(checkpointItems(lesson, runSeed), runSeed, answers, now, prevReview);
 }
 
 /** 任意一组题的交卷评分（关卡与期末测验共用）：第 i 道题的种子是 itemSeed(runSeed, i) */

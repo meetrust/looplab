@@ -7,7 +7,17 @@ import { IconTile, StatusChip } from "@/components/ts/primitives";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { itemById, itemsOfLesson } from "@/content/items";
-import { byLesson, byLevel, itemSeed, LEVELS, maxPoints, misconceptionsOf, POINTS, scoreSet } from "@/content/items/checkpoint";
+import {
+  byLesson,
+  byLevel,
+  checkpointItems,
+  itemSeed,
+  LEVELS,
+  maxPoints,
+  misconceptionsOf,
+  POINTS,
+  scoreSet,
+} from "@/content/items/checkpoint";
 import { EXAM_KEY, EXAM_WEIGHT, examItems } from "@/content/items/exam";
 import { gradeItem, isComplete } from "@/content/items/grade";
 import { type Answer, type Confidence, type Item, LEVEL_NAME } from "@/content/items/types";
@@ -45,10 +55,11 @@ export interface QuizSet {
  * 不计时，也不锁住下一课；结果按难度级与误区拆开显示，并进入首页的掌握度热力格。
  */
 export function Checkpoint({ lesson }: { lesson: string }) {
-  const items = itemsOfLesson(lesson);
+  const items = checkpointItems(lesson, 0);
+  const bank = itemsOfLesson(lesson).length;
   return (
     <QuizRunner
-      set={{ key: lesson, items: () => items, name: "关卡", breakdown: "level" }}
+      set={{ key: lesson, items: (seed) => checkpointItems(lesson, seed), name: "关卡", breakdown: "level" }}
       title={`本课关卡 · ${items.length} 题`}
       specs={[
         [`满分 ${maxPoints(items)}`, `L1–L4 每题 ${LEVELS.map((l) => POINTS[l]).join(" / ")} 分`],
@@ -56,7 +67,7 @@ export function Checkpoint({ lesson }: { lesson: string }) {
         ["交卷后", "统一给出反馈"],
         ["不计时", "也不锁课程"],
       ]}
-      note="题目与课内练习同源，但会换一组数字、打乱选项。答案随作答自动保存，中途离开再回来可以接着做。"
+      note={`题目与课内练习同源，但会换一组数字、打乱选项${bank > items.length ? `；本课题库有 ${bank} 题，每次按难度配比抽 ${items.length} 题` : ""}。答案随作答自动保存，中途离开再回来可以接着做。`}
       startLabel="开始关卡"
     />
   );

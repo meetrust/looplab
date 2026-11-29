@@ -134,7 +134,11 @@ export interface StepsItem extends Base {
 /** 预测–实验–解释用到的内嵌实验 */
 export type Experiment =
   | { kind: "softmax-temp"; logits: number[]; taus: number[]; target: number }
-  | { kind: "causal-change"; n: number; target: number };
+  | { kind: "causal-change"; n: number; target: number }
+  /** N 个 token、E 个专家、Top-1；每个 token 给选中的专家 pTop 的概率；m 是路由到专家 1 的 token 数 */
+  | { kind: "moe-balance"; N: number; E: number; pTop: number; skews: number[]; target: number }
+  /** 标量线性核心 R(s) = a·s，从 s0 出发，固定 β 循环 T 轮 */
+  | { kind: "loop-gate"; a: number; s0: number; betas: number[]; Ts: number[]; target: { beta: number; T: number } };
 
 export interface PeeVariant {
   question: string;

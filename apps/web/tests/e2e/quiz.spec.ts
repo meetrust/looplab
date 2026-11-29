@@ -174,3 +174,44 @@ test("排序：上移后焦点留在同一张卡片上并播报新位置；估�
   await expect(est.getByRole("status")).toContainText("偏大约 4.7 倍");
   await expect(est.locator(".qmeta")).toContainText("本题得分 50%");
 });
+
+test("MoE 负载实验：均匀时损失为 1，全部路由到专家 1 时等于 E × p；预测与解释都对才算全对", async ({ page }) => {
+  await open(page, "/learn/day4");
+  const card = page.locator(".qcard", { hasText: "全部路由到专家 1" });
+  await card.getByLabel("全部路由到专家 1 时的损失").fill("2.8");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  await expect(card.locator(".xp-read")).toContainText("1.00");
+  await card.locator(".xp").getByRole("button", { name: "8", exact: true }).click();
+  await expect(card.locator(".xp-read")).toContainText("2.80");
+  await expect(card.locator(".xp-wide li").first()).toContainText("E1 · 8 个");
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /全部槽位都给了专家 1/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("回答正确");
+});
+
+test("门控实验：预测成“直接迭代”会命中误区；实验显示每轮倍数 1 + β(a − 1)", async ({ page }) => {
+  await open(page, "/learn/day5");
+  const card = page.locator(".qcard", { hasText: "R(s) = 2s" });
+  await card.getByLabel("3 轮后的状态 S₃").fill("8");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  const xp = card.locator(".xp");
+  await xp.getByRole("button", { name: "β = 0.5" }).click();
+  await xp.getByRole("button", { name: "T = 3" }).click();
+  await expect(card.locator(".xp-read")).toContainText("执行了 3 次");
+  await expect(card.locator(".xp-read")).toContainText("3.38");
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /每一轮都在旧状态和候选之间插值/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("部分正确");
+  await expect(card.locator(".myth-card")).toContainText("门控只在最后作用一次");
+  await expect(card.locator(".qmeta")).toContainText("本题得分 50%");
+});

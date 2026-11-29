@@ -38,7 +38,9 @@ export async function open(page: Page, path: string) {
 }
 
 export async function expectNoHorizontalScroll(page: Page) {
-  const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  // 与设定的视口宽度比较：移动端仿真下 innerWidth 会随溢出的内容一起变宽，比较它会漏报
+  const w = page.viewportSize()!.width;
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(sw, "页面不应横向滚动").toBeLessThanOrEqual(w);
 }
 
@@ -74,13 +76,9 @@ export async function answerCurrent(card: Locator) {
     case "预测–实验–解释": {
       await card.locator('.pee input[inputmode="decimal"]').fill("1");
       await card.getByRole("button", { name: "锁定预测" }).click();
-      const xp = card.locator(".xp");
-      const target = await xp.getAttribute("data-target");
-      const tau = card.getByRole("button", { name: `τ = ${target}`, exact: true });
-      if (await tau.count()) await tau.click();
-      else {
-        await xp.getByRole("group").getByRole("button", { name: target!, exact: true }).click();
-        await expect(xp.getByRole("switch")).toBeChecked();
+      // 把实验里属于目标状态的按钮都按下（因果实验的掩码开关默认打开）
+      for (const goal of await card.locator(".xp [data-goal]").all()) {
+        if ((await goal.getAttribute("aria-pressed")) !== "true") await goal.click();
       }
       await expect(card.getByText("已到达目标")).toBeVisible();
       await card.locator(".pee-part").last().locator(".choice").first().click();

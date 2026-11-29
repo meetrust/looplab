@@ -993,3 +993,18 @@
   font-size: var(--fs-xs);
   color: var(--dim);
 }
+.xp-wide li {
+  grid-template-columns: 84px minmax(0, 1fr) 136px;
+}
+.xp-wide .xp-v {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .xp-wide li {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .xp-wide .xp-v {
+    grid-column: 2;
+    text-align: left;
+  }
+}

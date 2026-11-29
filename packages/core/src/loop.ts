@@ -108,3 +108,21 @@ export function scalarChain(w: number, x: number, T = 3, h = 1e-6): ScalarChain 
     numericGrad: (f(w + h) - f(w - h)) / (2 * h),
   };
 }
+
+/**
+ * 标量线性核心的门控循环（课程里的手算示例）：R(s) = a·s，固定 β。
+ * 每轮 S_{r+1} = S_r + β(a·S_r − S_r) = (1 + β(a − 1))·S_r，返回 S_0 … S_T（共 T + 1 个值）。
+ * 核心照常执行 T 次，β 只改变每一轮的步子。
+ */
+export function runLinearLoop(a: number, s0: number, T: number, beta: number): number[] {
+  if (!Number.isInteger(T) || T < 0) throw new RangeError("循环轮数 T 必须是非负整数。");
+  if (!(beta >= 0 && beta <= 1)) throw new RangeError("固定门控 β 必须在 [0, 1] 内。");
+  const out = [s0];
+  let s = s0;
+  for (let r = 0; r < T; r++) {
+    const candidate = a * s;
+    s = s + beta * (candidate - s);
+    out.push(s);
+  }
+  return out;
+}

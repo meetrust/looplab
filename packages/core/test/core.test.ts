@@ -32,6 +32,7 @@ import {
   topK,
   transpose,
   validateConfig,
+  runLinearLoop,
 } from "../src/index.ts";
 
 describe("tensor", () => {
@@ -333,5 +334,22 @@ describe("formatNumber", () => {
     expect(formatNumber(-0.354, 3)).toBe("−0.354");
     expect(formatNumber(0)).toBe("0");
     expect(formatNumber(Number.NaN)).toBe("NaN");
+  });
+});
+
+describe("runLinearLoop：标量线性核心的门控循环", () => {
+  it("每轮的放大倍数是 1 + β(a − 1)；β = 0 保持 S₀，β = 1 退化为直接迭代", () => {
+    const s = runLinearLoop(2, 1, 3, 0.5);
+    expect(s).toHaveLength(4);
+    expect(s[3]).toBeCloseTo(1.5 ** 3, 12);
+    expect(runLinearLoop(2, 1, 4, 0)).toEqual([1, 1, 1, 1, 1]);
+    expect(runLinearLoop(3, 2, 3, 1)).toEqual([2, 6, 18, 54]);
+    for (const [a, s0, T, b] of [
+      [0.5, 4, 4, 0.25],
+      [3, 2, 2, 0.75],
+    ] as const) {
+      expect(runLinearLoop(a, s0, T, b).at(-1)).toBeCloseTo(s0 * (1 + b * (a - 1)) ** T, 12);
+    }
+    expect(() => runLinearLoop(2, 1, 2, 1.5)).toThrow(RangeError);
   });
 });

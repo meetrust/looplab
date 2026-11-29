@@ -487,6 +487,16 @@ a.act:hover {
   padding: var(--sp-1) 0;
   min-width: 0;
 }
+/* 横向滚动容器同时充当定位祖先：KaTeX 的 MathML 副本和 .sr-only 都是绝对定位的，
+   祖先若未定位，它们就不受容器裁剪，会把整页撑出横向滚动 */
+.tbl,
+.math-body,
+.mat-wrap,
+.bug-lines,
+.term pre,
+.term > div {
+  position: relative;
+}
 .math-body .katex-display {
   margin: 0;
 }

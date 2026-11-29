@@ -1,5 +1,6 @@
 import { softmax } from "@looplab/core";
-import type { BugItem, ChoiceItem, Item, NumericItem, ShapeItem } from "../types";
+import { moeBalance } from "../experiments";
+import type { BugItem, ChoiceItem, Item, NumericItem, PeeItem, ShapeItem } from "../types";
 import { dec, params, pick, tex, tuple } from "./util";
 
 /** Day 4 · MoE。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
@@ -277,4 +278,60 @@ const growE: NumericItem = {
   },
 };
 
-export const DAY4: Item[] = [differentiable, probsShape, dispatchCount, balance, moeParams, renorm, dispatchBug, growE];
+const balancePee: PeeItem = {
+  kind: "pee",
+  id: "d4-balance-pee",
+  lesson: "day4",
+  level: 3,
+  topic: "路由集中时的负载均衡损失",
+  hints: [
+    "全部路由到专家 1 时：$f_1 = 1$，其余 $f_e = 0$，求和只剩一项。",
+    "每个 token 都给专家 1 同样的概率，所以 $\\bar p_1$ 就是那个概率。",
+  ],
+  variant(seed) {
+    const [E, N, pTop] = params(seed, [4, 8, 0.7], (r) => [pick(r, [4, 8]), pick(r, [8, 16]), pick(r, [0.6, 0.7, 0.8])]);
+    const uniform = N / E;
+    const skews = [...new Set([uniform, N / 2, (3 * N) / 4, N])].sort((a, b) => a - b);
+    const answer = Number((E * pTop).toFixed(2));
+    const rest = dec((1 - pTop) / (E - 1), 3);
+    return {
+      question: `E = ${E} 个专家、Top-1 路由、N = ${N} 个 token。每个 token 给自己选中的专家 ${pTop} 的概率，其余 ${E - 1} 个专家各 ${rest}。均匀路由（每个专家 ${uniform} 个 token）时 $L_{\\text{balance}} = 1$。如果 ${N} 个 token 全部路由到专家 1，$L_{\\text{balance}}$ 是多少？先预测（两位小数）并锁定，再到实验里验证，最后选出解释。`,
+      predict: { label: "全部路由到专家 1 时的损失", answer, abs: 0.01 },
+      experiment: { kind: "moe-balance", N, E, pTop, skews, target: N },
+      task: `把路由到专家 1 的 token 数调到 ${N}，读出 $L_{\\text{balance}}$。`,
+      explanations: [
+        {
+          text: "损失恒为 1，与路由是否均匀无关",
+          wrong: { tag: "balance-constant", why: "只有路由均匀时才等于 1；越集中，$\\sum f_e\\bar p_e$ 越大。" },
+        },
+        {
+          text: "全部槽位都给了专家 1（$f_1 = 1$），它的平均概率 $\\bar p_1$ 也最大，乘积和随之变大；均匀时才是最小值 1",
+        },
+        {
+          text: "集中到一个专家时损失为 0，说明路由很确定",
+          wrong: { tag: "balance-constant", why: "这个损失衡量的是不均匀：越集中越大，不会是 0。" },
+        },
+        {
+          text: "只有 $f$ 会变，$\\bar p$ 不随路由变化",
+          wrong: {
+            tag: "fe-differentiable",
+            why: "$\\bar p_e$ 是路由概率的平均，偏爱哪个专家，它的 $\\bar p$ 就高；梯度正是经由 $\\bar p$ 回到 router。",
+          },
+        },
+      ],
+      correct: 1,
+      traps: [
+        { value: 1, tag: "balance-constant", why: "1 是均匀路由时的值；路由集中时损失会变大。" },
+        { value: pTop, tag: "balance-loss", why: `$f_1\\bar p_1 = ${pTop}$，还要乘专家数 $E = ${E}$。` },
+        {
+          value: E,
+          tag: "balance-loss",
+          why: `把 $\\bar p_1$ 当成了 1；每个 token 只给专家 1 ${pTop} 的概率，所以 $\\bar p_1 = ${pTop}$。`,
+        },
+      ],
+      explain: `全部路由到专家 1：$f_1 = 1$、$\\bar p_1 = ${pTop}$，其余 $f_e = 0$。$L = E\\,f_1\\bar p_1 = ${E}\\times${pTop} = ${dec(moeBalance(N, E, pTop, N).balanceLoss, 2)}$。均匀时每个专家 $f_e = \\bar p_e = 1/E$，损失为 1。损失对 $\\bar p_1$ 的梯度把 router 往均匀方向推。`,
+    };
+  },
+};
+
+export const DAY4: Item[] = [differentiable, probsShape, dispatchCount, balance, moeParams, renorm, dispatchBug, balancePee, growE];

@@ -133,6 +133,7 @@ export const day4: Lesson = {
           text: "把 k 调到 1 并保持 renorm，读警告；切换到 raw 看权重变化。把 k 设为大于 E，看错误提示。修改某个 token 的路由分数，观察它的芯片从一个专家移动到另一个专家（位置变化动画说明分发结果的改变）。",
         },
         { kind: "lab", id: "moe" },
+        { kind: "item", id: "d4-balance-pee" },
       ],
     },
     {

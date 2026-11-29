@@ -1,6 +1,7 @@
-import { countParams, estimateBudget, REFERENCE_CONFIG } from "@looplab/core";
-import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, ShapeItem } from "../types";
+import { countParams, estimateBudget, REFERENCE_CONFIG, runLinearLoop } from "@looplab/core";
+import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, PeeItem, ShapeItem } from "../types";
 import { dec, fmt, params, pick, tex, tuple } from "./util";
+import { sub } from "../experiments";
 
 /** Day 5 · Loop Transformer。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
 
@@ -189,4 +190,71 @@ const kvCache: EstimateItem = {
   },
 };
 
-export const DAY5: Item[] = [betaBounds, betaShape, sharedCount, gateStep, forwardOrder, sharedGrad, detach, kvCache];
+const gatePee: PeeItem = {
+  kind: "pee",
+  id: "d5-gate-pee",
+  lesson: "day5",
+  level: 3,
+  topic: "门控如何改变每轮的步子",
+  hints: ["把 $\\hat S = aS$ 代入 $S + \\beta(\\hat S - S)$，看每一轮 $S$ 乘了几。", "每轮都乘同一个数，T 轮之后是它的 T 次方。"],
+  variant(seed) {
+    const [a, s0, beta, T] = params(
+      seed,
+      [2, 1, 0.5, 3],
+      (r) => [pick(r, [2, 3, 0.5]), pick(r, [1, 2, 4]), pick(r, [0.25, 0.5, 0.75]), pick(r, [2, 3, 4])],
+      ([a, s0, b, T]) => {
+        const ans = s0 * (1 + b * (a - 1)) ** T;
+        const traps = [s0 * a ** T, s0 * (1 + b * (a ** T - 1)), s0 * (b * a) ** T, s0];
+        return traps.every((t) => Math.abs(t - ans) > 0.05);
+      },
+    );
+    const traj = runLinearLoop(a, s0, T, beta);
+    const answer = Number(traj.at(-1)!.toFixed(2));
+    const factor = 1 + beta * (a - 1);
+    return {
+      question: `把循环状态看成一个标量。核心是 $R(s) = ${a}s$，从 $S_0 = ${s0}$ 出发，每轮做门控更新 $S_{r+1} = S_r + \\beta(R(S_r) - S_r)$，固定 $\\beta = ${beta}$，共 $T = ${T}$ 轮。先预测 $S_{${T}}$（两位小数）并锁定，再到实验里验证，最后选出解释。`,
+      predict: { label: `${T} 轮后的状态 S${sub(T)}`, answer, abs: 0.01 },
+      experiment: { kind: "loop-gate", a, s0, betas: [0, 0.25, 0.5, 0.75, 1], Ts: [1, 2, 3, 4, 5], target: { beta, T } },
+      task: `把 $\\beta$ 调到 ${beta}、$T$ 调到 ${T}，读出 $S_{${T}}$。`,
+      explanations: [
+        {
+          text: "门控只在最后一轮把结果和 $S_0$ 插值一次",
+          wrong: { tag: "gate-compounds", why: "β 每一轮都起作用，影响会逐轮累积成乘方。" },
+        },
+        {
+          text: "β 小于 1 时，核心执行的次数变少了",
+          wrong: { tag: "gate-not-halting", why: `${T} 轮的核心计算全部照常执行，β 只改变每一轮的更新幅度。` },
+        },
+        {
+          text: `每一轮都在旧状态和候选之间插值：放大倍数从 ${a} 变成 $1 + \\beta(${a} - 1) = ${dec(factor, 3)}$，T 轮后是它的 T 次方`,
+        },
+        {
+          text: "β 乘在旧状态上，所以 β 越大，状态变化越小",
+          wrong: { tag: "gate-interp", why: "β 乘的是候选与旧状态之差：β 越大越接近 $R(S)$，$\\beta = 1$ 时就是直接迭代。" },
+        },
+      ],
+      correct: 2,
+      traps: [
+        {
+          value: Number((s0 * a ** T).toFixed(2)),
+          tag: "gate-compounds",
+          why: `这是不加门控（$\\beta = 1$）直接迭代 ${T} 轮的结果；门控把每一轮的倍数从 ${a} 变成 ${dec(factor, 3)}。`,
+        },
+        {
+          value: Number((s0 * (1 + beta * (a ** T - 1))).toFixed(2)),
+          tag: "gate-compounds",
+          why: "这是先迭代 T 轮、最后插值一次的结果；门控在每一轮都起作用。",
+        },
+        {
+          value: Number((s0 * (beta * a) ** T).toFixed(2)),
+          tag: "gate-interp",
+          why: "丢掉了残差：每轮除了 $\\beta\\hat S$，还保留 $(1-\\beta)S$。",
+        },
+        { value: s0, tag: "gate-bounds", why: "只有 $\\beta = 0$ 时状态才保持 $S_0$。" },
+      ],
+      explain: `每轮 $S \\leftarrow S + ${beta}(${a}S - S) = ${dec(factor, 3)}\\,S$，所以 $S_{${T}} = ${s0}\\times${dec(factor, 3)}^{${T}} = ${dec(traj.at(-1)!, 4)}$。核心照常执行 ${T} 次；β 决定的是每一步走多远，而不是走几步。`,
+    };
+  },
+};
+
+export const DAY5: Item[] = [betaBounds, betaShape, sharedCount, gateStep, forwardOrder, sharedGrad, detach, gatePee, kvCache];

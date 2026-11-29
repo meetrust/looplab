@@ -8,7 +8,7 @@ import { sci, tuple } from "@/content/items/bank/util";
 import { initialOrder, optionOrder, type Verdict } from "@/content/items/grade";
 import type { Answer, Item, Option, Wrong } from "@/content/items/types";
 import { readMotionTokens } from "@/lib/motion-tokens";
-import { ExperimentView, type ExperimentState, initialState, reachedTarget } from "./experiments";
+import { ExperimentView, type ExperimentState, initialState, reachedTarget, targetState } from "./experiments";
 
 export type Mode = "practice" | "exam";
 
@@ -474,11 +474,7 @@ function PeeArea({ item, seed, answer, onChange, checked, verdict, uid }: P<"pee
   const a = answer.kind === "pee" ? answer : { kind: "pee" as const, predict: "", locked: false, reached: false, choice: -1 };
   const [state, setState] = useState<ExperimentState>(() => initialState(v.experiment));
   useEffect(() => setState(initialState(v.experiment)), [seed, item.id]);
-  const shownState: ExperimentState = checked
-    ? v.experiment.kind === "softmax-temp"
-      ? { tau: v.experiment.target }
-      : { pos: v.experiment.target, causal: true }
-    : state;
+  const shownState: ExperimentState = checked ? targetState(v.experiment) : state;
   const predictOk = verdict?.parts?.[0];
   return (
     <div className="pee">
@@ -514,7 +510,9 @@ function PeeArea({ item, seed, answer, onChange, checked, verdict, uid }: P<"pee
       <div className="pee-part" data-off={!a.locked && !checked ? true : undefined}>
         <p className="bug-step">
           <span className="mono step-n">2 · RUN</span>
-          <Inline text={v.task} />
+          <span>
+            <Inline text={v.task} />
+          </span>
           {!checked && a.reached && <Mark ok text="已到达目标" />}
         </p>
         <ExperimentView

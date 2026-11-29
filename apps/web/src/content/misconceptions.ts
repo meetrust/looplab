@@ -133,6 +133,12 @@ export const MISCONCEPTIONS = {
     counter: "$L=E\\sum_e f_e\\bar p_e$：均匀路由时 $f_e=\\bar p_e=1/E$，结果恰为 1；少乘 E 就变成 $1/E$。",
     at: { lesson: "day4", stage: "math" },
   },
+  "balance-constant": {
+    name: "负载均衡损失恒为 1，或越集中越小",
+    why: "均匀路由时它恰好是 1，像一个归一化后的常数；也容易把它当成“路由有多确定”的指标。",
+    counter: "它衡量的是不均匀：$E\\sum_e f_e\\bar p_e$ 在均匀时取最小值 1；$E=4$、全部路由到概率 0.7 的专家 1 时是 $4\\times 0.7=2.8$。",
+    at: { lesson: "day4", stage: "math" },
+  },
   "loop-params-times-t": {
     name: "共享模块的参数按使用次数计",
     why: "前向时它确实被调用了多次，看上去像多个层。",
@@ -381,6 +387,19 @@ export const MISCONCEPTIONS = {
     why: "公式里常写 $y=Wx$，偏置被省略了。",
     counter: "`nn.Linear(4, 3)` 默认带 bias：权重 $3\\times4=12$，偏置 3，共 15 个参数。",
     at: { lesson: "day1", stage: "code" },
+  },
+  "gate-compounds": {
+    name: "门控只在最后作用一次",
+    why: "看到 β 很容易想成：先照常迭代 T 轮，最后再和 $S_0$ 插值一次。",
+    counter:
+      "β 每一轮都起作用：$R(s)=2s$、$\\beta=0.5$ 时每轮放大倍数是 $1+0.5\\times(2-1)=1.5$，3 轮后是 $1.5^3=3.375$，而不是 $1+0.5\\times(2^3-1)=4.5$。",
+    at: { lesson: "day5", stage: "math" },
+  },
+  "gate-not-halting": {
+    name: "β 接近 0 时核心就不再计算",
+    why: "β 很小时状态几乎不变，看起来像“停下来了”。",
+    counter: "门控只改变更新幅度：β 再小，T 轮的核心计算也照常执行，计算量与 β 无关；动态停止是另一种机制。",
+    at: { lesson: "day5", stage: "math" },
   },
 } satisfies Record<string, Misconception>;
 

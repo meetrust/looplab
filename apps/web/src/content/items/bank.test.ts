@@ -3,13 +3,14 @@
  * 可换数字的题：每个生成器跑 200 个种子，从题面里读出这组数字，用测试里独立写的公式复算答案，
  * 再检查标准答案判为正确、每个陷阱值都命中它自己的误区标签、陷阱与答案不重合（门槛 2）。
  */
+import { runLinearLoop } from "@looplab/core";
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "../lessons";
 import { MISCONCEPTIONS } from "../misconceptions";
-import { byLevel, itemSeed, maxPoints, misconceptionsOf, scoreCheckpoint } from "./checkpoint";
-import { causalChangedRows } from "./experiments";
+import { byLevel, checkpointItems, itemSeed, LEVEL_COUNT, maxPoints, misconceptionsOf, scoreCheckpoint } from "./checkpoint";
+import { causalChangedRows, moeBalance } from "./experiments";
 import { gradeItem, initialOrder, optionOrder } from "./grade";
-import { itemById, itemsOfLesson, LESSON_BANK, LESSON_ITEMS } from "./index";
+import { itemById, LESSON_BANK, LESSON_ITEMS } from "./index";
 import type { Answer, EstimateItem, Item, NumericItem, PeeItem, ShapeItem } from "./types";
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => (i === 0 ? 0 : 1_000 + i * 7_919));
@@ -173,6 +174,20 @@ const FORMULAS: Record<string, (q: string) => Expect> = {
 
 /** 预测–实验–解释：题面 → 预测值（独立计算）与实验目标 */
 const PEE_FORMULAS: Record<string, (q: string) => number> = {
+  "d4-balance-pee": (q) => {
+    const [E, N] = grab(q, /E = (\d+) 个专家、Top-1 路由、N = (\d+) 个 token/) as [number, number];
+    const [p] = grab(q, /选中的专家 ([\d.]+) 的概率/);
+    // 全部路由到专家 1：f₁ = 1、p̄₁ = p，其余 f = 0
+    expect(N % E).toBe(0);
+    return Number((E * p!).toFixed(2));
+  },
+  "d5-gate-pee": (q) => {
+    const [a] = grab(q, /R\(s\) = ([\d.]+)s\$/);
+    const [s0] = grab(q, /S_0 = ([\d.]+)\$/);
+    const [b] = grab(q, /\\beta = ([\d.]+)\$，共/);
+    const [T] = grab(q, /\$T = (\d+)\$ 轮/);
+    return Number((s0! * (1 + b! * (a! - 1)) ** T!).toFixed(2));
+  },
   "d2-temp-pee": (q) => {
     const z = list(q, /logits 为 \$\[([^\]]+)\]\$/) as number[];
     const [tau] = grab(q, /预测 \$\\tau = ([\d.]+)\$/);
@@ -188,15 +203,25 @@ const PEE_FORMULAS: Record<string, (q: string) => number> = {
 const fmtAnswer = (v: number) => String(v);
 
 describe("每课 8 题", () => {
-  it("8 课都有题库，每课 8 题：L1 ×2、L2 ×3、L3 ×2、L4 ×1，满分 18", () => {
+  it("8 课都有题库，每一级的题数不少于关卡配比；关卡每次抽 8 题（L1 ×2、L2 ×3、L3 ×2、L4 ×1），满分 18", () => {
     expect(Object.keys(LESSON_BANK).sort()).toEqual(LESSONS.map((l) => l.id).sort());
-    expect(LESSON_ITEMS).toHaveLength(64);
+    expect(LESSON_ITEMS).toHaveLength(66);
     for (const [lesson, items] of Object.entries(LESSON_BANK)) {
-      expect(items, lesson).toHaveLength(8);
       for (const it of items) expect(it.lesson, it.id).toBe(lesson);
-      const count = (l: number) => items.filter((it) => it.level === l).length;
-      expect([count(1), count(2), count(3), count(4)], lesson).toEqual([2, 3, 2, 1]);
-      expect(maxPoints(items)).toBe(18);
+      for (const l of [1, 2, 3, 4] as const)
+        expect(items.filter((it) => it.level === l).length, `${lesson} L${l}`).toBeGreaterThanOrEqual(LEVEL_COUNT[l]);
+      const seen = new Set<string>();
+      for (const seed of SEEDS) {
+        const set = checkpointItems(lesson, seed);
+        expect(set).toHaveLength(8);
+        const count = (l: number) => set.filter((it) => it.level === l).length;
+        expect([count(1), count(2), count(3), count(4)], lesson).toEqual([2, 3, 2, 1]);
+        expect(maxPoints(set)).toBe(18);
+        expect(checkpointItems(lesson, seed)).toEqual(set);
+        for (const it of set) seen.add(it.id);
+      }
+      // 题库里每道题都有机会被抽到
+      expect(seen.size, lesson).toBe(items.length);
     }
   });
   it("每个可换数字的题都有独立公式；8 种题型都出现", () => {
@@ -309,10 +334,20 @@ describe("可换数字的题：200 个种子按独立公式核对（门槛 2）"
         if (e.kind === "softmax-temp") {
           expect(e.taus).toContain(e.target);
           expect(Number(Math.max(...softmaxRef(e.logits, e.target)).toFixed(2))).toBe(v.predict.answer);
-        } else {
+        } else if (e.kind === "causal-change") {
           expect(e.target).toBeGreaterThanOrEqual(1);
           expect(e.target).toBeLessThanOrEqual(e.n);
           expect(causalChangedRows(e.n, e.target, true).filter(Boolean).length).toBe(v.predict.answer);
+        } else if (e.kind === "moe-balance") {
+          // 实验里引擎算出的损失：目标状态等于预测答案，均匀状态等于 1
+          expect(e.skews).toContain(e.target);
+          expect(e.skews[0]).toBe(e.N / e.E);
+          expect(Number(moeBalance(e.N, e.E, e.pTop, e.target).balanceLoss.toFixed(2))).toBe(v.predict.answer);
+          expect(moeBalance(e.N, e.E, e.pTop, e.N / e.E).balanceLoss).toBeCloseTo(1, 12);
+        } else {
+          expect(e.betas).toContain(e.target.beta);
+          expect(e.Ts).toContain(e.target.T);
+          expect(Number(runLinearLoop(e.a, e.s0, e.target.T, e.target.beta).at(-1)!.toFixed(2))).toBe(v.predict.answer);
         }
         v.explanations.forEach((o, i) => (i === v.correct ? expect(o.wrong).toBeUndefined() : expect(tags.has(o.wrong!.tag)).toBe(true)));
         for (const t of v.traps) {
@@ -417,8 +452,8 @@ describe("关卡测验", () => {
   });
 
   it.each(LESSONS.map((l) => [l.id] as const))("%s：全对 18 分，全空 0 分，按难度级拆开后相加一致", (lesson) => {
-    const items = itemsOfLesson(lesson);
     for (const runSeed of [7, 123_456]) {
+      const items = checkpointItems(lesson, runSeed);
       const answers = Object.fromEntries(
         items.map((it, i) => [it.id, { answer: rightAnswer(it, itemSeed(runSeed, i)), confidence: "sure" as const }]),
       );
@@ -437,8 +472,8 @@ describe("关卡测验", () => {
   });
 
   it("部分得分与误区汇总：估算半分按分值折算，选错的单选记下误区", () => {
-    const items = itemsOfLesson("prep");
     const seed = 99;
+    const items = checkpointItems("prep", seed);
     const answers = Object.fromEntries(
       items.map((it, i) => [it.id, { answer: rightAnswer(it, itemSeed(seed, i)), confidence: "sure" as const }]),
     );
