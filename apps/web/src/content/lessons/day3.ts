@@ -32,15 +32,7 @@ export const day3: Lesson = {
           kind: "p",
           text: "注意力把这件事拆成三步：位置 $i$ 发出一个**查询** $q_i$（我在找什么），每个位置 $j$ 提供一个**键** $k_j$（我有什么）和一个**值** $v_j$（如果你选中我，我给你什么）。查询和键的点积越大，$j$ 被分到的权重越大；输出是值的加权平均。",
         },
-        {
-          kind: "predict",
-          id: "d3-p1",
-          question: "对一个长度为 4 的序列做因果自注意力，第 1 个位置（下标 0）的注意力权重是什么？",
-          options: ["四个位置各 0.25", "只看自己，权重为 [1, 0, 0, 0]", "取决于 Q 和 K 的数值", "全为 0"],
-          correct: 1,
-          explain:
-            "第 0 个位置只能看到自己：掩码把 $j>0$ 的分数设为 $-\\infty$，Softmax 后只剩一个非零项，归一化后就是 1。实验室里第一行永远是 [1, 0, 0, 0]。",
-        },
+        { kind: "item", id: "d3-p1" },
       ],
     },
     {
@@ -162,6 +154,7 @@ export const day3: Lesson = {
           title: "最常见的形状错误",
           text: "`transpose(1, 2)` 之后张量不再连续，直接 `view` 会报错；用 `reshape`，或先 `.contiguous()`。另一个常见错误是对 `dim=-2` 做 Softmax：那是在查询位置之间归一化，因果性和概率含义都错了。",
         },
+        { kind: "item", id: "d3-shape-scores" },
       ],
     },
     {
@@ -193,6 +186,7 @@ export const day3: Lesson = {
             { kind: "code", title: "RMSNorm", source: { py: "python/src/looplab/norm.py", region: "rmsnorm" } },
           ],
         },
+        { kind: "item", id: "d3-bug-mask" },
       ],
     },
     {

@@ -28,15 +28,7 @@ export const day7: Lesson = {
           kind: "p",
           text: "“Loop-MoE 比 Transformer 好吗？”这个问题没法直接回答。要先确定比较的口径：给同样多的**数据**？同样多的**参数**（存储成本）？还是同样多的**计算**（训练成本）？循环模型参数少、计算多，MoE 参数多、计算少——口径不同，结论可能相反。",
         },
-        {
-          kind: "predict",
-          id: "d7-p1",
-          question: "在“近似同参数量”的匹配下，四组中哪一组每个 token 的训练计算量最大？",
-          options: ["A · Dense", "B · MoE", "C · Loop Dense", "四组相同"],
-          correct: 2,
-          explain:
-            "同参数量时，循环模型的 Block 被执行更多次（$L_{\\text{eff}}=6$ 对比堆叠的 4），而 MoE 每 token 只激活 k 个专家。所以 C 的执行量最大。导入真实数据后看汇总表的“训练 FLOPs”列验证。",
-        },
+        { kind: "item", id: "d7-p1" },
       ],
     },
     {

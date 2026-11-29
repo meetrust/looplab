@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Atlas } from "@/components/shell/atlas";
-import { CodeBlock } from "@/components/ts/code";
-import { Inline, speakable } from "@/components/ts/inline";
+import { QuestionCard } from "@/components/quiz/question-card";
 import { NumberRoll } from "@/components/ts/number-roll";
 import { colorVar, Eyebrow, IconTile, Note, SectionHead, StatusChip } from "@/components/ts/primitives";
 import { LAB_ICON, LESSON_ICON } from "@/components/ts/topic-icons";
@@ -30,11 +29,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { DIAGNOSTIC } from "@/content/diagnostic";
+import { DIAGNOSTIC } from "@/content/items";
 import { LABS } from "@/content/labs";
 import { LESSONS, lessonById, totalMinutes } from "@/content/lessons";
-import { getProgress, lessonMastery, type Progress, resetProgress, update, useProgress, wasReset } from "@/lib/progress";
+import { getProgress, itemRecord, lessonMastery, type Progress, resetProgress, useProgress, wasReset } from "@/lib/progress";
 import { ParamFlowFigure } from "./param-flow";
 import { referenceStages } from "./reference-stages";
 
@@ -307,19 +305,19 @@ function KpiRow({ p }: { p: Progress }) {
 
 function Diagnostic() {
   const p = useProgress();
-  const answers = p.diagnostic.answers;
-  const hints = p.diagnostic.hints;
-  const answered = DIAGNOSTIC.filter((q) => answers[q.id] !== undefined);
-  const right = answered.filter((q) => answers[q.id] === q.correct);
-  const review = [...new Set(answered.filter((q) => answers[q.id] !== q.correct).map((q) => q.review))];
+  const recs = DIAGNOSTIC.map((q) => itemRecord(p, q.id));
+  const answered = DIAGNOSTIC.filter((_, i) => recs[i]!.attempts.length > 0);
+  const firstRight = recs.filter((r) => r.attempts[0]?.correct).length;
+  const review = [...new Set(DIAGNOSTIC.filter((_, i) => recs[i]!.attempts.at(-1)?.correct === false).map((q) => q.lesson))];
+  const flagged = DIAGNOSTIC.filter((q) => p.review[q.id]?.flagged).length;
 
   // 打开页面时停在第一道未答的题；之后只由用户切换（StepFlow：前进从右进入、后退从左进入，焦点移到新题）
   const [cur, setCur] = useState(0);
   const [dir, setDir] = useState<"fwd" | "back" | null>(null);
   const legendRef = useRef<HTMLLegendElement>(null);
   useEffect(() => {
-    const a = getProgress().diagnostic.answers;
-    const first = DIAGNOSTIC.findIndex((q) => a[q.id] === undefined);
+    const g = getProgress();
+    const first = DIAGNOSTIC.findIndex((q) => (g.items[q.id]?.attempts.length ?? 0) === 0);
     if (first > 0) setCur(first);
   }, []);
   useEffect(() => {
@@ -332,9 +330,10 @@ function Diagnostic() {
   };
 
   const q = DIAGNOSTIC[cur]!;
-  const chosen = answers[q.id];
-  const shown = hints[q.id] ?? 0;
-  const state = (id: string, correct: number) => (answers[id] === undefined ? "open" : answers[id] === correct ? "right" : "wrong");
+  const state = (i: number) => {
+    const a = recs[i]!.attempts.at(-1);
+    return !a ? "open" : a.correct ? "right" : "wrong";
+  };
   return (
     <section id="diagnostic" aria-labelledby="diag-h">
       <SectionHead
@@ -342,14 +341,14 @@ function Diagnostic() {
         idx="02"
         meta="DIAGNOSTIC"
         title="预备知识诊断"
-        sub="不计分、可反复作答。答错的题会给出建议先读的课程；提示逐级展开。"
+        sub="不计入课程成绩。先作答、选信心，再核对；答错的题会指出误区和建议先读的课程。"
         id="diag-h"
       />
       <div className="diag">
         <div className="diag-main">
           <ol className="diag-rail" aria-label="题目">
             {DIAGNOSTIC.map((d, i) => {
-              const s = state(d.id, d.correct);
+              const s = state(i);
               return (
                 <li key={d.id}>
                   <button
@@ -369,92 +368,30 @@ function Diagnostic() {
             })}
           </ol>
           <div className="step-view">
-            <div key={q.id} className="predict step-pane" data-dir={dir ?? undefined}>
-              <div className="row">
-                <span className="k-chip" style={{ "--c": "var(--l1)" } as React.CSSProperties}>
-                  Q{pad(cur + 1)} · {q.topic}
-                </span>
-                <span className="dim mono step-count">{`${cur + 1} / ${DIAGNOSTIC.length}`}</span>
-              </div>
-              <fieldset>
-                <legend id={`dq-${q.id}`} ref={legendRef} tabIndex={-1}>
-                  <Inline text={q.question} />
-                </legend>
-                {q.code && <CodeBlock code={q.code} title="代码" />}
-                <RadioGroup
-                  className="choices-grid"
-                  aria-labelledby={`dq-${q.id}`}
-                  value={chosen === undefined ? "" : String(chosen)}
-                  onValueChange={(v) =>
-                    update((d) => {
-                      d.diagnostic.answers[q.id] = Number(v);
-                    })
-                  }
-                >
-                  {q.options.map((o, i) => (
-                    <label
-                      key={i}
-                      className="choice"
-                      data-result={
-                        chosen === undefined ? undefined : i === q.correct && chosen === i ? "right" : chosen === i ? "wrong" : undefined
-                      }
-                    >
-                      <RadioGroupItem value={String(i)} aria-label={speakable(o)} />
-                      <span>
-                        <Inline text={o} />
-                      </span>
-                    </label>
-                  ))}
-                </RadioGroup>
-              </fieldset>
-              {shown > 0 && (
-                <ol className="hint-list" aria-label="提示">
-                  {q.hints.slice(0, shown).map((h, i) => (
-                    <li key={i}>
-                      <span className="k">HINT {i + 1}</span>
-                      <span>
-                        <Inline text={h} />
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {chosen !== undefined && (
-                <div role="status" className="stack">
-                  <span className={`verdict ${chosen === q.correct ? "ok" : "no"}`}>
-                    {chosen === q.correct ? <Check className="i" aria-hidden="true" /> : <X className="i" aria-hidden="true" />}
-                    {chosen === q.correct ? "回答正确" : "回答不对"}
+            <div key={q.id} className="step-pane" data-dir={dir ?? undefined}>
+              <QuestionCard
+                id={q.id}
+                legendRef={legendRef}
+                chip={
+                  <span className="k-chip" style={{ "--c": "var(--l1)" } as React.CSSProperties}>
+                    {`Q${pad(cur + 1)} · ${q.topic}`}
                   </span>
-                  <p className="blk-p">
-                    <Inline text={q.explain} />
-                  </p>
-                </div>
-              )}
-              <div className="btn-row between">
-                <Button
-                  size="sm"
-                  disabled={shown >= q.hints.length}
-                  onClick={() =>
-                    update((d) => {
-                      d.diagnostic.hints[q.id] = Math.min(q.hints.length, (d.diagnostic.hints[q.id] ?? 0) + 1);
-                    })
-                  }
-                >
-                  <Lightbulb aria-hidden="true" />
-                  {shown >= q.hints.length ? "提示已全部展开" : `展开第 ${shown + 1} 级提示`}
-                </Button>
-                <span className="btn-row">
-                  <Button size="sm" variant="ghost" disabled={cur === 0} onClick={() => go(cur - 1)}>
-                    <ChevronLeft aria-hidden="true" />
-                    上一题
-                  </Button>
-                  <Button size="sm" disabled={cur === DIAGNOSTIC.length - 1} onClick={() => go(cur + 1)}>
-                    下一题
-                    <ChevronRight aria-hidden="true" />
-                  </Button>
-                </span>
-              </div>
+                }
+              />
             </div>
+          </div>
+          <div className="btn-row between">
+            <span className="dim mono step-count">{`${cur + 1} / ${DIAGNOSTIC.length}`}</span>
+            <span className="btn-row">
+              <Button size="sm" variant="ghost" disabled={cur === 0} onClick={() => go(cur - 1)}>
+                <ChevronLeft aria-hidden="true" />
+                上一题
+              </Button>
+              <Button size="sm" disabled={cur === DIAGNOSTIC.length - 1} onClick={() => go(cur + 1)}>
+                下一题
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            </span>
           </div>
         </div>
         <div className="card diag-side" role="status" aria-labelledby="diag-result-h">
@@ -464,18 +401,18 @@ function Diagnostic() {
           </span>
           <span className="diag-score">
             <b>
-              <NumberRoll value={String(right.length)} />
+              <NumberRoll value={String(firstRight)} />
             </b>
-            <span>{`/ ${DIAGNOSTIC.length} 题正确 · 已作答 ${answered.length} 题`}</span>
+            <span>{`/ ${DIAGNOSTIC.length} 题首次答对 · 已作答 ${answered.length} 题`}</span>
           </span>
           <span className="meter" role="img" aria-label={`已作答 ${answered.length} / ${DIAGNOSTIC.length} 题`}>
             <span style={{ "--v": (answered.length / DIAGNOSTIC.length) * 100 } as React.CSSProperties} />
           </span>
           <p>
-            {answered.length === DIAGNOSTIC.length && right.length === DIAGNOSTIC.length
+            {answered.length === DIAGNOSTIC.length && firstRight === DIAGNOSTIC.length
               ? "预备知识齐全，可以直接从 Day 1 开始。"
               : review.length > 0
-                ? "答错的题对应下面的课程，先读完再回来重答。"
+                ? `${flagged > 0 ? `其中 ${flagged} 题是有把握却答错的误区。` : ""}答错的题对应下面的课程，先读完再回来重答。`
                 : "答完全部题目后，这里会给出建议先读的课程。"}
           </p>
           {review.length > 0 && (
@@ -519,7 +456,11 @@ function ProgressAdmin() {
         )}
         <div className="row">
           <StatusChip tone="no">{`已读 ${reading} 节`}</StatusChip>
-          <StatusChip tone="no">{`诊断作答 ${Object.keys(p.diagnostic.answers).length} 题`}</StatusChip>
+          <StatusChip tone="no">{`诊断作答 ${DIAGNOSTIC.filter((q) => itemRecord(p, q.id).attempts.length > 0).length} 题`}</StatusChip>
+          <StatusChip tone="no">{`答题 ${Object.values(p.items).reduce((a, r) => a + r.attempts.length, 0)} 次`}</StatusChip>
+          {Object.values(p.review).some((r) => r.flagged) && (
+            <StatusChip tone="bad">{`误区 ${Object.values(p.review).filter((r) => r.flagged).length} 个`}</StatusChip>
+          )}
           <StatusChip tone="no">{`打开实验 ${Object.keys(p.labs).length} 个`}</StatusChip>
           <span className="dim" style={{ fontSize: "var(--fs-xs)" }}>
             最后更新 {p.updatedAt === new Date(0).toISOString() ? "暂无记录" : new Date(p.updatedAt).toLocaleString("zh-CN")}
@@ -534,7 +475,7 @@ function ProgressAdmin() {
             <AlertDialogContent>
               <AlertDialogTitle>清除全部学习记录？</AlertDialogTitle>
               <AlertDialogDescription>
-                浏览进度、能力自评、诊断答案、打开过的实验和独立复现的自评分都会删除，且无法恢复。
+                浏览进度、能力自评、全部答题记录与复习队列、打开过的实验和独立复现的自评分都会删除，且无法恢复。
               </AlertDialogDescription>
               <AlertDialogFooter>
                 <AlertDialogClose render={<Button variant="ghost" />}>取消</AlertDialogClose>

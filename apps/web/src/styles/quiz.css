@@ -1,0 +1,422 @@
+/* 题卡（components/quiz）：作答 → 信心 → 核对 → 复盘。只引用 Tight Surface token；
+   琥珀只表示选中与主操作，对错用 good / bad 且总带图标与文字。 */
+
+.qcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+.qcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.qcard-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.qcard-level {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: var(--sp-1);
+}
+.qcard-level i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--amber) 70%, transparent);
+  border-radius: 2px;
+}
+.qcard-level i[data-on] {
+  background: var(--amber);
+}
+.qcard-level-t {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+.qcard-attempt {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+.qcard-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.qcard-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.qcard-form legend {
+  padding: 0;
+  margin-bottom: var(--sp-2);
+  max-width: 75ch;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.qcard-form legend:focus {
+  outline: none;
+}
+.qcard-form legend:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.qcard .choice {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+.qcard fieldset:disabled .choice,
+.qcard fieldset:disabled .bug-line {
+  cursor: default;
+}
+.choices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.qmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.qmark.ok {
+  color: var(--good);
+}
+.qmark.no {
+  color: var(--bad);
+}
+.qmark .i {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+/* 数值与形状 */
+.num-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-5);
+}
+.num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.num-field > label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--dim);
+}
+.num-input {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.num-input .cn-input {
+  width: 220px;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.num-input .unit {
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
+
+/* 找错 */
+.bug {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.bug-step {
+  max-width: 75ch;
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--dim);
+}
+.bug-lines {
+  gap: 0;
+  padding: var(--sp-1) 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  background: var(--code-bg);
+  overflow-x: auto;
+}
+.bug-line {
+  display: grid;
+  grid-template-columns: 16px 24px minmax(max-content, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-filter);
+  padding: 0 var(--sp-3);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.bug-line .ln {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--code-comment);
+  text-align: right;
+}
+.bug-line code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--code-ink);
+  white-space: pre;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.bug-line:has([data-checked]) {
+  border-left-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+}
+.bug-line[data-result="right"] {
+  border-left-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+}
+.bug-line[data-result="wrong"] {
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+
+/* 操作行 */
+.qcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.qcard-conf {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.qcard-conf-l {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--dim);
+}
+.conf-group {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.conf-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--h-pill);
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.conf-opt .cn-radio-group-item {
+  width: 12px;
+  height: 12px;
+}
+.conf-opt:has([data-checked]) {
+  border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
+  color: var(--ink);
+}
+.qcard-submit {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.qcard-need {
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+.qcard-error {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--bad);
+}
+
+/* 反馈 */
+.qfeedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+}
+.qfeedback.ok {
+  border-color: color-mix(in srgb, var(--good) 45%, var(--rule));
+  background: color-mix(in srgb, var(--good) 5%, transparent);
+}
+.qfeedback.no {
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--rule));
+  background: color-mix(in srgb, var(--bad) 5%, transparent);
+}
+.qfeedback[data-quadrant="misconception"] {
+  border-color: var(--bad);
+}
+.qfeedback[data-enter] {
+  animation: rise var(--dur) var(--ease) both;
+}
+.qfeedback-h {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.qfeedback.ok .qfeedback-h {
+  color: var(--good);
+}
+.qfeedback.no .qfeedback-h {
+  color: var(--bad);
+}
+.qfeedback-h .i {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.qfeedback-h:focus {
+  outline: none;
+}
+.qfeedback-h:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.qquad {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.qmeta {
+  margin: 0;
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+:where([data-theme="day"]) .qmeta {
+  color: var(--dim);
+}
+
+/* 误区卡 */
+.myth-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px dashed color-mix(in srgb, var(--bad) 55%, transparent);
+  border-radius: var(--r-sm);
+}
+.myth-card p {
+  margin: 0;
+  max-width: 75ch;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.myth-card b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.myth-k {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-tag);
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+}
+.myth-card .myth-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .conf-opt:not(:has([data-checked])):hover,
+  .qcard fieldset:not(:disabled) .bug-line:not(:has([data-checked])):hover {
+    border-color: var(--rule-2);
+  }
+}
+@media (max-width: 760px) {
+  .qcard {
+    padding: var(--sp-4);
+  }
+  .choices-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qcard-submit {
+    margin-left: 0;
+  }
+  /* 窄屏上代码行折行而不是横向滚动：选项内容不藏在滚动区里，判定后也不会留下无法聚焦的滚动区 */
+  .bug-line {
+    grid-template-columns: 16px 24px minmax(0, 1fr);
+    align-items: start;
+    padding-block: var(--sp-2);
+  }
+  /* 折行后行号和单选框对齐代码的第一行 */
+  .bug-line .ln,
+  .bug-line code {
+    line-height: 20px;
+  }
+  .bug-line > :first-child {
+    margin-top: 2px;
+  }
+  .bug-line code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@media (forced-colors: active) {
+  .qcard-level i {
+    forced-color-adjust: none;
+  }
+}
+
+/* 判定、提示与得分行都是正文：行长不超过 75ch */
+.qcard-error,
+.qfeedback-h,
+.qmeta,
+.myth-name,
+.qcard .hint-list li {
+  max-width: 75ch;
+}

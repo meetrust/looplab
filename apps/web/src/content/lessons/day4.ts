@@ -28,15 +28,7 @@ export const day4: Lesson = {
           kind: "p",
           text: "稠密 FFN 的计算量与参数量成正比。MoE 把 FFN 拆成 $E$ 个专家，再加一个**路由器**决定每个 token 交给谁：总参数随 $E$ 增长，单 token 的计算只随 $k$ 增长。代价是两个新问题：选择是离散的（不可微），以及专家可能忙闲不均。",
         },
-        {
-          kind: "predict",
-          id: "d4-p1",
-          question: "E = 4、k = 2、N = 5 个 token。稀疏实现一共要做多少次“专家前向”？",
-          options: ["4", "5", "10", "20"],
-          correct: 2,
-          explain:
-            "每个 token 选 2 个专家，共 $N\\cdot k=10$ 个 (token, 专家) 对；全专家实现是 $N\\cdot E=20$ 次。MoE Routing Lab 的读数里两者并列显示。",
-        },
+        { kind: "item", id: "d4-p1" },
       ],
     },
     {
@@ -94,6 +86,7 @@ export const day4: Lesson = {
             },
           ],
         },
+        { kind: "item", id: "d4-balance" },
       ],
     },
     {

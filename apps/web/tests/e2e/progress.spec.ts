@@ -30,14 +30,20 @@ test("损坏的本地记录被备份并重置", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("looplab:progress:backup"))).toBe("{broken");
 });
 
-test("预备诊断：作答后给出解析与复习建议，并持久化", async ({ page }) => {
+test("预备诊断：作答、选信心、核对后给出误区与复习建议，并持久化", async ({ page }) => {
   await open(page, "/");
-  const q = page.locator(".predict").filter({ hasText: "Q01" });
-  await q.getByRole("radio").nth(1).click();
-  await expect(q.getByRole("status")).toContainText("回答不对");
-  await expect(page.getByRole("link", { name: "先复习：预备模块" })).toBeVisible();
-  await q.getByRole("button", { name: /展开第 1 级提示/ }).click();
+  const q = page.locator(".qcard").filter({ hasText: "Q01" });
+  await q.getByRole("button", { name: /看第 1 级提示（本题最高 70%）/ }).click();
   await expect(q.getByLabel("提示")).toContainText("HINT 1");
+  await q.getByRole("radio").nth(1).click();
+  await expect(q.getByRole("button", { name: "核对答案" })).toBeDisabled();
+  await q.getByRole("radio", { name: "有把握" }).click();
+  await q.getByRole("button", { name: "核对答案" }).click();
+  await expect(q.getByRole("status")).toContainText("回答不对");
+  await expect(q.getByRole("status")).toContainText("误区");
+  await expect(q.locator(".myth-card")).toContainText("矩阵乘法的形状靠猜");
+  await expect(q.locator(".qmeta")).toContainText("本题得分 0%");
+  await expect(page.getByRole("link", { name: "先复习：预备模块" })).toBeVisible();
   await page.reload({ waitUntil: "networkidle" });
   // 重新打开时停在第一道未答的题（Q02），Q01 的结果仍可从题号回看
   await expect(page.locator(".step-pane")).toContainText("Q02");

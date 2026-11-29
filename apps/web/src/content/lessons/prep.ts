@@ -27,14 +27,7 @@ export const prep: Lesson = {
           kind: "p",
           text: "Transformer 的每一行代码都在做三件事之一：**矩阵乘法**（把向量投影到另一个空间）、**求导**（让损失告诉参数往哪边走）、**概率**（把分数变成下一个 token 的分布）。形状错了程序会报错，导数错了模型学不会，概率错了损失没有意义。",
         },
-        {
-          kind: "predict",
-          id: "p0-p1",
-          question: "向量 $x$ 形状为 $(3,)$，矩阵 $W$ 形状为 $(4, 3)$。哪一个表达式合法？",
-          options: ["$x W$", "$W x$", "$x W^\\top W$ 以外都不合法", "都不合法"],
-          correct: 1,
-          explain: "$W x$ 的内维是 3 = 3，结果形状 $(4,)$。PyTorch 的 `nn.Linear` 正是按 $y = x W^\\top$ 实现的，权重形状写成 (out, in)。",
-        },
+        { kind: "item", id: "p0-p1" },
       ],
     },
     {

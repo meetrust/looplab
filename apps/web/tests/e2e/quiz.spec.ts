@@ -1,0 +1,113 @@
+import { expect, test } from "@playwright/test";
+import { open } from "./helpers";
+
+test("题卡：未选信心不能核对；只有第一次作答计分，再答一次标为不计分", async ({ page }) => {
+  await open(page, "/learn/day4");
+  const card = page.locator(".qcard", { hasText: "路由恰好均匀" });
+  await card.scrollIntoViewIfNeeded();
+  await card.getByRole("radio").first().click();
+  await expect(card.getByRole("button", { name: "核对答案" })).toBeDisabled();
+  await expect(card).toContainText("再选信心");
+  await card.getByRole("radio", { name: "不确定" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status")).toContainText("回答正确");
+  await expect(card.getByRole("status")).toContainText("侥幸");
+  await expect(card.locator(".qmeta")).toContainText("本题得分 100%");
+  await expect(card.locator(".qmeta")).toContainText("下次复习：3 天后");
+  await card.getByRole("button", { name: "再答一次" }).click();
+  await expect(card).toContainText("第 2 次作答 · 不计分");
+  await card.getByRole("radio").nth(2).click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status")).toContainText("回答不对");
+  await expect(card.locator(".myth-card")).toContainText("负载统计 f 按 token 数 N 归一化");
+  await expect(card.locator(".qmeta")).toContainText("第 2 次作答，不计分");
+});
+
+test("题卡键盘操作：数字键选项、Enter 核对、H 展开提示，焦点移到判定", async ({ page }) => {
+  await open(page, "/learn/day3");
+  const card = page.locator(".qcard").first();
+  await card.locator("legend").focus();
+  await page.keyboard.press("h");
+  await expect(card.getByLabel("提示")).toContainText("HINT 1");
+  await page.keyboard.press("2");
+  await expect(card.getByRole("radio").nth(1)).toBeChecked();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.locator("legend").focus();
+  await page.keyboard.press("Enter");
+  await expect(card.locator(".qfeedback-h")).toBeFocused();
+  await expect(card.locator(".qfeedback-h")).toContainText("回答正确");
+  await expect(card.locator(".qmeta")).toContainText("本题得分 70%");
+});
+
+test("误区卡链接回到对应课程小节", async ({ page }) => {
+  await open(page, "/learn/day3");
+  const card = page.locator(".qcard", { hasText: "SHAPE" });
+  await card.getByLabel("形状").fill("(2, 5, 4, 4)");
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.locator(".myth-card")).toContainText("拆成多头后不需要转置");
+  await card.getByRole("link", { name: /回到 DAY 3/ }).click();
+  await expect(page).toHaveURL(/\/learn\/day3#s-shapes$/);
+});
+
+test("可换数字的题：换一组数字后题面与答案一起变化；无法解析的输入只提示不判分", async ({ page }) => {
+  await open(page, "/learn/day6");
+  const card = page.locator(".qcard", { hasText: "COMPUTE" });
+  await card.getByLabel("总参数").fill("约八百万");
+  await card.getByLabel("有效层数").fill("7");
+  await card.getByRole("radio", { name: "猜的" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("alert")).toContainText("总参数：“约八百万”不是一个数");
+  await card.getByLabel("总参数").fill("8,396,034");
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status")).toContainText("回答正确");
+  const before = await card.locator("legend").textContent();
+  await card.getByRole("button", { name: "换一组数字再做" }).click();
+  await expect(card.locator("legend")).not.toHaveText(before ?? "");
+  await expect(card.getByLabel("总参数")).toHaveValue("");
+  await expect(card).toContainText("第 2 次作答 · 不计分");
+});
+
+test("v1 学习记录升级到 v2：旧答案显示为不计分，原始数据先备份", async ({ page }) => {
+  await page.goto("/");
+  const v1 = {
+    version: 1,
+    updatedAt: "2026-11-28T10:00:00.000Z",
+    reading: {},
+    mastery: {},
+    diagnostic: { answers: { matdim: 1 }, hints: {} },
+  };
+  await page.evaluate((d) => localStorage.setItem("looplab:progress", JSON.stringify(d)), v1);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /第 1 题/ }).click();
+  const q = page.locator(".qcard").filter({ hasText: "Q01" });
+  await expect(q.getByRole("status")).toContainText("回答不对");
+  await expect(q.locator(".qmeta")).toContainText("旧版本记录的作答，不计分");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("looplab:progress:backup") ?? "{}").version)).toBe(1);
+});
+
+test("展开提示与判定后，题卡里的正文行长仍不超过 75ch", async ({ page }) => {
+  await open(page, "/learn/day3");
+  const card = page.locator(".qcard", { hasText: "SHAPE" });
+  await card.getByRole("button", { name: /看第 1 级提示/ }).click();
+  await card.getByLabel("形状").fill("(2, 5, 4, 4)");
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.locator(".myth-card")).toBeVisible();
+  const over = await card.evaluate((root) => {
+    const out: string[] = [];
+    for (const p of root.querySelectorAll("p, li")) {
+      const cs = getComputedStyle(p);
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;display:block;width:75ch;font:inherit";
+      p.appendChild(probe);
+      const limit = probe.getBoundingClientRect().width;
+      probe.remove();
+      const w = p.getBoundingClientRect().width - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight);
+      if (w > limit + 1) out.push((p.textContent ?? "").slice(0, 20));
+    }
+    return out;
+  });
+  expect(over).toEqual([]);
+});

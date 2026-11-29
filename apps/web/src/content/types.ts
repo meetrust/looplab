@@ -33,7 +33,8 @@ export type Block =
   | { kind: "note"; tone?: "info" | "warn" | "good"; title: string; text: string }
   | { kind: "lab"; id: LabId; note?: string }
   | { kind: "drill"; id: string; type: "derive" | "implement" | "explain"; title: string; prompt: string; hints: string[]; answer: Block[] }
-  | { kind: "predict"; id: string; question: string; options: string[]; correct: number; explain: string };
+  /** 题库里的一道题（content/items），按 id 引用 */
+  | { kind: "item"; id: string };
 
 export interface LessonSection {
   stage: Stage;

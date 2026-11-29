@@ -1,13 +1,13 @@
-import { Check, Eye, Lightbulb, X } from "lucide-react";
+import { Check, Eye, Lightbulb } from "lucide-react";
 import { useId, useState } from "react";
 import { LabView } from "@/components/labs/registry";
+import { QuestionCard } from "@/components/quiz/question-card";
 import { CodeBlock } from "@/components/ts/code";
-import { Inline, speakable } from "@/components/ts/inline";
+import { Inline } from "@/components/ts/inline";
 import { MathBlock } from "@/components/ts/math";
 import { Note, StatusChip } from "@/components/ts/primitives";
 import { ScrollRegion } from "@/components/ts/scroll-region";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { pySource } from "@/content/pysrc";
 import type { Block, CodeSource } from "@/content/types";
 import { ensureMastery, lessonMastery, update, useProgress } from "@/lib/progress";
@@ -139,8 +139,8 @@ function BlockView({ block: b, lessonId }: { block: Block; lessonId: string }) {
       );
     case "drill":
       return <Drill block={b} lessonId={lessonId} />;
-    case "predict":
-      return <Predict block={b} lessonId={lessonId} />;
+    case "item":
+      return <QuestionCard id={b.id} />;
   }
 }
 
@@ -235,63 +235,5 @@ function Drill({ block: b, lessonId }: { block: Extract<Block, { kind: "drill" }
         )}
       </div>
     </section>
-  );
-}
-
-/** 先预测再运行：选择后立即判定，并给出解释；记录到“能力掌握”。 */
-function Predict({ block: b, lessonId }: { block: Extract<Block, { kind: "predict" }>; lessonId: string }) {
-  const p = useProgress();
-  const saved = lessonMastery(p, lessonId).predictions[b.id];
-  const [value, setValue] = useState<number | null>(null);
-  const chosen = value ?? saved ?? null;
-  const legendId = useId();
-  return (
-    <div className="predict">
-      <span className="k-chip" style={{ "--c": "var(--l3)" } as React.CSSProperties}>
-        PREDICT
-      </span>
-      <fieldset>
-        <legend id={legendId}>
-          <Inline text={b.question} />
-        </legend>
-        <RadioGroup
-          aria-labelledby={legendId}
-          value={chosen === null ? "" : String(chosen)}
-          onValueChange={(v) => {
-            const n = Number(v);
-            setValue(n);
-            update((d) => {
-              ensureMastery(d, lessonId).predictions[b.id] = n;
-            });
-          }}
-        >
-          {b.options.map((o, i) => (
-            <label
-              key={i}
-              className="choice"
-              data-result={
-                chosen === null ? undefined : i === b.correct ? (chosen === i ? "right" : undefined) : chosen === i ? "wrong" : undefined
-              }
-            >
-              <RadioGroupItem value={String(i)} aria-label={speakable(o)} />
-              <span>
-                <Inline text={o} />
-              </span>
-            </label>
-          ))}
-        </RadioGroup>
-      </fieldset>
-      {chosen !== null && (
-        <div role="status" className="stack">
-          <span className={`verdict ${chosen === b.correct ? "ok" : "no"}`}>
-            {chosen === b.correct ? <Check className="i" aria-hidden="true" /> : <X className="i" aria-hidden="true" />}
-            {chosen === b.correct ? "预测正确" : `预测不对，正确答案是第 ${b.correct + 1} 项`}
-          </span>
-          <p className="blk-p">
-            <Inline text={b.explain} />
-          </p>
-        </div>
-      )}
-    </div>
   );
 }

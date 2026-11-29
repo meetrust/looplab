@@ -451,11 +451,6 @@
   margin-left: auto;
   font-size: var(--fs-2xs);
 }
-.choices-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
 .btn-row.between {
   justify-content: space-between;
   align-items: center;
@@ -521,8 +516,7 @@
   .stat.kpi b {
     font-size: 26px;
   }
-  .lab-grid4,
-  .choices-grid {
+  .lab-grid4 {
     grid-template-columns: minmax(0, 1fr);
   }
   .flow-row {

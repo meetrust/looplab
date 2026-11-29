@@ -4,17 +4,45 @@
  * 界面上也分开显示：浏览不等于掌握，自评也不等于老师验证过的成绩。
  */
 import { useSyncExternalStore } from "react";
+import { itemById } from "@/content/items";
+import type { ReviewEntry } from "@/content/items/grade";
+import type { Answer, Confidence } from "@/content/items/types";
+import type { MisconceptionId } from "@/content/misconceptions";
 
 export const STORAGE_KEY = "looplab:progress";
 export const BACKUP_KEY = "looplab:progress:backup";
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 
 export type DrillState = "hinted" | "revealed" | "solved";
 
 export interface LessonMastery {
   criteria: Record<string, boolean>;
-  predictions: Record<string, number>;
   drills: Record<string, DrillState>;
+}
+
+/** 一次作答。只有一道题的第一次作答计分（scored），之后的作答与 v1 迁移来的作答都不计分。 */
+export interface Attempt {
+  at: string;
+  seed: number;
+  answer: Answer;
+  correct: boolean;
+  /** v1 迁移来的作答没有信心记录 */
+  confidence: Confidence | null;
+  /** 核对时已经看过几级提示 */
+  hints: number;
+  scored: boolean;
+  /** 计分作答的得分系数（0–1）；不计分时为 null */
+  score: number | null;
+  tags: MisconceptionId[];
+  migrated?: true;
+}
+
+export interface ItemRecord {
+  /** 已展开的提示级数 */
+  hints: number;
+  /** 当前这组数字的种子；0 是课程里写明的那组 */
+  seed: number;
+  attempts: Attempt[];
 }
 
 export interface Progress {
@@ -23,7 +51,10 @@ export interface Progress {
   last: { lesson: string; section?: string } | null;
   reading: Record<string, string[]>;
   mastery: Record<string, LessonMastery>;
-  diagnostic: { answers: Record<string, number>; hints: Record<string, number> };
+  /** 题目作答记录，按题目 id */
+  items: Record<string, ItemRecord>;
+  /** 三格间隔复习队列，按题目 id */
+  review: Record<string, ReviewEntry>;
   assessment: { scores: Record<string, number>; rebuilt: Record<string, boolean>; checklist: Record<string, boolean> };
   /** 打开过的实验 → 第一次打开的时间（ISO）。v1 之后新增的可选字段，旧记录读取时补空对象，无需迁移。 */
   labs: Record<string, string>;
@@ -36,7 +67,8 @@ export function emptyProgress(): Progress {
     last: null,
     reading: {},
     mastery: {},
-    diagnostic: { answers: {}, hints: {} },
+    items: {},
+    review: {},
     assessment: { scores: {}, rebuilt: {}, checklist: {} },
     labs: {},
   };
@@ -51,8 +83,58 @@ export interface MigrateResult {
   migratedFrom: number | null;
 }
 
-/** migrations[n] 把版本 n 的数据升级到 n + 1。当前只有 v1，表为空；机制由单元测试覆盖。 */
-export function migrate(raw: string | null, migrations: Record<number, Migration> = {}, current = CURRENT_VERSION): MigrateResult {
+/** v1 的选择题答案迁移为一次“不计分”的作答：无法确认它是不是第一次作答。 */
+function legacyAttempt(id: string, choice: number, hints: number, at: string): Attempt | null {
+  const it = itemById(id);
+  if (!it || it.kind !== "choice" || !Number.isInteger(choice) || !it.options[choice]) return null;
+  const wrong = it.options[choice]!.wrong;
+  return {
+    at,
+    seed: 0,
+    answer: { kind: "choice", choice },
+    correct: choice === it.correct,
+    confidence: null,
+    hints,
+    scored: false,
+    score: null,
+    tags: wrong ? [wrong.tag] : [],
+    migrated: true,
+  };
+}
+
+/**
+ * migrations[n] 把版本 n 的数据升级到 n + 1（返回完整对象）。
+ * v1 → v2：首页诊断的答案与提示（diagnostic）和课内预测题（mastery.*.predictions）并入 items。
+ */
+export const MIGRATIONS: Record<number, Migration> = {
+  1: (old) => {
+    const at = typeof old.updatedAt === "string" ? old.updatedAt : new Date(0).toISOString();
+    const items: Record<string, ItemRecord> = {};
+    const diag = (old.diagnostic ?? {}) as { answers?: Record<string, number>; hints?: Record<string, number> };
+    for (const [id, h] of Object.entries(diag.hints ?? {})) {
+      if (itemById(`diag-${id}`)) items[`diag-${id}`] = { hints: Number(h) || 0, seed: 0, attempts: [] };
+    }
+    for (const [id, choice] of Object.entries(diag.answers ?? {})) {
+      const key = `diag-${id}`;
+      const a = legacyAttempt(key, choice, items[key]?.hints ?? 0, at);
+      if (a) (items[key] ??= { hints: 0, seed: 0, attempts: [] }).attempts.push(a);
+    }
+    const mastery: Record<string, LessonMastery> = {};
+    for (const [lesson, m] of Object.entries(
+      (old.mastery ?? {}) as Record<string, Partial<LessonMastery> & { predictions?: Record<string, number> }>,
+    )) {
+      for (const [id, choice] of Object.entries(m.predictions ?? {})) {
+        const a = legacyAttempt(id, choice, 0, at);
+        if (a) items[id] = { hints: 0, seed: 0, attempts: [a] };
+      }
+      mastery[lesson] = { criteria: m.criteria ?? {}, drills: m.drills ?? {} };
+    }
+    const { diagnostic: _diagnostic, ...rest } = old;
+    return { ...rest, mastery, items, review: {} };
+  },
+};
+
+export function migrate(raw: string | null, migrations: Record<number, Migration> = MIGRATIONS, current = CURRENT_VERSION): MigrateResult {
   if (raw === null) return { progress: emptyProgress(), reset: false, migratedFrom: null };
   let data: Record<string, unknown>;
   try {
@@ -72,9 +154,10 @@ export function migrate(raw: string | null, migrations: Record<number, Migration
   }
   const base = emptyProgress();
   const p = { ...base, ...data } as Progress;
-  p.diagnostic = { ...base.diagnostic, ...p.diagnostic };
   p.assessment = { ...base.assessment, ...p.assessment };
   p.labs = { ...p.labs };
+  p.items = { ...p.items };
+  p.review = { ...p.review };
   return { progress: p, reset: false, migratedFrom: from === current ? null : from };
 }
 
@@ -91,7 +174,8 @@ function load() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const r = migrate(raw);
-    if (r.reset && raw !== null) window.localStorage.setItem(BACKUP_KEY, raw);
+    // 重置或升级前先备份原始数据
+    if ((r.reset || r.migratedFrom !== null) && raw !== null) window.localStorage.setItem(BACKUP_KEY, raw);
     lastReset = r.reset;
     state = r.progress;
   } catch {
@@ -160,12 +244,51 @@ export function wasReset() {
 }
 
 export function lessonMastery(p: Progress, id: string): LessonMastery {
-  return p.mastery[id] ?? { criteria: {}, predictions: {}, drills: {} };
+  return p.mastery[id] ?? { criteria: {}, drills: {} };
 }
 
 export function ensureMastery(p: Progress, id: string): LessonMastery {
-  p.mastery[id] ??= { criteria: {}, predictions: {}, drills: {} };
+  p.mastery[id] ??= { criteria: {}, drills: {} };
   return p.mastery[id]!;
+}
+
+// ---------- 题目作答 ----------
+const EMPTY_RECORD: ItemRecord = { hints: 0, seed: 0, attempts: [] };
+
+export function itemRecord(p: Progress, id: string): ItemRecord {
+  return p.items[id] ?? EMPTY_RECORD;
+}
+
+function ensureItem(d: Progress, id: string): ItemRecord {
+  d.items[id] ??= { hints: 0, seed: 0, attempts: [] };
+  return d.items[id]!;
+}
+
+/** 展开下一级提示（最多 max 级） */
+export function showHint(id: string, max: number) {
+  update((d) => {
+    const r = ensureItem(d, id);
+    r.hints = Math.min(max, r.hints + 1);
+  });
+}
+
+/** 换一组数字：新种子（非 0），之后的作答用这组数字 */
+export function newVariant(id: string) {
+  update((d) => {
+    let seed = 0;
+    while (seed === 0) seed = Math.floor(Math.random() * 2 ** 31);
+    ensureItem(d, id).seed = seed;
+  });
+}
+
+/** 记录一次作答，并更新复习队列 */
+export function recordAttempt(id: string, a: Omit<Attempt, "at" | "scored" | "score">, score: number, review: ReviewEntry) {
+  update((d) => {
+    const r = ensureItem(d, id);
+    const scored = r.attempts.length === 0;
+    r.attempts.push({ ...a, at: new Date().toISOString(), scored, score: scored ? (a.correct ? score : 0) : null });
+    d.review[id] = review;
+  });
 }
 
 /** 记录第一次打开某个实验；已记录过就不写入，避免每次访问都改动 updatedAt。 */

@@ -23,6 +23,7 @@
 @import "./shadcn-tight-surface.css" layer(components);
 @import "./looplab.css" layer(components);
 @import "./home.css" layer(components);
+@import "./quiz.css" layer(components);
 
 /* Tailwind 主题只映射到 Tight Surface token：布局工具类可用，但不引入新颜色 */
 @theme inline {

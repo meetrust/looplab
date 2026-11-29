@@ -28,15 +28,7 @@ export const day6: Lesson = {
           kind: "p",
           text: "到这一步所有零件都有了。组装的难点不在新公式，而在**一致性**：参数怎么数、哪些参数共享、哪些损失项加在一起、训练中断后怎么无缝继续、生成时上下文怎么截断。每一项都要有测试，而不是“看起来能跑”。",
         },
-        {
-          kind: "predict",
-          id: "d6-p1",
-          question: "参考配置里 Embedding 与 LM Head 共享权重。如果取消共享，总参数增加多少？",
-          options: ["d", "V", "Vd = 1,048,576", "4Vd"],
-          correct: 2,
-          explain:
-            "LM Head 是一个 $d\\to V$ 的线性层，参数 $V\\times d=4096\\times256=1{,}048{,}576$。Architecture Builder 里关掉共享开关可以直接看到。",
-        },
+        { kind: "item", id: "d6-p1" },
       ],
     },
     {
@@ -86,6 +78,7 @@ export const day6: Lesson = {
             },
           ],
         },
+        { kind: "item", id: "d6-transfer" },
       ],
     },
     {

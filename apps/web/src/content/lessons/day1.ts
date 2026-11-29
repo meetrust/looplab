@@ -28,15 +28,7 @@ export const day1: Lesson = {
           kind: "p",
           text: "模型是一个带参数的函数，损失衡量它错了多少。梯度 $\\partial L/\\partial w$ 告诉我们：把 $w$ 增加一点点，损失会增加多少。往梯度的反方向走一小步（学习率 $\\eta$），损失就会下降——前提是步子不要太大。",
         },
-        {
-          kind: "predict",
-          id: "d1-p1",
-          question: "$L=(wx+b-y)^2$，当前 $wx+b>y$。为了让 $L$ 变小，$w$ 应该怎么变（设 $x>0$）？",
-          options: ["增大", "减小", "不变", "取决于 b"],
-          correct: 1,
-          explain:
-            "$\\partial L/\\partial w = 2(wx+b-y)x > 0$，梯度下降 $w \\leftarrow w-\\eta\\cdot(\\text{正数})$，所以 $w$ 减小。在 Gradient Playground 里拖动 w 验证。",
-        },
+        { kind: "item", id: "d1-p1" },
       ],
     },
     {

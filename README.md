@@ -45,7 +45,7 @@ LoopLab is an interactive textbook, a visual math and model laboratory, and a re
 | 页面 Page | 路由 Route | 内容 What it holds |
 |---|---|---|
 | 学习总览<br><sub>Overview</sub> | `/` | 课程路径、进度、预备诊断、实验入口<br><sub>Path, progress, diagnostic, labs</sub> |
-| 课程<br><sub>Lessons</sub> | `/learn/$lessonId` | 推导、代码、实验、练习与验收<br><sub>Derivations, code, labs, exercises, tests</sub> |
+| 课程<br><sub>Lessons</sub> | `/learn/$lessonId` | 推导、代码、题卡、实验、练习与验收<br><sub>Derivations, code, question cards, labs, exercises, tests</sub> |
 | 实验室<br><sub>Labs</sub> | `/lab`、`/lab/$experimentId` | 八个实验：Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture、Ablation<br><sub>Eight labs</sub> |
 | 模型工作台<br><sub>Workbench</sub> | `/workbench` | 结构、参数与预算、实验结果导入<br><sub>Structure, budget, result import</sub> |
 | 独立复现<br><sub>Assessment</sub> | `/assessment` | 闭卷练习、模块重建、评分自评、答辩题<br><sub>Closed-book tasks, rebuild, rubric, defense</sub> |

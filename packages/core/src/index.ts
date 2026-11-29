@@ -6,3 +6,4 @@ export * from "./moe.ts";
 export * from "./loop.ts";
 export * from "./gradient.ts";
 export * from "./params.ts";
+export * from "./grade.ts";
