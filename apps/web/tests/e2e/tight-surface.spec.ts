@@ -95,7 +95,7 @@ for (const route of ["/", "/learn/day3", "/lab/moe", "/lab/architecture", "/lab/
             });
           if (!viaLabel && !viaIds) issues.push(`字段没有可见标签：${f.outerHTML.slice(0, 80)}`);
         }
-        // 4 正文行长 ≤ 75ch（约 42 个汉字 × 16px ≈ 680px；用元素宽度与字号估算）
+        // 4 正文行长 ≤ 75ch：在元素自身的字体下量出 75ch 的实际宽度再比较（ch 随字体度量变化，不用固定换算）
         for (const p of document.querySelectorAll("main p, main li")) {
           if (
             !visible(p) ||
@@ -104,9 +104,14 @@ for (const route of ["/", "/learn/day3", "/lab/moe", "/lab/architecture", "/lab/
           )
             continue;
           const cs = getComputedStyle(p);
-          const fs = Number.parseFloat(cs.fontSize);
+          const probe = document.createElement("span");
+          probe.style.cssText = "position:absolute;visibility:hidden;display:block;width:75ch;font:inherit";
+          p.appendChild(probe);
+          const limit = probe.getBoundingClientRect().width;
+          probe.remove();
           const w = p.getBoundingClientRect().width - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight);
-          if (w > fs * 42.5 + 4) issues.push(`行长超过 75ch：${(p.textContent ?? "").slice(0, 20)}（${Math.round(w)}px @ ${fs}px）`);
+          if (w > limit + 1)
+            issues.push(`行长超过 75ch：${(p.textContent ?? "").slice(0, 20)}（${Math.round(w)}px > ${Math.round(limit)}px）`);
         }
         // 5 窄屏贴边：文字距屏幕左右 ≥ 16px（横向滚动容器内除外）
         if (mobile) {
