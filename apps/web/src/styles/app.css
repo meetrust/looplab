@@ -4,11 +4,10 @@
    tokens.css 不分层：其 --font-mono 等与 Tailwind 主题同名时以 token 为准。 */
 @layer theme, base, ts-base, components, utilities;
 
-/* 字体自托管（@fontsource），不依赖 Google Fonts CDN */
-@import "@fontsource/noto-sans-sc/400.css";
-@import "@fontsource/noto-sans-sc/500.css";
-@import "@fontsource/noto-sans-sc/700.css";
-@import "@fontsource/noto-sans-sc/900.css";
+/* 字体自托管（@fontsource），不依赖 Google Fonts CDN。
+   Noto Sans SC 用可变字体包（一个 wght 100–900 的文件覆盖 400/500/700/900）：
+   静态包压缩后 73.6 MB，曾在 macOS 上安装到这个包时 pnpm 中止，见 docs/decisions/0001。 */
+@import "@fontsource-variable/noto-sans-sc/wght.css";
 @import "@fontsource/chakra-petch/500.css";
 @import "@fontsource/chakra-petch/600.css";
 @import "@fontsource/chakra-petch/700.css";
@@ -45,4 +44,11 @@
   --radius-lg: var(--r-lg);
   --default-transition-duration: var(--dur);
   --default-transition-timing-function: var(--ease);
+}
+
+/* Tight Surface token 的字体栈不变，只在最前面补上可变字体包的族名
+   “Noto Sans SC Variable”（@fontsource-variable 的命名）；放在 tokens.css 之后，同为不分层规则，后者生效。 */
+:root {
+  --font-display: "Chakra Petch", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", sans-serif;
+  --font-body: "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
 }

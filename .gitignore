@@ -20,3 +20,4 @@ python/runs/*
 python/checkpoints/
 *.pt
 .DS_Store
+*.log

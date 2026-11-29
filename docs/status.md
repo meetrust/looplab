@@ -20,7 +20,7 @@
 
 - **Tight Surface `tools/page_check.py` 没有在本环境执行**：它来自克隆的仓库，属于下载代码，本环境不运行。本项目在 `apps/web/tests/e2e/tight-surface.spec.ts` 中按同一份规则实现了大部分检查（blank band 与 section-gap 两项未实现）。建议在本地运行一次：`python3 tools/page_check.py http://localhost:4173/`（在 tight-surface 仓库内）。
 - **视觉回归基线**只在沙箱的 Chromium 与字体下生成（`apps/web/tests/e2e/tight-surface.spec.ts-snapshots/`），默认不运行；在你的机器上需要 `VISUAL=1 pnpm test:e2e -- --update-snapshots` 重新生成。
-- **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上首次 `pnpm install` 没有完成，只写入了 `node_modules/.pnpm`，因此 `pnpm dev` 报 `vite: command not found`。已在沙箱复现同一状态：再运行一次 `pnpm install` 可恢复；同时把 pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`，`pnpm dev` 会先自动补装。macOS 上的完整安装尚未由本环境实测。
+- **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。没有拿到崩溃日志，中止的底层原因未确认；macOS 上的完整安装尚未由本环境实测。
 - **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。
 - **训练规模**：只完成了 CPU smoke 规模的训练与消融；约 8.4M 的参考配置可以实例化、计数、前向反向，但没有做长时间预训练。吞吐量是共享 CPU 上的墙钟时间，波动大；显存与实测 FLOPs 未测。
 - **GLM-5.4 官方博客**只取得标题，没有引用任何细节。

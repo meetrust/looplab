@@ -35,4 +35,5 @@ apps/web       (TanStack Start：课程、实验室、工作台、评估)
 
 - 沙箱无法访问 download.pytorch.org，PyTorch 从 PyPI 安装（Linux 轮子带 CUDA 依赖，体积大，但可在 CPU 上运行）。
 - 沙箱无法访问 Google Fonts，字体改用 @fontsource 自托管：Chakra Petch 500/600/700、Noto Sans SC 400/500/700/900、JetBrains Mono 400/600/700，与 Tight Surface 规定的字重一致，也满足“图表不依赖第三方 CDN”。
+- 2026-11-29：Noto Sans SC 从静态包 `@fontsource/noto-sans-sc`（压缩包 73.6 MB、1,905 个文件，是其他依赖压缩包的 20 倍以上）换成可变字体包 `@fontsource-variable/noto-sans-sc`（4.6 MB、112 个文件，一个 wght 100–900 文件覆盖 400/500/700/900）。原因：在用户的 macOS（arm64、Node 24.4.1）上，pnpm 10.0.0 与 10.34.9 两次安装都以 SIGABRT 中止，中止时其余 226 个包已导入，只有这个包一个文件都没有写入。可变字体包的族名是 “Noto Sans SC Variable”，在 `app.css` 中把它补到 token 字体栈最前面，其余字体栈与 Tight Surface 一致。中止的底层原因（Node、pnpm 或系统）没有拿到崩溃日志，尚未确认。
 - Playwright 1.65 需要的 Chromium 构建无法下载；沙箱内用 `PW_CHROMIUM_PATH` 指向已安装的 Chromium 运行。CI 中正常执行 `playwright install`。
