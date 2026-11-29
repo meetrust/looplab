@@ -121,6 +121,7 @@ export const day5: Lesson = {
           kind: "p",
           text: "`self.core` 只在 `__init__` 中创建一次，`forward` 的循环里每轮调用同一组对象；`self.gates` 是 T 个不同的 `RoundGate`。`model.parameters()` 对共享参数自动去重，所以参数计数不会随 T 重复。",
         },
+        { kind: "item", id: "d5-forward-order" },
       ],
     },
     {

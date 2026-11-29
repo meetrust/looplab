@@ -1,14 +1,12 @@
 import { hintFactor } from "@looplab/core";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Lightbulb, RefreshCw, RotateCcw, Shuffle, X } from "lucide-react";
+import { Check, Lightbulb, RefreshCw, RotateCcw, Shuffle } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 import { CodeBlock } from "@/components/ts/code";
-import { Inline, speakable } from "@/components/ts/inline";
+import { Inline } from "@/components/ts/inline";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { itemById } from "@/content/items";
-import { gradeItem, isComplete, nextReview, QUADRANT_NAME, quadrant, type Verdict } from "@/content/items/grade";
+import { gradeItem, isComplete, nextReview, optionOrder, quadrant } from "@/content/items/grade";
 import {
   type Answer,
   CONFIDENCE_NAME,
@@ -21,31 +19,100 @@ import {
   type Wrong,
 } from "@/content/items/types";
 import { lessonById } from "@/content/lessons";
-import { type MisconceptionId, misconception } from "@/content/misconceptions";
-import { STAGES } from "@/content/types";
-import { type Attempt, itemRecord, newVariant, recordAttempt, showHint, useProgress } from "@/lib/progress";
+import type { MisconceptionId } from "@/content/misconceptions";
+import { itemRecord, newVariant, recordAttempt, showHint, useProgress } from "@/lib/progress";
+import { AnswerArea, emptyAnswer } from "./answer-area";
+import { FeedbackBody } from "./feedback";
 
 const CONFIDENCES: Confidence[] = ["sure", "unsure", "guess"];
 
-/** 首次作答得分的说明：不看提示 100%，看 1 级 70%，看 2 级及以上 40% */
-const capText = (hints: number) => `${Math.round(hintFactor(hints) * 100)}%`;
+/** 首次作答得分的上限：不看提示 100%，看 1 级 70%，看 2 级及以上 40% */
+export const capText = (hints: number) => `${Math.round(hintFactor(hints) * 100)}%`;
 
-function emptyAnswer(item: Item, fields: number): Answer {
-  switch (item.kind) {
-    case "choice":
-      return { kind: "choice", choice: -1 };
-    case "numeric":
-      return { kind: "numeric", values: Array.from({ length: fields }, () => "") };
-    case "shape":
-      return { kind: "shape", value: "" };
-    case "bug":
-      return { kind: "bug", line: -1, fix: -1 };
-  }
+/** 题面：单选、找错、排序与分步推导写在题目里；可换数字的题由这组数字生成 */
+export function questionOf(item: Item, seed: number): string {
+  return isParametric(item) ? item.variant(seed).question : item.question;
+}
+
+/** 题头：眉题（或调用方给的胶囊）、四格难度点、题型，以及右侧的附注 */
+export function CardHead({ item, chip, note }: { item: Item; chip?: ReactNode; note?: ReactNode }) {
+  const lesson = lessonById(item.lesson);
+  const eyebrow = `${lesson?.eyebrow.split(" · ")[0] ?? "LOOPLAB"} · ${KIND_EYEBROW[item.kind]}`;
+  return (
+    <div className="qcard-head">
+      {chip ?? <span className="qcard-eyebrow">{eyebrow}</span>}
+      <span className="qcard-level" role="img" aria-label={`难度 L${item.level}，${LEVEL_NAME[item.level]}`}>
+        {[1, 2, 3, 4].map((n) => (
+          <i key={n} data-on={n <= item.level || undefined} />
+        ))}
+      </span>
+      <span className="qcard-level-t" aria-hidden="true">{`L${item.level} · ${LEVEL_NAME[item.level]}`}</span>
+      <span className="tk" style={{ "--c": "var(--l1)" } as React.CSSProperties}>
+        {KIND_NAME[item.kind]}
+      </span>
+      {note}
+    </div>
+  );
+}
+
+export function ConfidenceGroup({ uid, value, onChange }: { uid: string; value: Confidence | null; onChange: (c: Confidence) => void }) {
+  return (
+    <div className="qcard-conf">
+      <span id={`${uid}-conf`} className="qcard-conf-l">
+        信心
+      </span>
+      <RadioGroup
+        className="conf-group"
+        aria-labelledby={`${uid}-conf`}
+        value={value ?? ""}
+        onValueChange={(v) => onChange(v as Confidence)}
+      >
+        {CONFIDENCES.map((c) => (
+          <label key={c} className="conf-opt">
+            <RadioGroupItem value={c} />
+            {CONFIDENCE_NAME[c]}
+          </label>
+        ))}
+      </RadioGroup>
+    </div>
+  );
+}
+
+/** 作答是否已经填好（分步推导看当前这一步；预测–实验–解释要三步都完成） */
+function answered(item: Item, a: Answer) {
+  if (item.kind === "steps" && a.kind === "steps") return (a.picks[a.done] ?? -1) >= 0;
+  return isComplete(item, a);
+}
+
+function needText(item: Item, a: Answer) {
+  if (answered(item, a)) return "再选信心";
+  if (item.kind === "pee") return "依次完成预测、实验与解释";
+  if (item.kind === "steps") return "先选这一步";
+  return "先作答，再选信心";
 }
 
 /**
- * 一道题：作答 → 标注信心 → 核对 → 复盘。
+ * 数字键选项：单选按显示顺序；分步推导选当前这一步的候选。返回 null 表示这道题不接受数字键。
+ */
+export function pickByDigit(item: Item, seed: number, a: Answer, n: number): Answer | null {
+  if (item.kind === "choice") {
+    const i = optionOrder(item, seed)[n];
+    return i === undefined ? null : { kind: "choice", choice: i };
+  }
+  if (item.kind === "steps" && a.kind === "steps") {
+    const st = item.steps[a.done];
+    if (!st || !st.options[n]) return null;
+    const picks = [...a.picks];
+    picks[a.done] = n;
+    return { ...a, picks };
+  }
+  return null;
+}
+
+/**
+ * 课内练习的一道题：作答 → 标注信心 → 核对 → 复盘。
  * 只有第一次作答计分；用过的提示降低这次的得分；核对后可以再答一次，可换数字的题换一组数字重做。
+ * 分步推导一步一步核对：选错当步给出说明并停留，全部通过后记录，按第一次就选对的步数计分。
  * 题卡获得焦点时可用键盘：1–9 选选项、Enter 核对、H 展开提示、V 换一组数字。
  */
 export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: ReactNode; legendRef?: Ref<HTMLLegendElement> }) {
@@ -55,13 +122,12 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
   const rec = itemRecord(p, id);
   const last = rec.attempts.at(-1);
   const seed = rec.seed;
-  const variant = isParametric(item) ? item.variant(seed) : null;
-  const fieldCount = variant && "fields" in variant ? variant.fields.length : 0;
 
   const [retry, setRetry] = useState(false);
-  const [draft, setDraft] = useState<Answer>(() => emptyAnswer(item, fieldCount));
+  const [draft, setDraft] = useState<Answer>(() => emptyAnswer(item, seed));
   const [conf, setConf] = useState<Confidence | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [stepNote, setStepNote] = useState<Wrong | null>(null);
   const [justChecked, setJustChecked] = useState(false);
   const feedbackRef = useRef<HTMLParagraphElement>(null);
   const uid = useId();
@@ -69,46 +135,74 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
   // 换了一组数字（种子变化）后回到作答状态
   const checked = Boolean(last && !retry && last.seed === seed);
   const shown: Answer = checked ? last!.answer : draft;
-  const verdict: Verdict | null = checked ? gradeItem(item, last!.seed, last!.answer) : null;
+  const verdict = checked ? gradeItem(item, last!.seed, last!.answer) : null;
 
   useEffect(() => {
-    setDraft(emptyAnswer(item, fieldCount));
+    setDraft(emptyAnswer(item, seed));
     setConf(null);
     setError(null);
-  }, [seed, fieldCount, item]);
+    setStepNote(null);
+  }, [seed, item]);
 
   useEffect(() => {
     if (checked && justChecked) feedbackRef.current?.focus();
   }, [checked, justChecked]);
 
-  const complete = isComplete(item, draft) && conf !== null;
+  const ready = answered(item, draft) && conf !== null;
   const firstPending = rec.attempts.length === 0;
 
-  const check = () => {
-    if (checked || !complete || !conf) return;
-    const v = gradeItem(item, seed, draft);
+  const record = (answer: Answer) => {
+    if (!conf) return;
+    const v = gradeItem(item, seed, answer);
     if (!v.ok) {
       setError(v.error ?? "无法核对这个答案");
       return;
     }
     const tags = [...new Set(v.wrongs.map((w) => w.tag))] as MisconceptionId[];
-    const q = quadrant(v.correct, conf);
     recordAttempt(
       id,
-      { seed, answer: draft, correct: v.correct, confidence: conf, hints: rec.hints, tags },
-      hintFactor(rec.hints),
-      nextReview(p.review[id], q, tags),
+      { seed, answer, correct: v.correct, credit: v.credit, confidence: conf, hints: rec.hints, tags },
+      v.credit * hintFactor(rec.hints),
+      nextReview(p.review[id], quadrant(v.correct, conf), tags),
     );
     setRetry(false);
     setError(null);
+    setStepNote(null);
     setJustChecked(true);
+  };
+
+  const checkStep = () => {
+    if (item.kind !== "steps" || draft.kind !== "steps") return;
+    const i = draft.done;
+    const pick = draft.picks[i] ?? -1;
+    const st = item.steps[i];
+    if (!st || pick < 0) return;
+    if (pick === st.correct) {
+      const next = { ...draft, done: i + 1 };
+      setStepNote(null);
+      if (next.done === item.steps.length) record(next);
+      else setDraft(next);
+      return;
+    }
+    const tried = draft.tried.map((t, k) => (k === i ? [...t, pick] : t));
+    const picks = [...draft.picks];
+    picks[i] = -1;
+    setDraft({ ...draft, tried, picks });
+    setStepNote(st.options[pick]?.wrong ?? null);
+  };
+
+  const check = () => {
+    if (checked || !ready) return;
+    if (item.kind === "steps") checkStep();
+    else record(draft);
   };
 
   const again = () => {
     setRetry(true);
     setJustChecked(false);
-    setDraft(emptyAnswer(item, fieldCount));
+    setDraft(emptyAnswer(item, seed));
     setConf(null);
+    setStepNote(null);
   };
   const reroll = () => {
     setRetry(false);
@@ -130,11 +224,11 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
       return;
     }
     if (typing) return;
-    if (/^[1-9]$/.test(e.key) && !checked && item.kind === "choice") {
-      const n = Number(e.key) - 1;
-      if (item.options[n]) {
+    if (/^[1-9]$/.test(e.key) && !checked) {
+      const next = pickByDigit(item, seed, draft, Number(e.key) - 1);
+      if (next) {
         e.preventDefault();
-        setDraft({ kind: "choice", choice: n });
+        setDraft(next);
       }
     } else if ((e.key === "h" || e.key === "H") && rec.hints < item.hints.length) {
       e.preventDefault();
@@ -145,26 +239,18 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
     }
   };
 
-  const question = item.kind === "choice" || item.kind === "bug" ? item.question : variant!.question;
   const legendId = `${uid}-q`;
-  const lesson = lessonById(item.lesson);
-  const eyebrow = `${lesson?.eyebrow.split(" · ")[0] ?? "LOOPLAB"} · ${KIND_EYEBROW[item.kind]}`;
+  const isSteps = item.kind === "steps" && draft.kind === "steps";
 
   return (
     <section className="qcard" aria-labelledby={legendId} onKeyDown={onKeyDown} data-state={checked ? "checked" : "answering"}>
-      <div className="qcard-head">
-        {chip ?? <span className="qcard-eyebrow">{eyebrow}</span>}
-        <span className="qcard-level" role="img" aria-label={`难度 L${item.level}，${LEVEL_NAME[item.level]}`}>
-          {[1, 2, 3, 4].map((n) => (
-            <i key={n} data-on={n <= item.level || undefined} />
-          ))}
-        </span>
-        <span className="qcard-level-t" aria-hidden="true">{`L${item.level} · ${LEVEL_NAME[item.level]}`}</span>
-        <span className="tk" style={{ "--c": "var(--l1)" } as React.CSSProperties}>
-          {KIND_NAME[item.kind]}
-        </span>
-        {!checked && rec.attempts.length > 0 && <span className="qcard-attempt">{`第 ${rec.attempts.length + 1} 次作答 · 不计分`}</span>}
-      </div>
+      <CardHead
+        item={item}
+        chip={chip}
+        note={
+          !checked && rec.attempts.length > 0 && <span className="qcard-attempt">{`第 ${rec.attempts.length + 1} 次作答 · 不计分`}</span>
+        }
+      />
 
       <form
         className="qcard-form"
@@ -175,7 +261,7 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
       >
         <fieldset disabled={checked}>
           <legend id={legendId} ref={legendRef} tabIndex={-1}>
-            <Inline text={question} />
+            <Inline text={questionOf(item, checked ? last!.seed : seed)} />
           </legend>
           {item.kind === "choice" && item.code && <CodeBlock code={item.code} title="代码" />}
           <AnswerArea
@@ -183,9 +269,11 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
             seed={checked ? last!.seed : seed}
             answer={shown}
             onChange={setDraft}
+            mode="practice"
             checked={checked}
             verdict={verdict}
             uid={uid}
+            stepNote={stepNote}
           />
         </fieldset>
 
@@ -210,24 +298,7 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
 
         {!checked && (
           <div className="qcard-actions">
-            <div className="qcard-conf">
-              <span id={`${uid}-conf`} className="qcard-conf-l">
-                信心
-              </span>
-              <RadioGroup
-                className="conf-group"
-                aria-labelledby={`${uid}-conf`}
-                value={conf ?? ""}
-                onValueChange={(v) => setConf(v as Confidence)}
-              >
-                {CONFIDENCES.map((c) => (
-                  <label key={c} className="conf-opt">
-                    <RadioGroupItem value={c} />
-                    {CONFIDENCE_NAME[c]}
-                  </label>
-                ))}
-              </RadioGroup>
-            </div>
+            <ConfidenceGroup uid={uid} value={conf} onChange={setConf} />
             <Button type="button" size="sm" disabled={rec.hints >= item.hints.length} onClick={hint}>
               <Lightbulb aria-hidden="true" />
               {rec.hints >= item.hints.length
@@ -237,10 +308,10 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
                   : `看第 ${rec.hints + 1} 级提示`}
             </Button>
             <span className="qcard-submit">
-              {!complete && <span className="qcard-need">{isComplete(item, draft) ? "再选信心" : "先作答，再选信心"}</span>}
-              <Button type="submit" variant="primary" disabled={!complete}>
+              {!ready && <span className="qcard-need">{needText(item, draft)}</span>}
+              <Button type="submit" variant="primary" disabled={!ready}>
                 <Check aria-hidden="true" />
-                核对答案
+                {isSteps ? `核对第 ${(draft as Extract<Answer, { kind: "steps" }>).done + 1} 步` : "核对答案"}
               </Button>
             </span>
           </div>
@@ -248,305 +319,44 @@ export function QuestionCard({ id, chip, legendRef }: { id: string; chip?: React
       </form>
 
       {checked && verdict && (
-        <Feedback
-          attempt={last!}
-          attemptNo={rec.attempts.length}
+        <FeedbackBody
+          item={item}
+          seed={last!.seed}
           verdict={verdict}
-          explain={variant?.explain ?? (item.kind === "choice" || item.kind === "bug" ? item.explain : "")}
-          due={p.review[id]?.due}
+          confidence={last!.confidence}
           headingRef={feedbackRef}
           enter={justChecked}
-          onAgain={again}
-          onReroll={isParametric(item) ? reroll : undefined}
+          meta={
+            <>
+              {last!.migrated
+                ? "旧版本记录的作答，不计分"
+                : last!.scored
+                  ? `本题得分 ${Math.round((last!.score ?? 0) * 100)}%${last!.hints > 0 && (last!.credit ?? (last!.correct ? 1 : 0)) > 0 ? `（看了 ${last!.hints} 级提示，最高 ${capText(last!.hints)}）` : ""}`
+                  : `第 ${rec.attempts.length} 次作答，不计分`}
+              {dueText(p.review[id]?.due) && ` · 下次复习：${dueText(p.review[id]?.due)}`}
+            </>
+          }
+          actions={
+            isParametric(item) ? (
+              <Button size="sm" onClick={reroll}>
+                <Shuffle aria-hidden="true" />
+                换一组数字再做
+              </Button>
+            ) : (
+              <Button size="sm" onClick={again}>
+                {last!.correct ? <RefreshCw aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+                再答一次
+              </Button>
+            )
+          }
         />
       )}
     </section>
   );
 }
 
-function AnswerArea({
-  item,
-  seed,
-  answer,
-  onChange,
-  checked,
-  verdict,
-  uid,
-}: {
-  item: Item;
-  seed: number;
-  answer: Answer;
-  onChange: (a: Answer) => void;
-  checked: boolean;
-  verdict: Verdict | null;
-  uid: string;
-}) {
-  switch (item.kind) {
-    case "choice": {
-      const chosen = answer.kind === "choice" ? answer.choice : -1;
-      const short = item.options.every((o) => o.text.replace(/\$[^$]*\$/g, "xx").length <= 22);
-      return (
-        <RadioGroup
-          className={short ? "choices-grid" : undefined}
-          aria-labelledby={`${uid}-q`}
-          value={chosen < 0 ? "" : String(chosen)}
-          onValueChange={(v) => onChange({ kind: "choice", choice: Number(v) })}
-        >
-          {item.options.map((o, i) => (
-            <label
-              key={i}
-              className="choice"
-              data-result={checked ? (i === item.correct ? "right" : i === chosen ? "wrong" : undefined) : undefined}
-            >
-              <RadioGroupItem value={String(i)} aria-label={speakable(o.text)} />
-              <span>
-                <Inline text={o.text} />
-              </span>
-              {checked && i === item.correct && <Mark ok text="正确答案" />}
-              {checked && i === chosen && i !== item.correct && <Mark ok={false} text="你的选择" />}
-            </label>
-          ))}
-        </RadioGroup>
-      );
-    }
-    case "numeric": {
-      const v = item.variant(seed);
-      const values = answer.kind === "numeric" ? answer.values : [];
-      return (
-        <div className="num-fields">
-          {v.fields.map((f, i) => (
-            <div key={f.id} className="num-field">
-              <label htmlFor={`${uid}-${f.id}`}>{f.label}</label>
-              <span className="num-input">
-                <Input
-                  id={`${uid}-${f.id}`}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder={f.integer ? "如 1,048,576" : "如 0.98"}
-                  value={values[i] ?? ""}
-                  readOnly={checked}
-                  onChange={(e) => {
-                    const next = [...values];
-                    next[i] = e.target.value;
-                    onChange({ kind: "numeric", values: next });
-                  }}
-                />
-                {f.unit && <span className="unit">{f.unit}</span>}
-              </span>
-              {checked && verdict?.fields && (
-                <Mark ok={verdict.fields[i]!} text={verdict.fields[i] ? "正确" : `答案 ${f.answer.toLocaleString("en-US")}`} />
-              )}
-            </div>
-          ))}
-        </div>
-      );
-    }
-    case "shape": {
-      const v = item.variant(seed);
-      const value = answer.kind === "shape" ? answer.value : "";
-      return (
-        <div className="num-fields">
-          <div className="num-field">
-            <label htmlFor={`${uid}-shape`}>形状</label>
-            <span className="num-input">
-              <Input
-                id={`${uid}-shape`}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="如 (2, 3)"
-                value={value}
-                readOnly={checked}
-                onChange={(e) => onChange({ kind: "shape", value: e.target.value })}
-              />
-            </span>
-            {checked && verdict && <Mark ok={verdict.correct} text={verdict.correct ? "正确" : `答案 (${v.answer.join(", ")})`} />}
-          </div>
-        </div>
-      );
-    }
-    case "bug": {
-      const line = answer.kind === "bug" ? answer.line : -1;
-      const fix = answer.kind === "bug" ? answer.fix : -1;
-      return (
-        <div className="bug">
-          <p className="bug-step" id={`${uid}-lines`}>
-            第 1 步：点出有错的一行
-          </p>
-          <RadioGroup
-            className="bug-lines"
-            aria-labelledby={`${uid}-lines`}
-            value={line < 0 ? "" : String(line)}
-            onValueChange={(v) => onChange({ kind: "bug", line: Number(v), fix })}
-          >
-            {item.lines.map((code, i) => (
-              <label
-                key={i}
-                className="bug-line"
-                data-result={checked ? (i === item.bugLine ? "right" : i === line ? "wrong" : undefined) : undefined}
-              >
-                <RadioGroupItem value={String(i)} aria-label={`第 ${i + 1} 行：${code}`} />
-                <span className="ln" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <code>{code}</code>
-              </label>
-            ))}
-          </RadioGroup>
-          <p className="bug-step" id={`${uid}-fixes`}>
-            第 2 步：选改法
-          </p>
-          <RadioGroup
-            aria-labelledby={`${uid}-fixes`}
-            value={fix < 0 ? "" : String(fix)}
-            onValueChange={(v) => onChange({ kind: "bug", line, fix: Number(v) })}
-          >
-            {item.fixes.map((o, i) => (
-              <label
-                key={i}
-                className="choice"
-                data-result={checked ? (i === item.correctFix ? "right" : i === fix ? "wrong" : undefined) : undefined}
-              >
-                <RadioGroupItem value={String(i)} aria-label={speakable(o.text)} />
-                <span>
-                  <Inline text={o.text} />
-                </span>
-                {checked && i === item.correctFix && <Mark ok text="正确改法" />}
-                {checked && i === fix && i !== item.correctFix && <Mark ok={false} text="你的选择" />}
-              </label>
-            ))}
-          </RadioGroup>
-        </div>
-      );
-    }
-  }
-}
-
-function Mark({ ok, text }: { ok: boolean; text: string }) {
-  return (
-    <span className={`qmark ${ok ? "ok" : "no"}`}>
-      {ok ? <Check className="i" aria-hidden="true" /> : <X className="i" aria-hidden="true" />}
-      {text}
-    </span>
-  );
-}
-
-const quadrantLine = (q: keyof typeof QUADRANT_NAME, parametric: boolean) =>
-  ({
-    consolidate: "答对且有把握",
-    lucky: parametric ? "答对但没把握，建议换一组数字再做" : "答对但没把握，建议重读解析，过几天再答",
-    unlearned: "答错且没把握，先回到课程补这一节",
-    misconception: "有把握却答错：这是一个误区，明天优先复习",
-  })[q];
-
-function dueText(due: string | undefined) {
+export function dueText(due: string | undefined) {
   if (!due) return null;
   const days = Math.max(1, Math.round((Date.parse(due) - Date.now()) / 86_400_000));
   return days === 1 ? "明天" : `${days} 天后`;
-}
-
-function Feedback({
-  attempt,
-  attemptNo,
-  verdict,
-  explain,
-  due,
-  headingRef,
-  enter,
-  onAgain,
-  onReroll,
-}: {
-  attempt: Attempt;
-  attemptNo: number;
-  verdict: Verdict;
-  explain: string;
-  due: string | undefined;
-  headingRef: Ref<HTMLParagraphElement>;
-  /** 刚核对时播放一次入场（rise）；刷新后看到的旧结果不播放 */
-  enter: boolean;
-  onAgain: () => void;
-  onReroll?: () => void;
-}) {
-  const q = attempt.confidence ? quadrant(attempt.correct, attempt.confidence) : null;
-  const tags = [...new Set(verdict.wrongs.map((w) => w.tag))];
-  const when = dueText(due);
-  return (
-    <div
-      className={`qfeedback ${attempt.correct ? "ok" : "no"}`}
-      data-quadrant={q ?? undefined}
-      data-enter={enter || undefined}
-      role="status"
-    >
-      <p ref={headingRef} tabIndex={-1} className="qfeedback-h">
-        {attempt.correct ? <Check className="i" aria-hidden="true" /> : <X className="i" aria-hidden="true" />}
-        {attempt.correct ? "回答正确" : "回答不对"}
-        {q && <span className="qquad">{`${QUADRANT_NAME[q]} · ${quadrantLine(q, Boolean(onReroll))}`}</span>}
-      </p>
-      {verdict.notes.map((n) => (
-        <p key={n} className="blk-p">
-          <Inline text={n} />
-        </p>
-      ))}
-      {verdict.wrongs.map((w: Wrong) => (
-        <p key={w.why} className="blk-p">
-          <Inline text={w.why} />
-        </p>
-      ))}
-      {tags.map((t) => (
-        <MisconceptionCard key={t} id={t} />
-      ))}
-      <p className="blk-p qexplain">
-        <Inline text={explain} />
-      </p>
-      <p className="qmeta">
-        {attempt.migrated
-          ? "旧版本记录的作答，不计分"
-          : attempt.scored
-            ? `本题得分 ${Math.round((attempt.score ?? 0) * 100)}%${attempt.correct && attempt.hints > 0 ? `（看了 ${attempt.hints} 级提示，最高 ${capText(attempt.hints)}）` : ""}`
-            : `第 ${attemptNo} 次作答，不计分`}
-        {when && ` · 下次复习：${when}`}
-      </p>
-      <div className="btn-row">
-        {onReroll ? (
-          <Button size="sm" onClick={onReroll}>
-            <Shuffle aria-hidden="true" />
-            换一组数字再做
-          </Button>
-        ) : (
-          <Button size="sm" onClick={onAgain}>
-            {attempt.correct ? <RefreshCw aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
-            再答一次
-          </Button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function MisconceptionCard({ id }: { id: MisconceptionId }) {
-  const m = misconception(id);
-  const lesson = lessonById(m.at.lesson);
-  const stage = STAGES.find((s) => s.id === m.at.stage);
-  return (
-    <div className="myth-card">
-      <span className="myth-k">误区</span>
-      <p className="myth-name">
-        <Inline text={m.name} />
-      </p>
-      <p>
-        <b>为什么诱人：</b>
-        <Inline text={m.why} />
-      </p>
-      <p>
-        <b>反例：</b>
-        <Inline text={m.counter} />
-      </p>
-      {lesson && (
-        <Link className="act sm" to="/learn/$lessonId" params={{ lessonId: lesson.id }} hash={`s-${m.at.stage}`}>
-          <ArrowRight aria-hidden="true" />
-          {`回到 ${lesson.eyebrow.split(" · ")[0]} · ${stage?.title ?? ""}`}
-        </Link>
-      )}
-    </div>
-  );
 }

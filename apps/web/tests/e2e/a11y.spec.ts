@@ -56,3 +56,68 @@ for (const theme of ["night", "day"] as const) {
     expect(summary).toEqual([]);
   });
 }
+
+// 关卡：作答中（预测–实验–解释题）与交卷后的结果页也要零违规
+for (const theme of ["night", "day"] as const) {
+  test(`axe 零违规：关卡作答与结果（${theme}）`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("looplab:theme", t), theme);
+    await open(page, "/learn/day3");
+    const sec = page.locator("#s-checkpoint");
+    await sec.getByRole("button", { name: "开始关卡" }).click();
+    await sec.getByRole("button", { name: /第 7 题/ }).click();
+    const card = sec.locator(".step-pane .qcard");
+    await card.locator('.pee input[inputmode="decimal"]').fill("2");
+    await card.getByRole("button", { name: "锁定预测" }).click();
+    const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
+    const run = async () =>
+      (await new AxeBuilder({ page }).include("#s-checkpoint").withTags(rules).exclude(".katex-html").analyze()).violations.map(
+        (v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`,
+      );
+    expect(await run()).toEqual([]);
+    // 直接写入一份交卷草稿再提交：用页面上的交卷按钮
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem("looplab:progress") ?? "{}");
+      raw.checkpoints.day3.draft = null;
+      raw.checkpoints.day3.runs = [
+        {
+          at: "2026-11-29T10:00:00.000Z",
+          seed: 7,
+          points: 1,
+          max: 18,
+          results: [
+            {
+              id: "d3-p1",
+              seed: 1,
+              answer: { kind: "choice", choice: 0 },
+              confidence: "sure",
+              correct: false,
+              credit: 0,
+              points: 0,
+              max: 1,
+              tags: ["causal-mask"],
+            },
+            {
+              id: "d3-heads-params",
+              seed: 2,
+              answer: { kind: "choice", choice: 2 },
+              confidence: "sure",
+              correct: true,
+              credit: 1,
+              points: 1,
+              max: 1,
+              tags: [],
+            },
+          ],
+        },
+      ];
+      localStorage.setItem("looplab:progress", JSON.stringify(raw));
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await sec.locator(".cp-item-t").first().click();
+    await expect(sec.locator(".cp-review .qfeedback")).toBeVisible();
+    expect(await run()).toEqual([]);
+    await open(page, "/");
+    const heat = (await new AxeBuilder({ page }).include(".mastery-heat").withTags(rules).analyze()).violations.map((v) => v.id);
+    expect(heat).toEqual([]);
+  });
+}

@@ -122,6 +122,7 @@ export const day4: Lesson = {
           title: "什么不算稀疏计算",
           text: "“把所有专家都算一遍再乘 0/1 掩码”在数值上等价，但计算量是 $N\\cdot E$。本项目只把它保留为 `dense_reference()`，用来测试稀疏实现的正确性，不在训练中使用。",
         },
+        { kind: "item", id: "d4-dispatch-bug" },
       ],
     },
     {

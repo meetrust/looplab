@@ -111,3 +111,65 @@ test("展开提示与判定后，题卡里的正文行长仍不超过 75ch", asy
   });
   expect(over).toEqual([]);
 });
+
+test("分步推导：先选信心，再逐步核对；选错当步给出说明并停留，按第一次就选对的步数计分", async ({ page }) => {
+  await open(page, "/learn/day2");
+  const card = page.locator(".qcard", { hasText: "DERIVE" });
+  await card.locator(".step").first().getByRole("radio").first().click();
+  await expect(card.getByRole("button", { name: "核对第 1 步" })).toBeDisabled();
+  await card.getByRole("radio", { name: "不确定" }).click();
+  await card.getByRole("button", { name: "核对第 1 步" }).click();
+  await expect(card.locator(".step-note")).toContainText("这一步不对");
+  await expect(card.locator(".step")).toHaveCount(1);
+  await card.locator(".step").first().getByRole("radio").nth(1).click();
+  await card.getByRole("button", { name: "核对第 1 步" }).click();
+  await expect(card.locator(".step")).toHaveCount(2);
+  await card.locator(".step").nth(1).getByRole("radio").first().click();
+  await card.getByRole("button", { name: "核对第 2 步" }).click();
+  await card.locator(".step").nth(2).getByRole("radio").nth(2).click();
+  await card.getByRole("button", { name: "核对第 3 步" }).click();
+  await expect(card.getByRole("status").first()).toContainText("部分正确");
+  await expect(card.locator(".qmeta")).toContainText("本题得分 67%");
+  await expect(card.locator(".myth-card")).toContainText("logits 就是概率");
+});
+
+test("预测–实验–解释：锁定预测后才能做实验，到达目标后才能选解释", async ({ page }) => {
+  await open(page, "/learn/day3");
+  const card = page.locator(".qcard", { hasText: "PREDICT · RUN" });
+  const pos = card.locator(".xp").getByRole("group").getByRole("button", { name: "4", exact: true });
+  await expect(pos).toBeDisabled();
+  await card.getByLabel("会改变的行数").fill("3");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  await expect(card.getByLabel("会改变的行数")).toHaveAttribute("readonly", "");
+  await expect(card.locator(".pee-part").last().getByRole("radio").first()).toBeDisabled();
+  await pos.click();
+  await expect(card.locator(".xp-read")).toContainText("3 / 6");
+  await expect(card.getByText("已到达目标")).toBeVisible();
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /只有第 4 行及之后/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("回答正确");
+});
+
+test("排序：上移后焦点留在同一张卡片上并播报新位置；估算差 5 倍得一半分", async ({ page }) => {
+  await open(page, "/learn/day1");
+  const card = page.locator(".qcard", { hasText: "ORDER" });
+  const second = await card.locator(".order-card").nth(1).getAttribute("data-card");
+  await card.locator(".order-card").nth(1).getByRole("button", { name: /上移/ }).click();
+  await expect(card.locator(".order-card").first()).toHaveAttribute("data-card", second!);
+  await expect(card.locator(".order-card").first().getByRole("button", { name: /下移/ })).toBeFocused();
+  await expect(card.getByRole("status")).toContainText("已移到第 1 位");
+
+  await open(page, "/learn/prep");
+  const est = page.locator(".qcard", { hasText: "ESTIMATE" });
+  await est.getByLabel("估算值").fill("1e10");
+  await est.getByRole("radio", { name: "不确定" }).click();
+  await est.getByRole("button", { name: "核对答案" }).click();
+  await expect(est.getByRole("status")).toContainText("部分正确");
+  await expect(est.getByRole("status")).toContainText("偏大约 4.7 倍");
+  await expect(est.locator(".qmeta")).toContainText("本题得分 50%");
+});

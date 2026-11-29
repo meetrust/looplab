@@ -15,9 +15,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Atlas } from "@/components/shell/atlas";
+import { pts } from "@/components/quiz/checkpoint";
 import { QuestionCard } from "@/components/quiz/question-card";
 import { NumberRoll } from "@/components/ts/number-roll";
-import { colorVar, Eyebrow, IconTile, Note, SectionHead, StatusChip } from "@/components/ts/primitives";
+import { ScrollRegion } from "@/components/ts/scroll-region";
+import { colorVar, Eyebrow, Figure, IconTile, Note, SectionHead, StatusChip } from "@/components/ts/primitives";
 import { LAB_ICON, LESSON_ICON } from "@/components/ts/topic-icons";
 import {
   AlertDialog,
@@ -30,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DIAGNOSTIC } from "@/content/items";
+import { byLevel, LEVELS, latestRun } from "@/content/items/checkpoint";
+import { LEVEL_NAME } from "@/content/items/types";
 import { LABS } from "@/content/labs";
 import { LESSONS, lessonById, totalMinutes } from "@/content/lessons";
 import { getProgress, itemRecord, lessonMastery, type Progress, resetProgress, useProgress, wasReset } from "@/lib/progress";
@@ -46,11 +50,15 @@ function lessonStats(p: Progress, id: string) {
   const read = (p.reading[id] ?? []).length;
   const m = lessonMastery(p, id);
   const crit = l.criteria.filter((c) => m.criteria[c.id]).length;
+  const run = latestRun(p, id);
   return {
     read,
     readPct: Math.round((read / l.sections.length) * 100),
     crit,
     critPct: Math.round((crit / l.criteria.length) * 100),
+    run,
+    /** 关卡得分百分比；没做过关卡时为 null（掌握度只看证据，自评单独显示） */
+    cpPct: run ? Math.round((run.points / run.max) * 100) : null,
   };
 }
 
@@ -110,7 +118,7 @@ export function HomePage() {
           idx="01"
           meta="ROADMAP"
           title="课程路径"
-          sub="任意一课都可以直接进入；两条进度条分别是浏览进度与能力自评，互不替代。"
+          sub="任意一课都可以直接进入。三条进度分别是浏览、关卡测验得分与能力自评：只有关卡是作答证据，三者互不替代。"
           id="path-h"
         />
         <ol className="path">
@@ -145,12 +153,22 @@ export function HomePage() {
                       <span style={{ "--v": s.readPct } as React.CSSProperties} />
                     </span>
                     <span className="num">{s.readPct}%</span>
-                    <span>掌握</span>
+                    <span>关卡</span>
                     <span
                       className="meter"
                       role="img"
-                      aria-label={`掌握自评 ${s.crit} / ${l.criteria.length} 项`}
+                      aria-label={s.run ? `关卡得分 ${pts(s.run.points)} / ${s.run.max}` : "关卡未做"}
                       style={{ "--c": "var(--good)" } as React.CSSProperties}
+                    >
+                      <span style={{ "--v": s.cpPct ?? 0 } as React.CSSProperties} />
+                    </span>
+                    <span className="num">{s.cpPct === null ? "未做" : `${s.cpPct}%`}</span>
+                    <span>自评</span>
+                    <span
+                      className="meter"
+                      role="img"
+                      aria-label={`能力自评 ${s.crit} / ${l.criteria.length} 项`}
+                      style={{ "--c": "var(--l0)" } as React.CSSProperties}
                     >
                       <span style={{ "--v": s.critPct } as React.CSSProperties} />
                     </span>
@@ -204,7 +222,7 @@ export function HomePage() {
 /** 首屏四个指标：结构一致（图标眉题、数字、说明、迷你图、注脚），高度一致；迷你图入场时从左生长。 */
 function KpiRow({ p }: { p: Progress }) {
   const stats = LESSONS.map((l) => ({ l, ...lessonStats(p, l.id) }));
-  const mastered = stats.filter((s) => s.critPct === 100).length;
+  const tested = stats.filter((s) => s.run).length;
   const totalMin = totalMinutes();
   const readMin = stats.reduce((a, s) => a + (s.l.minutes * s.readPct) / 100, 0);
   const opened = LABS.filter((lab) => p.labs[lab.id]).length;
@@ -223,15 +241,15 @@ function KpiRow({ p }: { p: Progress }) {
         <span
           className="kpi-fig kpi-pips"
           role="img"
-          aria-label={`能力自评：${stats.map((s) => `${s.l.optional ? "预备" : `Day ${s.l.day}`} ${s.critPct}%`).join("，")}`}
+          aria-label={`关卡得分：${stats.map((s) => `${s.l.optional ? "预备" : `Day ${s.l.day}`} ${s.cpPct === null ? "未做" : `${s.cpPct}%`}`).join("，")}`}
         >
           {stats.map((s) => (
             <span key={s.l.id} className="kpi-seg" style={{ ...colorVar(s.l.c), ...seq() }}>
-              <span style={{ "--v": s.critPct } as React.CSSProperties} />
+              <span style={{ "--v": s.cpPct ?? 0 } as React.CSSProperties} />
             </span>
           ))}
         </span>
-        <span className="kpi-c">{`能力自评完成 ${mastered} / ${LESSONS.length} 课`}</span>
+        <span className="kpi-c">{`完成关卡 ${tested} / ${LESSONS.length} 课`}</span>
       </li>
       <li className="stat kpi">
         <span className="kpi-k">
@@ -448,6 +466,7 @@ function ProgressAdmin() {
         sub="只保存在这台设备的浏览器里（localStorage），不需要登录，也不会上传。"
         id="admin-h"
       />
+      <MasteryHeat p={p} />
       <div className="card">
         {reset && (
           <Note tone="warn" title="旧记录无法读取，已重新开始">
@@ -461,6 +480,7 @@ function ProgressAdmin() {
           {Object.values(p.review).some((r) => r.flagged) && (
             <StatusChip tone="bad">{`误区 ${Object.values(p.review).filter((r) => r.flagged).length} 个`}</StatusChip>
           )}
+          <StatusChip tone="no">{`完成关卡 ${Object.values(p.checkpoints).reduce((a, r) => a + r.runs.length, 0)} 次`}</StatusChip>
           <StatusChip tone="no">{`打开实验 ${Object.keys(p.labs).length} 个`}</StatusChip>
           <span className="dim" style={{ fontSize: "var(--fs-xs)" }}>
             最后更新 {p.updatedAt === new Date(0).toISOString() ? "暂无记录" : new Date(p.updatedAt).toLocaleString("zh-CN")}
@@ -475,7 +495,7 @@ function ProgressAdmin() {
             <AlertDialogContent>
               <AlertDialogTitle>清除全部学习记录？</AlertDialogTitle>
               <AlertDialogDescription>
-                浏览进度、能力自评、全部答题记录与复习队列、打开过的实验和独立复现的自评分都会删除，且无法恢复。
+                浏览进度、能力自评、全部答题记录、关卡成绩与复习队列、打开过的实验和独立复现的自评分都会删除，且无法恢复。
               </AlertDialogDescription>
               <AlertDialogFooter>
                 <AlertDialogClose render={<Button variant="ghost" />}>取消</AlertDialogClose>
@@ -488,5 +508,92 @@ function ProgressAdmin() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** 热力格分档：≥ 90% 绿、≥ 70% 蓝、≥ 40% 黄、> 0 橙、0 红；没做过关卡的课为空 */
+const HEAT_BINS = [
+  { min: 90, cls: "h2", name: "≥ 90%" },
+  { min: 70, cls: "h1", name: "70–89%" },
+  { min: 40, cls: "h3", name: "40–69%" },
+  { min: 1, cls: "h4", name: "1–39%" },
+  { min: 0, cls: "h5", name: "0" },
+];
+const heatClass = (pct: number) => HEAT_BINS.find((b) => pct >= b.min)!.cls;
+
+/**
+ * 掌握度热力格（8 课 × 4 级）：每格是最近一次关卡在这一难度级的得分比例。
+ * 颜色只是辅助，每格都写出分数；没做过关卡的课显示“—”。
+ */
+function MasteryHeat({ p }: { p: Progress }) {
+  const rows = LESSONS.map((l) => {
+    const run = latestRun(p, l.id);
+    return { l, run, levels: run ? byLevel(run, l.id) : null };
+  });
+  const done = rows.filter((r) => r.run).length;
+  return (
+    <Figure
+      fig="FIG.02"
+      title="掌握度热力格"
+      hint={done ? `最近一次关卡，按难度级拆开 · 已完成 ${done} / ${LESSONS.length} 课` : "每课末尾做一次关卡测验后，这里按难度级显示得分"}
+      labelledBy="heat-cap"
+      foot={
+        <ul className="fig-key mastery-key" aria-label="颜色分档">
+          {HEAT_BINS.map((b) => (
+            <li key={b.cls}>
+              <i className={b.cls} aria-hidden="true" />
+              <span>{b.name}</span>
+            </li>
+          ))}
+          <li>
+            <i className="heat-none" aria-hidden="true" />
+            <span>未做</span>
+          </li>
+        </ul>
+      }
+    >
+      <ScrollRegion className="tbl heat mastery-heat" label="掌握度热力格">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">课程</th>
+              {LEVELS.map((lv) => (
+                <th key={lv} scope="col">{`L${lv} · ${LEVEL_NAME[lv]}`}</th>
+              ))}
+              <th scope="col">合计</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ l, run, levels }) => (
+              <tr key={l.id}>
+                <th scope="row" style={colorVar(l.c)}>
+                  <Link to="/learn/$lessonId" params={{ lessonId: l.id }} hash="s-checkpoint">
+                    {l.optional ? "预备" : `Day ${l.day}`}
+                  </Link>
+                  <small>{l.short}</small>
+                </th>
+                {LEVELS.map((lv) => {
+                  const c = levels?.[lv];
+                  if (!c || c.max === 0)
+                    return (
+                      <td key={lv} className="h heat-none">
+                        —
+                      </td>
+                    );
+                  const pct = Math.round((c.points / c.max) * 100);
+                  return (
+                    <td key={lv} className={`h ${heatClass(pct)}`}>
+                      {`${pct}%`}
+                      <small>{`${pts(c.points)} / ${c.max} 分`}</small>
+                    </td>
+                  );
+                })}
+                <td className="num">{run ? `${pts(run.points)} / ${run.max}` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    </Figure>
   );
 }

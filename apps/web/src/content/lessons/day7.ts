@@ -153,6 +153,7 @@ export const day7: Lesson = {
             },
           ],
         },
+        { kind: "item", id: "d7-workflow" },
       ],
     },
     {

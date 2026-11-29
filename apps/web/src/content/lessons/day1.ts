@@ -73,6 +73,7 @@ export const day1: Lesson = {
           title: "Autograd 做了什么",
           text: "前向时 PyTorch 为每个张量记下“它是由哪个运算、从哪些输入得到的”，形成计算图；`loss.backward()` 沿图逆序应用每个运算的局部导数，把结果**累加**到叶子张量的 `.grad`。累加是有意的：同一个参数被用了几次，梯度就该把几处贡献加起来（Day 5 的参数共享正是靠它）。",
         },
+        { kind: "item", id: "d1-backprop-order" },
       ],
     },
     {

@@ -86,6 +86,7 @@ export const prep: Lesson = {
           title: "两种写法",
           text: "公式默认列向量（$W h$），代码默认行向量批量（`x @ W.T`，形状 `(B, N, d)`）。两者等价，只差一次转置；看到公式时先问自己“这里是行还是列”。",
         },
+        { kind: "item", id: "p0-flops" },
       ],
     },
     {
@@ -129,6 +130,7 @@ export const prep: Lesson = {
             },
           ],
         },
+        { kind: "item", id: "p0-lse-order" },
       ],
     },
     {

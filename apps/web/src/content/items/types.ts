@@ -48,9 +48,10 @@ export interface NumericField {
   label: string;
   unit?: string;
   answer: number;
-  /** 整数题必须完全相等；否则按相对误差 rel（默认 1e−3） */
+  /** 整数题必须完全相等；否则按相对误差 rel（默认 1e−3）与绝对误差 abs 中较宽的一个 */
   integer?: boolean;
   rel?: number;
+  abs?: number;
 }
 
 /** 可换数字的题：variant(seed) 生成题面与标准答案；seed 为 0 时是课程里写明的那组数字 */
@@ -92,16 +93,105 @@ export interface BugItem extends Base {
   explain: string;
 }
 
-export type Item = ChoiceItem | NumericItem | ShapeItem | BugItem;
+/** 排序题：卡片打乱给出，排成唯一正确的顺序。traps：把 first 放在 second 之前时给出的专属反馈 */
+export interface OrderItem extends Base {
+  kind: "order";
+  question: string;
+  /** 按正确顺序排列 */
+  cards: { id: string; text: string }[];
+  traps: ({ first: string; second: string } & Wrong)[];
+  explain: string;
+}
+
+export interface EstimateVariant {
+  question: string;
+  answer: number;
+  unit: string;
+  explain: string;
+}
+
+/** 估算题：按对数尺度判分，差 2 倍以内满分、10 倍以内半分 */
+export interface EstimateItem extends Base {
+  kind: "estimate";
+  variant: (seed: number) => EstimateVariant;
+}
+
+export interface Step {
+  /** 这一步要回答的问题，例如“对 $z_i$ 求导” */
+  prompt: string;
+  options: Option[];
+  correct: number;
+}
+
+/** 分步推导：每一步从 3 个候选式里选下一步 */
+export interface StepsItem extends Base {
+  kind: "steps";
+  question: string;
+  steps: Step[];
+  explain: string;
+}
+
+/** 预测–实验–解释用到的内嵌实验 */
+export type Experiment =
+  | { kind: "softmax-temp"; logits: number[]; taus: number[]; target: number }
+  | { kind: "causal-change"; n: number; target: number };
+
+export interface PeeVariant {
+  question: string;
+  /** 预测栏 */
+  predict: { label: string; answer: number; abs: number; unit?: string };
+  experiment: Experiment;
+  /** 到达目标状态时的说明，例如“把 τ 调到 0.25” */
+  task: string;
+  explanations: Option[];
+  correct: number;
+  traps: ({ value: number } & Wrong)[];
+  explain: string;
+}
+
+/** 预测–实验–解释：先锁定预测，再在内嵌实验里调到指定状态，最后选解释 */
+export interface PeeItem extends Base {
+  kind: "pee";
+  variant: (seed: number) => PeeVariant;
+}
+
+export type Item = ChoiceItem | NumericItem | ShapeItem | BugItem | OrderItem | EstimateItem | StepsItem | PeeItem;
 export type ItemKind = Item["kind"];
 
-export const KIND_NAME: Record<ItemKind, string> = { choice: "单选", numeric: "数值", shape: "形状", bug: "找错" };
-export const KIND_EYEBROW: Record<ItemKind, string> = { choice: "CHOOSE", numeric: "COMPUTE", shape: "SHAPE", bug: "FIND THE BUG" };
+export const KIND_NAME: Record<ItemKind, string> = {
+  choice: "单选",
+  numeric: "数值",
+  shape: "形状",
+  bug: "找错",
+  order: "排序",
+  estimate: "估算",
+  steps: "分步推导",
+  pee: "预测–实验–解释",
+};
+export const KIND_EYEBROW: Record<ItemKind, string> = {
+  choice: "CHOOSE",
+  numeric: "COMPUTE",
+  shape: "SHAPE",
+  bug: "FIND THE BUG",
+  order: "ORDER",
+  estimate: "ESTIMATE",
+  steps: "DERIVE",
+  pee: "PREDICT · RUN · EXPLAIN",
+};
 
-export const isParametric = (it: Item): it is NumericItem | ShapeItem => it.kind === "numeric" || it.kind === "shape";
+/** 可换一组数字的题 */
+export const isParametric = (it: Item): it is NumericItem | ShapeItem | EstimateItem | PeeItem =>
+  it.kind === "numeric" || it.kind === "shape" || it.kind === "estimate" || it.kind === "pee";
 
 export type Answer =
   | { kind: "choice"; choice: number }
   | { kind: "numeric"; values: string[] }
   | { kind: "shape"; value: string }
-  | { kind: "bug"; line: number; fix: number };
+  | { kind: "bug"; line: number; fix: number }
+  /** 卡片 id 的当前顺序 */
+  | { kind: "order"; order: string[] }
+  | { kind: "estimate"; value: string }
+  /** picks：每一步选定的候选；tried：练习模式下每一步先选错过的候选；done：练习模式下已核对通过的步数（关卡模式不用） */
+  | { kind: "steps"; picks: number[]; tried: number[][]; done: number }
+  /** locked：预测已锁定；reached：实验已调到目标状态 */
+  | { kind: "pee"; predict: string; locked: boolean; reached: boolean; choice: number };

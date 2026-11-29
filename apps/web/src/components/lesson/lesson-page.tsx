@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Check, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Brand } from "@/components/shell/site-nav";
+import { Checkpoint, pts } from "@/components/quiz/checkpoint";
 import { Footer } from "@/components/shell/footer";
 import { NAV } from "@/components/shell/nav-items";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -10,6 +11,7 @@ import { Inline } from "@/components/ts/inline";
 import { BackToTop, colorVar, Eyebrow, SectionHead, StatusChip } from "@/components/ts/primitives";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { latestRun } from "@/content/items/checkpoint";
 import { LESSONS, neighbors } from "@/content/lessons";
 import { refById } from "@/content/references";
 import { type Lesson, STAGES } from "@/content/types";
@@ -42,7 +44,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const mastery = lessonMastery(p, lesson.id);
   const [drawer, setDrawer] = useState(false);
   const { prev, next } = neighbors(lesson.id);
-  const extra = ["mistakes", "criteria", "exercise", "references"];
+  const extra = ["mistakes", "checkpoint", "criteria", "exercise", "references"];
   const sectionIds = [...lesson.sections.map((s) => sectionId(s.stage)), ...extra.map((e) => `s-${e}`)];
   const active = useActiveSection(sectionIds);
 
@@ -60,6 +62,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   }, [drawer]);
 
   const criteriaDone = lesson.criteria.filter((c) => mastery.criteria[c.id]).length;
+  const run = latestRun(p, lesson.id);
   const stageTitle = (stage: string) => STAGES.find((s) => s.id === stage)!;
 
   return (
@@ -105,6 +108,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
                     {[
                       ...lesson.sections.map((s) => ({ id: sectionId(s.stage), t: stageTitle(s.stage).title })),
                       { id: "s-mistakes", t: "常见误区" },
+                      { id: "s-checkpoint", t: "关卡测验" },
                       { id: "s-criteria", t: "完成标准" },
                       { id: "s-exercise", t: "练习文件" },
                       { id: "s-references", t: "参考来源" },
@@ -130,6 +134,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
           <div>
             浏览：{read.length} / {lesson.sections.length} 节
           </div>
+          <div>关卡：{run ? `${pts(run.points)} / ${run.max} 分` : "未做"}</div>
           <div>
             掌握自评：{criteriaDone} / {lesson.criteria.length} 项
           </div>
@@ -259,8 +264,19 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
             </div>
           </section>
 
+          <section className="lesson-sec" id="s-checkpoint" aria-labelledby="s-checkpoint-h">
+            <SectionHead
+              idx={pad(lesson.sections.length + 2)}
+              title="关卡测验"
+              sub="本课 8 道题换一组数字再考一次：交卷后按难度级和误区给出结果，并计入首页的掌握度。不计时，也不锁下一课。"
+              meta="CHECKPOINT"
+              id="s-checkpoint-h"
+            />
+            <Checkpoint lesson={lesson.id} />
+          </section>
+
           <section className="lesson-sec" id="s-criteria" aria-labelledby="s-criteria-h">
-            <SectionHead idx={pad(lesson.sections.length + 2)} title="完成标准（能力自评）" meta="MASTERY" id="s-criteria-h" />
+            <SectionHead idx={pad(lesson.sections.length + 3)} title="完成标准（能力自评）" meta="MASTERY" id="s-criteria-h" />
             <p className="blk-p">逐条对照自评。这里记录的是你自己的判断，不是老师验证过的成绩；结业前在“独立复现”页闭卷重建核心模块。</p>
             <ul className="checklist">
               {lesson.criteria.map((c) => (
@@ -291,7 +307,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
           </section>
 
           <section className="lesson-sec" id="s-exercise" aria-labelledby="s-exercise-h">
-            <SectionHead idx={pad(lesson.sections.length + 3)} title="练习文件与运行方式" meta="EXERCISE" id="s-exercise-h" />
+            <SectionHead idx={pad(lesson.sections.length + 4)} title="练习文件与运行方式" meta="EXERCISE" id="s-exercise-h" />
             <p className="blk-p">
               练习模板 <code>{lesson.exercise.file}</code> 保留函数签名、形状注释与待实现的函数体；验收测试{" "}
               <code>{lesson.exercise.test}</code> 默认针对你的练习文件运行。参考答案在 <code>python/solutions/</code>
@@ -305,7 +321,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
           </section>
 
           <section className="lesson-sec" id="s-references" aria-labelledby="s-references-h">
-            <SectionHead idx={pad(lesson.sections.length + 4)} title="参考来源" meta="SOURCES" id="s-references-h" />
+            <SectionHead idx={pad(lesson.sections.length + 5)} title="参考来源" meta="SOURCES" id="s-references-h" />
             <ul className="blk-list">
               {lesson.references.map((r) => {
                 const ref = refById(r);

@@ -84,6 +84,7 @@ export const day2: Lesson = {
             },
           ],
         },
+        { kind: "item", id: "d2-ce-steps" },
       ],
     },
     {
@@ -131,6 +132,7 @@ export const day2: Lesson = {
           text: "把 logits 设成全部相等，确认 CE = log V；再载入极端输入，对照朴素实现的溢出。拖动温度，观察概率条如何变尖或变平。",
         },
         { kind: "lab", id: "softmax" },
+        { kind: "item", id: "d2-temp-pee" },
       ],
     },
     {

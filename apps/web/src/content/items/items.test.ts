@@ -4,7 +4,7 @@ import { z } from "zod";
 import { LESSONS } from "../lessons";
 import { MISCONCEPTIONS } from "../misconceptions";
 import { gradeItem, isComplete, nextReview, quadrant } from "./grade";
-import { DIAGNOSTIC, ITEMS, itemById } from "./index";
+import { DIAGNOSTIC, ITEMS, itemById, itemsOfLesson } from "./index";
 import type { Item, NumericItem, ShapeItem } from "./types";
 
 const lessonIds = new Set(LESSONS.map((l) => l.id));
@@ -47,13 +47,16 @@ describe("题库结构", () => {
       if (it?.kind === "choice") expect(it.options.filter((o) => o.wrong).length).toBe(it.options.length - 1);
     }
   });
-  it("课程里引用的题目都存在，题库里的课内题都被引用", () => {
-    const refs = LESSONS.flatMap((l) =>
-      l.sections.flatMap((s) => s.blocks.filter((b) => b.kind === "item").map((b) => (b as { id: string }).id)),
-    );
-    for (const id of refs) expect(itemById(id), id).toBeDefined();
-    const inLessons = ITEMS.filter((i) => !i.id.startsWith("diag-")).map((i) => i.id);
-    expect(new Set(refs)).toEqual(new Set(inLessons));
+  it("课程正文引用的题目都在本课的 8 题里", () => {
+    for (const l of LESSONS) {
+      const refs = l.sections.flatMap((s) => s.blocks.filter((b) => b.kind === "item").map((b) => (b as { id: string }).id));
+      expect(refs.length, l.id).toBeGreaterThan(0);
+      for (const id of refs)
+        expect(
+          itemsOfLesson(l.id).map((x) => x.id),
+          `${l.id} → ${id}`,
+        ).toContain(id);
+    }
   });
 });
 

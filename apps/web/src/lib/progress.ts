@@ -31,8 +31,10 @@ export interface Attempt {
   /** 核对时已经看过几级提示 */
   hints: number;
   scored: boolean;
-  /** 计分作答的得分系数（0–1）；不计分时为 null */
+  /** 计分作答的得分系数（0–1）= 得分比例 × 提示系数；不计分时为 null */
   score: number | null;
+  /** 得分比例（0–1）：估算题半分、分步推导按步。旧记录没有这个字段，按对 1 错 0 处理 */
+  credit?: number;
   tags: MisconceptionId[];
   migrated?: true;
 }
@@ -43,6 +45,40 @@ export interface ItemRecord {
   /** 当前这组数字的种子；0 是课程里写明的那组 */
   seed: number;
   attempts: Attempt[];
+}
+
+/** 关卡测验里一道题的结果 */
+export interface CheckpointResult {
+  id: string;
+  seed: number;
+  answer: Answer;
+  confidence: Confidence;
+  correct: boolean;
+  credit: number;
+  /** 得分 = 分值 × 得分比例；分值 L1 = 1、L2 = 2、L3 = 3、L4 = 4 */
+  points: number;
+  max: number;
+  tags: MisconceptionId[];
+}
+
+export interface CheckpointRun {
+  at: string;
+  seed: number;
+  results: CheckpointResult[];
+  points: number;
+  max: number;
+}
+
+/** 交卷前的草稿：答案随作答保存，刷新页面不丢 */
+export interface CheckpointDraft {
+  seed: number;
+  started: string;
+  answers: Record<string, { answer: Answer; confidence: Confidence | null }>;
+}
+
+export interface CheckpointRecord {
+  draft: CheckpointDraft | null;
+  runs: CheckpointRun[];
 }
 
 export interface Progress {
@@ -58,6 +94,8 @@ export interface Progress {
   assessment: { scores: Record<string, number>; rebuilt: Record<string, boolean>; checklist: Record<string, boolean> };
   /** 打开过的实验 → 第一次打开的时间（ISO）。v1 之后新增的可选字段，旧记录读取时补空对象，无需迁移。 */
   labs: Record<string, string>;
+  /** 每课关卡测验：草稿与历次成绩。v2 之后新增的可选字段，旧记录读取时补空对象，无需迁移。 */
+  checkpoints: Record<string, CheckpointRecord>;
 }
 
 export function emptyProgress(): Progress {
@@ -71,6 +109,7 @@ export function emptyProgress(): Progress {
     review: {},
     assessment: { scores: {}, rebuilt: {}, checklist: {} },
     labs: {},
+    checkpoints: {},
   };
 }
 
@@ -158,6 +197,7 @@ export function migrate(raw: string | null, migrations: Record<number, Migration
   p.labs = { ...p.labs };
   p.items = { ...p.items };
   p.review = { ...p.review };
+  p.checkpoints = { ...p.checkpoints };
   return { progress: p, reset: false, migratedFrom: from === current ? null : from };
 }
 
@@ -286,8 +326,52 @@ export function recordAttempt(id: string, a: Omit<Attempt, "at" | "scored" | "sc
   update((d) => {
     const r = ensureItem(d, id);
     const scored = r.attempts.length === 0;
-    r.attempts.push({ ...a, at: new Date().toISOString(), scored, score: scored ? (a.correct ? score : 0) : null });
+    r.attempts.push({ ...a, at: new Date().toISOString(), scored, score: scored ? score : null });
     d.review[id] = review;
+  });
+}
+
+// ---------- 关卡测验 ----------
+const EMPTY_CHECKPOINT: CheckpointRecord = { draft: null, runs: [] };
+
+export function checkpointRecord(p: Progress, lesson: string): CheckpointRecord {
+  return p.checkpoints[lesson] ?? EMPTY_CHECKPOINT;
+}
+
+function ensureCheckpoint(d: Progress, lesson: string): CheckpointRecord {
+  d.checkpoints[lesson] ??= { draft: null, runs: [] };
+  return d.checkpoints[lesson]!;
+}
+
+/** 开始（或重新开始）一次关卡：新的种子，清空草稿 */
+export function startCheckpoint(lesson: string) {
+  update((d) => {
+    let seed = 0;
+    while (seed === 0) seed = Math.floor(Math.random() * 2 ** 31);
+    ensureCheckpoint(d, lesson).draft = { seed, started: new Date().toISOString(), answers: {} };
+  });
+}
+
+export function saveCheckpointAnswer(lesson: string, id: string, answer: Answer, confidence: Confidence | null) {
+  update((d) => {
+    const draft = ensureCheckpoint(d, lesson).draft;
+    if (draft) draft.answers[id] = { answer, confidence };
+  });
+}
+
+/** 交卷：保存这次成绩，清空草稿，并把每道题放进复习队列 */
+export function submitCheckpoint(lesson: string, run: CheckpointRun, review: Record<string, ReviewEntry>) {
+  update((d) => {
+    const r = ensureCheckpoint(d, lesson);
+    r.runs.push(run);
+    r.draft = null;
+    Object.assign(d.review, review);
+  });
+}
+
+export function discardCheckpoint(lesson: string) {
+  update((d) => {
+    ensureCheckpoint(d, lesson).draft = null;
   });
 }
 

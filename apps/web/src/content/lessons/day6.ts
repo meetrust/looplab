@@ -120,6 +120,7 @@ export const day6: Lesson = {
           title: "调试清单",
           text: "① 初始损失应接近 $\\log V$（否则检查初始化与目标错位）；② 只用一个 batch 反复训练，损失应能降到接近 0（否则检查梯度是否流到参数）；③ 梯度范数突增时看学习率与裁剪；④ 某个专家负载长期为 0 时检查 router 初始化与负载均衡系数；⑤ 生成乱码但损失正常时检查 tokenizer 是否与训练时一致。",
         },
+        { kind: "item", id: "d6-generate-order" },
       ],
     },
     {

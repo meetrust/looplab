@@ -197,6 +197,7 @@ export const day3: Lesson = {
           text: "先预测，再操作：把第 4 个 token 改成很大的数，哪几行输出会变？打开“修改未来 token”开关验证。再关闭因果掩码，观察同样的修改如何影响所有行。",
         },
         { kind: "lab", id: "attention" },
+        { kind: "item", id: "d3-causal-pee" },
       ],
     },
     {
