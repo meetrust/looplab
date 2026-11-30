@@ -120,7 +120,7 @@ function Options({
             data-result={checked ? (i === correct ? "right" : i === value ? "wrong" : undefined) : undefined}
           >
             <RadioGroupItem value={String(i)} aria-label={speakable(o.text)} />
-            <span>
+            <span className="choice-text">
               <Inline text={o.text} />
             </span>
             {checked && i === correct && <Mark ok text={rightText} />}
@@ -238,7 +238,7 @@ function BugArea({ item, answer, onChange, checked, uid }: P<"bug">) {
             <span className="ln" aria-hidden="true">
               {i + 1}
             </span>
-            <code>{code}</code>
+            <BugCode code={code} />
           </label>
         ))}
       </RadioGroup>
@@ -546,5 +546,21 @@ function PeeArea({ item, seed, answer, onChange, checked, verdict, uid }: P<"pee
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * 找错题的一行代码。行尾用空格对齐的注释拆成“对齐空格 + 注释”两段：桌面保留对齐；
+ * 窄屏去掉对齐空格、注释另起一行（pre-wrap 下行尾的一串空格会悬挂到行框外）。
+ */
+function BugCode({ code }: { code: string }) {
+  const m = code.match(/^(.*?\S)( {2,})(# .*)$/);
+  if (!m) return <code>{code}</code>;
+  return (
+    <code>
+      {m[1]}
+      <span className="pad">{m[2]}</span>
+      <span className="cmt">{m[3]}</span>
+    </code>
   );
 }

@@ -96,7 +96,8 @@ for (const route of ["/", "/learn/day3", "/lab/moe", "/lab/architecture", "/lab/
           if (!viaLabel && !viaIds) issues.push(`字段没有可见标签：${f.outerHTML.slice(0, 80)}`);
         }
         // 4 正文行长 ≤ 75ch：在元素自身的字体下量出 75ch 的实际宽度再比较（ch 随字体度量变化，不用固定换算）
-        for (const p of document.querySelectorAll("main p, main li")) {
+        // 选项文字与勾选框标签也是正文；按每个元素自己的字号量
+        for (const p of document.querySelectorAll("main p, main li, main .choice-text, main .checklist label > span:not(.cn-checkbox)")) {
           if (
             !visible(p) ||
             p.matches(".eyebrow") ||

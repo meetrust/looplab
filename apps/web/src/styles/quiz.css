@@ -83,6 +83,10 @@
 .qcard .choice {
   grid-template-columns: 16px minmax(0, 1fr) auto;
 }
+/* 选项文字也是正文：每行不超过 75ch（按它自己的字号计算） */
+.choice-text {
+  max-width: 75ch;
+}
 .qcard fieldset:disabled .choice,
 .qcard fieldset:disabled .bug-line {
   cursor: default;
@@ -177,6 +181,9 @@
   transition:
     background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease);
+}
+.bug-line code .cmt {
+  color: var(--code-comment);
 }
 .bug-line .ln {
   font-family: var(--font-mono);
@@ -404,6 +411,12 @@
   .bug-line code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  .bug-line code .pad {
+    display: none;
+  }
+  .bug-line code .cmt {
+    display: block;
   }
 }
 @media (forced-colors: active) {

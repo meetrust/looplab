@@ -13,7 +13,7 @@
 | 预备诊断（第 3 阶段改为自适应） | 6 个主题 × 2 题共 12 题：先出主题题，答错再追问一道更基础的题；结论分掌握、待追问、细节没吃透、基础没学过，并推荐先读的课程 | Vitest：出题顺序与主题结论；e2e：答错插入追问、两题都错判为基础没学过、答对不追问、刷新后保留、旧记录迁移 |
 | 实验室 | Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture Builder、Ablation Workbench | e2e：参数修改确实改变计算；非法输入（k > E、内维不匹配、d 不整除头数、坏 JSON）给出错误 |
 | 数学引擎 | `@looplab/core`：张量、Softmax / CE、注意力、RoPE、RMSNorm、SwiGLU、MoE 路由与分发、Loop 门控、参数与预算、数据契约、判分函数（数值 / 形状 / 顺序 / 数量级） | Vitest 98 项；其中 25 项与 PyTorch float64 fixtures 交叉核对，误差 < 1e−9 |
-| 未知地址 | 404 页面与其他页面同一骨架：导航、跳到正文、唯一 h1、回到总览的链接 | e2e：三种未知地址返回 404，axe 零违规 |
+| 未知地址 | 404 页面与其他页面同一骨架：导航、跳到正文、唯一 h1、回到总览的链接，并列出 8 课与 8 个实验的入口 | e2e：三种未知地址返回 404，axe 零违规；page_check 0 FAIL |
 | 学习记录 | localStorage（v2），浏览进度、能力自评、每题作答与复习队列分开；版本迁移框架（v1 → v2 迁移前先备份）、损坏数据备份后重置、一键清除 | Vitest 迁移测试；e2e：刷新后保留、清除、损坏数据处理、浏览器内 v1 → v2 |
 | 独立复现 | 闭卷练习、四个关键模块重建、期末测验、评分规则自评（总分 100 = 期末测验 30 + 自评 70，结业线 85）、自检清单、答辩题 | 页面标注“自评 + 自动判分 · 非教师验证成绩” |
 | Python | LoopLM（四类消融架构）、稀疏 MoE、Loop Core、训练 / 评估 / checkpoint / 生成、合成任务、消融运行器、JSON 导出、CLI | pytest 34 项（无警告）：因果性、稀疏 = 全专家参考、Top-1 renorm 无 router 梯度、共享梯度 = 展开拷贝之和、门控 β = 0 / 1、参数计数、round-trip、确定性恢复、Schema |
@@ -25,7 +25,7 @@
 
 ## 未完成或有限制的部分
 
-- **Tight Surface `tools/page_check.py` 没有在本环境执行**：它来自克隆的仓库，属于下载代码，本环境不运行。本项目在 `apps/web/tests/e2e/tight-surface.spec.ts` 中按同一份规则实现了大部分检查（blank band 与 section-gap 两项未实现）。建议在本地运行一次：`python3 tools/page_check.py http://localhost:4173/`（在 tight-surface 仓库内）。
+- **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.3）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL。八个课程页各有 2 条 section-gap WARN：检查器把吸顶侧栏（`aside`）的文字也算作“章节上方的内容”，以及把课程头里“先修知识”卡片的 h2 当成章节标题；实测课程头与第一节、节与节之间都是 64px，属于检查器在手册版式下的局限，未改页面。
 - **视觉回归基线**只在沙箱的 Chromium 与字体下生成（`apps/web/tests/e2e/tight-surface.spec.ts-snapshots/`），默认不运行；在你的机器上需要 `VISUAL=1 pnpm test:e2e -- --update-snapshots` 重新生成。
 - **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。没有拿到崩溃日志，中止的底层原因未确认；macOS 上的完整安装尚未由本环境实测。
 - **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。

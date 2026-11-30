@@ -866,6 +866,10 @@ code {
   line-height: 1.7;
   font-size: var(--fs-sm);
 }
+/* 列表限宽 75ch 按 16px 计；标签文字是 14px，自己再限一次 */
+.checklist li label > span:not(.cn-checkbox) {
+  max-width: 75ch;
+}
 .checklist li label .cn-checkbox {
   margin-top: 4px;
 }
@@ -921,6 +925,9 @@ code {
   flex-direction: column;
   gap: var(--sp-4);
   min-width: 0;
+}
+.lab-out > p {
+  max-width: 75ch;
 }
 .field {
   display: flex;
@@ -1522,6 +1529,48 @@ code {
   margin-top: var(--sp-1);
 }
 
+/* ---------- 404：课程与实验室的入口 ---------- */
+.nf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+  align-items: start;
+}
+.nf-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nf-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--h-nav-link);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition:
+    transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.nf-links a .n {
+  min-width: 18px;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+@media (max-width: 760px) {
+  .nf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- 交互反馈（只在精确指针下） ---------- */
 @media (hover: hover) and (pointer: fine) {
   .path-item:hover,
@@ -1535,6 +1584,11 @@ code {
   }
   .checklist li label:hover {
     border-color: var(--rule-2);
+  }
+  .nf-links a:hover {
+    transform: var(--lift);
+    border-color: var(--ice);
+    text-decoration: none;
   }
 }
 

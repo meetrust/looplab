@@ -4,6 +4,8 @@ import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { Atlas } from "@/components/shell/atlas";
 import { Eyebrow } from "@/components/ts/primitives";
+import { LABS } from "@/content/labs";
+import { LESSONS } from "@/content/lessons";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { THEME_BOOT } from "@/lib/theme";
 import appCss from "../styles/app.css?url";
@@ -47,6 +49,38 @@ function NotFound() {
       <p className="blk-p">
         <Link to="/">返回学习总览</Link>
       </p>
+      <div className="nf-grid">
+        <section className="card" aria-labelledby="nf-lessons">
+          <h2 className="card-title" id="nf-lessons">
+            课程
+          </h2>
+          <ol className="nf-links">
+            {LESSONS.map((l) => (
+              <li key={l.id}>
+                <Link to="/learn/$lessonId" params={{ lessonId: l.id }}>
+                  <span className="n">{String(l.day).padStart(2, "0")}</span>
+                  {l.short}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="card" aria-labelledby="nf-labs">
+          <h2 className="card-title" id="nf-labs">
+            实验室
+          </h2>
+          <ol className="nf-links">
+            {LABS.map((l) => (
+              <li key={l.id}>
+                <Link to="/lab/$experimentId" params={{ experimentId: l.id }}>
+                  <span className="n">{String(l.no).padStart(2, "0")}</span>
+                  {l.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </Atlas>
   );
 }
