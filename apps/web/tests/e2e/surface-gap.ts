@@ -4,13 +4,16 @@ import { expect, type Page } from "@playwright/test";
  * surface-gap：同一栏里纵向相邻的两块独立表面之间的净间距（Tight Surface 原则 2「紧凑」、原则 5 焦点环）。
  *
  * 独立表面 = 上下两条边框都看得见、至少 120×32 的盒子（卡片、图、提醒、折叠题、代码块……），按计算样式识别，
- * 不靠类名白名单，新组件不登记也会被检查。不算表面的：控件（按钮、输入、summary、label 及其内部）；
+ * 不靠类名白名单，新组件不登记也会被检查。不算表面的：控件与控件组（按钮、输入、summary、label、
+ * tablist / toolbar / radiogroup 等及其内部）；
  * min-height 等于某个固定高度 Token（--h-tag / --h-pill / --h-btn……）的芯片、规格条和按钮，换行变高也不算；
  * 不可见的元素（含折叠着的 <details> 里的内容）；表格内部；绝对 / 固定定位的浮层及其内部；
  * 带 [data-surface-attached] 的有意贴合组。
  *
  * 配对：按“外层表面”（最近的表面祖先，没有就是 <main>）分组，同组里给每块找正上方、横向重叠超过较窄者一半的
  * 最近一块。中间的无边框包装层（.stack、列表项……）不影响配对——只比较同一个 DOM 父节点会漏掉这类缺陷。
+ *
+ * 同一套规则也在 Tight Surface v2.7.0 的 tools/page_check.py（surface-gap）里，改一边要同步另一边。
  *
  * 判定（G = 下块顶 − 上块底，CSS px，误差 1px）：
  * - G < −1 重叠，|G| ≤ 1 边框相接：任何层级都不允许。
@@ -69,8 +72,9 @@ export function scanSurfaceGaps(opts: ScanOptions = {}): SurfaceGapReport {
   const tokens = { inner: token("--sp-2"), surface: token("--sp-5"), focusReach: 5 };
   const fixedHeights = new Set(["--h-tag", "--h-pill", "--h-copy", "--h-filter", "--h-nav-link", "--h-totop", "--h-btn"].map(token));
 
+  // 控件与控件组（分段标签栏是一组控件，不是内容表面）；与 Tight Surface page_check 的 surface-gap 保持一致
   const CONTROL =
-    'button, input, select, textarea, summary, label, option, [role="button"], [role="radio"], [role="checkbox"], [role="tab"], [role="switch"], [role="option"], [role="slider"]';
+    'button, input, select, textarea, summary, label, option, [role="button"], [role="radio"], [role="checkbox"], [role="tab"], [role="switch"], [role="option"], [role="slider"], [role="tablist"], [role="toolbar"], [role="radiogroup"], [role="menubar"], [role="menu"], [role="listbox"]';
   const TABLE = "table, thead, tbody, tfoot, tr, td, th, caption";
 
   const alpha = (color: string) => {

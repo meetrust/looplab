@@ -144,6 +144,17 @@ test.describe("surface-gap 检测器", () => {
     expect(r.issues).toEqual([]);
   });
 
+  test("正例：分段标签栏是控件组，与它的面板隔 sp-3 不报", async ({ page }) => {
+    const r = await scan(
+      page,
+      `<div class="stack"><div role="tablist" aria-label="视图" style="display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:8px;width:300px">
+         <button role="tab" aria-selected="true" style="height:28px">图</button><button role="tab" aria-selected="false" style="height:28px">表</button></div>
+       <div class="card" role="tabpanel">面板</div></div>`,
+    );
+    expect(r.surfaces).toBe(1);
+    expect(r.issues).toEqual([]);
+  });
+
   test("窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报", async ({ page }) => {
     const body = `<style>.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:600px){.duo{grid-template-columns:minmax(0,1fr)}}</style>
       <div class="duo"><div class="card">卡片</div><figure class="fig" style="margin:0">图</figure></div>`;

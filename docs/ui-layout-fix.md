@@ -8,7 +8,7 @@
 - 报告的三处缺陷在浏览器里实测确认：三处都是 **G = 0**（边框相接），没有几何重叠，和报告的静态推断一致。Night / Day 两套主题、6 种宽度、两种等效缩放、各个状态下共 108 次测量，修复前全部是 0。
 - 修复方式是让**共同的布局容器拥有间距**：三处都改成由 `.stack.lg`（`sp-5` = 24px）统一提供间距。只改了 JSX 结构，忽略空白后共 8 行新增、1 行删除；没有改 CSS、Token、Note 文案或业务逻辑。修复后同样 108 次测量全部是 **G = 24px**。
 - 新增 `surface-gap` 几何检测：全站 22 个路由与 404 页、6 种宽度、两套主题，默认状态和全部展开各扫一遍；另外在实验告警、关卡结果、复习、诊断、逐课全部判定后等 70 个动态状态下各扫一遍。**全站没有发现其他同类缺陷**（第 6 节）。
-- Tight Surface 现有的 `page_check.py`（v2.6.4）在修复前的三个缺陷页面上是 0 FAIL、0 WARN，现有检查覆盖不到这类缺陷。上游建议见第 7 节；Tight Surface 仓库本次没有改动。
+- Tight Surface 现有的 `page_check.py`（v2.6.4）在修复前的三个缺陷页面上是 0 FAIL、0 WARN，现有检查覆盖不到这类缺陷。经确认，同一检查已加入 Tight Surface v2.7.0（[PR #2](https://github.com/meetrust/tight-surface/pull/2)，待合并），见第 7 节。
 
 ## 2. 版本
 
@@ -46,7 +46,7 @@
 | --- | --- |
 | `surface-gap.ts` | 检测器（规则见第 4 节）、`expectSurfaceGaps`、`expandAll`（打开全部 `<details>`、课内练习的逐级提示与答案、题卡提示） |
 | `surface-gap.spec.ts` | Token 与焦点环守卫；SG-01 / 02 / 03 定点断言；全站扫描 |
-| `surface-gap-detector.spec.ts` | 检测器 16 个正反例（报告 §8.2 的 fixture 清单） |
+| `surface-gap-detector.spec.ts` | 检测器 17 个正反例（报告 §8.2 的 fixture 清单，另加分段标签栏一例） |
 | `surface-gap.evidence.spec.ts` | 本记录用的测量与截图，`@evidence` 标签，默认不运行 |
 | `labs`、`checkpoint`、`phase3`、`progress`、`lessons-sweep`、`quiz` 六个原有 spec | 在已经走到的动态状态处加一次 `expectSurfaceGaps` |
 | `playwright.config.ts` | `@evidence` 与 `@visual` 一样，只在设了对应环境变量时运行 |
@@ -63,7 +63,7 @@
 
 **什么算独立表面：**用计算样式判断，不靠类名白名单，新组件不登记也会被检查。条件是上下两条边框都看得见、至少 120 × 32px 的盒子。以下不算：
 
-- 控件：`button`、`input`、`summary`、`label` 等及其内部；
+- 控件与控件组：`button`、`input`、`summary`、`label`，以及 `tablist`、`toolbar`、`radiogroup` 等及其内部（控件组一条是移植到 Tight Surface 时补上的，见第 7 节）；
 - `min-height` 等于某个固定高度 Token（`--h-tag`、`--h-pill`、`--h-btn`……）的芯片、规格条和按钮，换行变高也不算；
 - 不可见的元素：用 `checkVisibility()` 判断，折叠着的 `<details>` 里的内容也算不可见；
 - 表格内部；
@@ -150,9 +150,23 @@ Day 主题和手机 390px 的对照：[SG-01 Day 前](evidence/ui-layout-fix/scr
 
 各页面的结论与报告第 5 节的静态判断一致：课程、复习、实验室、模型工作台、404 页没有同类遗漏；独立复现与参考资料只有报告指出的那两处。这张表只说明相邻独立表面的间距，不是对全站视觉质量的完整认证。
 
-## 7. Tight Surface 上游建议（未落地）
+## 7. Tight Surface 上游（v2.7.0，PR #2 待合并）
 
-本次**没有**修改 Tight Surface 仓库。下面的建议供维护者审阅；检测器的规则、正反例和误报处理已经在 LoopLab 里实际跑过，可以直接移植。
+**状态更新**：维护者同意后，下面的建议已实现为 Tight Surface v2.7.0，即 [PR #2](https://github.com/meetrust/tight-surface/pull/2)，分支 `claude/v2.7.0-surface-gap`，提交 `1944f8e`，等待合并和打标签。实际落地的内容：
+
+- 设计说明、原则 2、验收清单与技能写入间距归属规则；
+- `page_check.py` 新增 `surface-gap`（FAIL），29 个组件预览同样检查；
+- `tools/page_check_test.py` 有 20 个夹具页面，已加入 `npm run check`。
+
+验证结果：
+
+- `npm run check` 全部 0 问题；
+- LoopLab 修复后 46 次运行（22 个路由与 404 页 × 两套主题）全部 0 FAIL、0 WARN；
+- 换回修复前的实现后，三个页面在两套主题下各报 1 个 surface-gap FAIL，正好是 SG-01 / 02 / 03。
+
+移植时在 Tight Surface 的 SlideTabs 预览上发现一处误报：分段标签栏 `role="tablist"` 被当成了内容表面。检查器改为把控件组（`tablist`、`toolbar`、`radiogroup`、`menubar`、`menu`、`listbox`）与单个控件一并排除。LoopLab 的检测器同步了这条规则并加了一个正例，同步后全量 E2E 为 406 通过、34 跳过、0 失败（[`logs/e2e-full-v2.7-sync.txt`](evidence/ui-layout-fix/logs/e2e-full-v2.7-sync.txt)）。
+
+下面是原先提交审阅的建议，保留作记录。
 
 **规范层**：在 `design-system/README.md`“间距与布局”加一条，大意如下（不是现有原文）：
 
@@ -178,7 +192,7 @@ Day 主题和手机 390px 的对照：[SG-01 Day 前](evidence/ui-layout-fix/scr
 | 命令 | 结果 | 日志 |
 | --- | --- | --- |
 | `pnpm check`（Oxlint、Oxfmt、tsc、Vitest、构建） | 退出码 0；lint 0 警告；格式一致；core 与 web 类型检查通过；Vitest core 98 项、web 197 项通过；生产构建成功（有一条修复前就存在的分块体积提示：`index` 511.78 kB 超过 500 kB，与本次无关） | [`logs/pnpm-check.txt`](evidence/ui-layout-fix/logs/pnpm-check.txt) |
-| `pnpm test:e2e`（最终代码 `d54d52f`，全量，桌面 1440 + 手机 390 两个项目） | 405 通过、33 跳过（手机项目上按设计跳过的逐课作答 16 项、检测器正反例 16 项、Token 守卫 1 项）、0 失败，用时 15.2 分钟 | [`logs/e2e-full.txt`](evidence/ui-layout-fix/logs/e2e-full.txt) |
+| `pnpm test:e2e`（`d54d52f`，全量，桌面 1440 + 手机 390 两个项目） | 405 通过、33 跳过（手机项目上按设计跳过的逐课作答 16 项、检测器正反例 16 项、Token 守卫 1 项）、0 失败，用时 15.2 分钟 | [`logs/e2e-full.txt`](evidence/ui-layout-fix/logs/e2e-full.txt) |
 | `python3 tools/page_check.py`（Tight Surface v2.6.4），22 个路由 + 404 页 × Night / Day × 1440 / 390 / 320 | 46 次运行全部 0 FAIL、0 WARN | [`logs/page-check.txt`](evidence/ui-layout-fix/logs/page-check.txt) |
 | 同一检查器跑修复前的 `/`、`/assessment`、`/references`（Night） | 0 FAIL、0 WARN：现有检查发现不了这类缺陷 | [`logs/page-check-baseline.txt`](evidence/ui-layout-fix/logs/page-check-baseline.txt) |
 | axe（`a11y.spec`、`lessons-sweep.spec` 等，两套主题） | 包含在上面的全量 E2E 里，零违规 | 同上 |
