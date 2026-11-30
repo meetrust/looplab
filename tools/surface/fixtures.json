@@ -1,0 +1,3435 @@
+{
+ "schemaVersion": 1,
+ "fixtureSetVersion": "1",
+ "contract": "tools/surface/README.md",
+ "sources": {
+  "zip": "LoopLab_Surface_Gap_Independent_Fixtures.zip run.py (sha256 9f2cae358811a9ce5d28f84b3ea8612dd2dfd81b3d8a120ac131a2ec11560470)",
+  "ts-v2.7.0": "tools/page_check_test.py at 36bda3a",
+  "ll-9276888": "LoopLab apps/web/tests/e2e/surface-gap-detector.spec.ts at 9276888",
+  "new": "task §7.3 boundary list"
+ },
+ "styles": {
+  "base": "\n  :root { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --h-tag: 20px; --h-pill: 26px; --h-copy: 28px; --h-filter: 36px;\n          --h-nav-link: 40px; --h-totop: 44px; --h-btn: 48px; --rule: #243049; --panel: #111723; --void: #0a0d14; }\n  [data-theme=\"day\"] { --rule: #dfe4ec; --panel: #ffffff; --void: #f4f6f9; }\n  * { box-sizing: border-box; }\n  body { margin: 0; background: var(--void); color: #888; font: 14px/1.6 sans-serif; }\n  main { width: 640px; padding: 16px; }\n  a.card { display: block; }\n  .card, .note, .fig { border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); padding: 16px; min-height: 64px; }\n  .stack { display: flex; flex-direction: column; gap: 12px; }\n  .stack.lg { gap: 24px; }\n  ul { list-style: none; margin: 0; padding: 0; }\n",
+  "zip": ":root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px;--sp-9:96px} :root{--sp-2:8px;--sp-5:24px;--h-tag:20px;--h-pill:26px;--h-copy:28px;--h-filter:36px;--h-nav-link:40px;--h-totop:44px;--h-btn:48px}*{box-sizing:border-box}body{margin:0}main{width:640px;padding:16px}.card,.note{border:1px solid #444;background:#eee;min-height:64px;padding:16px}.stack{display:flex;flex-direction:column;gap:12px}.lg{gap:24px}",
+  "zip-raw": " :root{--sp-2:8px;--sp-5:24px;--h-tag:20px;--h-pill:26px;--h-copy:28px;--h-filter:36px;--h-nav-link:40px;--h-totop:44px;--h-btn:48px}*{box-sizing:border-box}body{margin:0}main{width:640px;padding:16px}.card,.note{border:1px solid #444;background:#eee;min-height:64px;padding:16px}.stack{display:flex;flex-direction:column;gap:12px}.lg{gap:24px}"
+ },
+ "llTests9276888": {
+  "正例：同一容器 sp-5 间距不报": [
+   "ts270-same_container_at_sp-5"
+  ],
+  "反例：边框相接（G = 0）": [
+   "ts270-borders_touch"
+  ],
+  "反例：负间距（纵向重叠）": [
+   "ts270-negative_gap"
+  ],
+  "反例：跨无边框包装层的相接（本次缺陷的形态）": [
+   "ts270-touch_across_a_borderless_wrapper"
+  ],
+  "反例：不同类型的表面只隔 sp-3（页面一级要求 sp-5）": [
+   "ts270-different_kinds_at_sp-3"
+  ],
+  "正例：同一列表的重复项（含 li 包装）用紧凑间距不报": [
+   "ts270-repeated_items_in_li_wrappers_at_sp-3"
+  ],
+  "反例：重复项之间小于焦点环外伸（5px）": [
+   "ts270-repeated_items_closer_than_the_focus_ring"
+  ],
+  "正例：合法嵌套（提醒在卡片里，按内边距隔开）不报": [
+   "ts270-note_nested_in_a_card"
+  ],
+  "反例：表面内部两块相接": [
+   "ts270-two_boxes_touch_inside_a_card"
+  ],
+  "正例：声明 data-surface-attached 的贴合分段组不报；去掉声明就报": [
+   "ts270-declared_attached_group",
+   "ts270-same_group_not_declared"
+  ],
+  "正例：并排卡片不做纵向比较": [
+   "ts270-side_by_side"
+  ],
+  "正例：隐藏元素不参与（display:none、visibility:hidden、hidden、opacity:0）": [
+   "ts270-hidden_boxes"
+  ],
+  "正例：折叠着的 <details> 里的内容不参与；展开后参与": [
+   "ts270-folded_details",
+   "ts270-opened_details"
+  ],
+  "正例：控件、固定高度的芯片与规格条、绝对定位浮层不算表面": [
+   "ts270-controls_chips_and_layers"
+  ],
+  "正例：分段标签栏是控件组，与它的面板隔 sp-3 不报": [
+   "ts270-tab_bar_above_its_panel_at_sp-3"
+  ],
+  "窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报": [
+   "ts270-reflow_side_by_side",
+   "ts270-reflow_stacked_at_sp-3"
+  ],
+  "两套主题结果一致：只换颜色不换几何": [
+   "ts270-day_theme_same_geometry"
+  ]
+ },
+ "cases": [
+  {
+   "id": "zip-variant_repeat",
+   "source": "zip:variant_repeat",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><div class=\"card selected\">A</div><div class=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "未声明重复组：按独立表面要求 sp-5；声明版见 zip-marked:variant_repeat",
+   "qa": [
+    "QA-03"
+   ]
+  },
+  {
+   "id": "zip-clipped_false_positive",
+   "source": "zip:clipped_false_positive",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:0;overflow:hidden\"><div class=\"card\">A</div></div><div style=\"height:24px\"></div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "A": "clipped"
+    }
+   },
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "zip-wide_gamut",
+   "source": "zip:wide_gamut",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-color:oklch(50% .2 30)\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-07"
+   ]
+  },
+  {
+   "id": "zip-invisible_oklch",
+   "source": "zip:invisible_oklch",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-color:oklch(50% .2 30 / 0)\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "unclassified": {
+     "A": "background-only"
+    }
+   },
+   "note": "边框不可见；只有底色的盒子不推断为表面，给出未分类诊断而不是通过",
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "zip-control_red",
+   "source": "zip:control_red",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "zip-control_green",
+   "source": "zip:control_green",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "zip-separate_groups",
+   "source": "zip:separate_groups",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><section class=\"stack\" aria-label=\"A\"><div class=\"card\">A</div></section><section class=\"stack\" aria-label=\"B\"><div class=\"card\">B</div></section></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "zip-same_list_5",
+   "source": "zip:same_list_5",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" style=\"gap:5px\"><div class=\"card\">A</div><div class=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "zip-role_descendant",
+   "source": "zip:role_descendant",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div role=\"toolbar\" aria-label=\"tools\"><button>Tool</button><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ],
+    "excluded": {
+     "Tool": "control"
+    }
+   },
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "zip-fixed_height",
+   "source": "zip:fixed_height",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"min-height:var(--h-filter);height:100px\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-04"
+   ]
+  },
+  {
+   "id": "zip-background_only",
+   "source": "zip:background_only",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border:0\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "unclassified": {
+     "A": "background-only"
+    }
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-text_surface",
+   "source": "zip:text_surface",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<p style=\"margin:0\">正文</p><div class=\"card\">A</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "note": "正文与表面的距离只在声明了 data-ts-gap 的容器里检查；声明版见 zip-marked:text_surface",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-horizontal_touch",
+   "source": "zip:horizontal_touch",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:0\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-inline-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-absolute_content",
+   "source": "zip:absolute_content",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"position:relative;height:128px\"><div class=\"card\" style=\"position:absolute;top:0;width:400px\">A</div><div class=\"note\" style=\"position:absolute;top:64px;width:400px\">B</div></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "A": "layer",
+     "B": "layer"
+    }
+   },
+   "note": "未声明的定位盒按浮层排除；声明版见 zip-marked:absolute_content",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-same_top_overlap",
+   "source": "zip:same_top_overlap",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid\"><div class=\"card\" style=\"grid-area:1/1\">A</div><div class=\"note\" style=\"grid-area:1/1\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "zip-single_line_border",
+   "source": "zip:single_line_border",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-left:0;border-right:0\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "unclassified": {
+     "A": "top-bottom-border-only"
+    }
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-inline_block_surface",
+   "source": "zip:inline_block_surface",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"display:inline-block;width:100%;vertical-align:top\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zip-covered_by_attached",
+   "source": "zip:covered_by_attached",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\">A</div><div class=\"note\" style=\"position:relative;top:-20px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "zip-clipped_nonrendered",
+   "source": "zip:clipped_nonrendered",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:0;overflow:hidden\"><div class=\"card\">A</div></div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "A": "clipped"
+    }
+   },
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "zip-nearest_pair_hidden",
+   "source": "zip:nearest_pair_hidden",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid\"><div class=\"card\" style=\"grid-area:1/1;min-height:200px\">A</div><div class=\"note\" style=\"grid-area:1/1;position:relative;top:40px;align-self:start\">B</div><div class=\"card\" style=\"grid-area:1/1;position:relative;top:105px;align-self:start\">C</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:B->C",
+     "surface-overlap:overlap:A->B",
+     "surface-overlap:overlap:A->C"
+    ]
+   },
+   "note": "B 底边 104px、C 顶边 105px：实测间距 1px，判相接；A 与 B、A 与 C 二维重叠",
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "zip-raw-tokens",
+   "source": "zip:control_red (原样 CSS)",
+   "style": "zip-raw",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "blocked",
+    "statusReason": "tokens-missing"
+   },
+   "note": "原压缩包的 CSS 只定义了 --sp-2 与 --sp-5：严格模式不得在缺 Token 时给出通过",
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "zipm-variant_repeat",
+   "source": "zip-marked:variant_repeat",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"cards\" data-ts-gap=\"sp-3\"><div class=\"card selected\" data-ts-surface=\"card\">A</div><div class=\"selected card\" data-ts-surface=\"card\">B</div><div class=\"card\" data-ts-surface=\"card\">C</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   "note": "selected 状态类与类名顺序不改变组身份",
+   "qa": [
+    "QA-03"
+   ]
+  },
+  {
+   "id": "zipm-separate_groups",
+   "source": "zip-marked:separate_groups",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><section class=\"stack\" data-ts-repeat-group=\"a\" aria-label=\"A\"><div class=\"card\" data-ts-surface=\"card\">A</div></section><section class=\"stack\" data-ts-repeat-group=\"b\" aria-label=\"B\"><div class=\"card\" data-ts-surface=\"card\">B</div></section></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "zipm-separate_groups-fixed",
+   "source": "zip-marked:separate_groups (修正)",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><section class=\"stack\" aria-label=\"A\"><div class=\"card\">A</div></section><section class=\"stack\" aria-label=\"B\"><div class=\"card\">B</div></section></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "zipm-same_list_5",
+   "source": "zip-marked:same_list_5",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"cards\" style=\"gap:5px\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "重复内容组的下限是 sp-2（8px）",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "zipm-background_only",
+   "source": "zip-marked:background_only",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"panel\" style=\"border:0\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-text_surface",
+   "source": "zip-marked:text_surface",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-3\"><p style=\"margin:0\">正文</p><div class=\"card\">A</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:gap-mismatch:正文->A"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-text_surface-fixed",
+   "source": "zip-marked:text_surface (修正)",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"sp-3\"><p style=\"margin:0\">正文</p><div class=\"card\">A</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "容器声明的 sp-3 实际为 12px：契约检查通过",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-absolute_content",
+   "source": "zip-marked:absolute_content",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"position:relative;height:128px\"><div class=\"card\" data-ts-surface=\"card\" style=\"position:absolute;top:0;width:400px\">A</div><div class=\"note\" data-ts-surface=\"note\" style=\"position:absolute;top:64px;width:400px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-single_line_border",
+   "source": "zip-marked:single_line_border",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" style=\"border-left:0;border-right:0\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-separator-not-surface",
+   "source": "zip-marked:single_line_border (负例)",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div style=\"border-top:1px solid #444;height:0;margin:24px 0\"></div><div class=\"note\" style=\"margin-top:0\">B</div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "普通分隔线不是表面",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-attached-seam",
+   "source": "zip-marked:covered_by_attached (合法接缝)",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\">A</div><div class=\"note\" style=\"margin-top:-1px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "声明贴合的直接成员之间，1px 边框接缝合法",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "zipm-invisible-decoration",
+   "source": "zip-marked:invisible_oklch (纯装饰负例)",
+   "style": "zip",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"border:1px solid oklch(50% .2 30 / 0);height:64px;width:300px\"></div><div class=\"card\" style=\"margin-top:24px\">A</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "surfaces": [
+     "A"
+    ],
+    "unclassified": {}
+   },
+   "note": "透明边框、无底色的装饰盒不是候选",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "ts270-same_container_at_sp-5",
+   "source": "ts-v2.7.0:same container at sp-5 · ll-9276888:正例：同一容器 sp-5 间距不报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">A</div><div class=\"card\">B</div><div class=\"note\">N</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-borders_touch",
+   "source": "ts-v2.7.0:borders touch · ll-9276888:反例：边框相接（G = 0）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><div class=\"card\">A</div><div class=\"note\">N</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->N"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:DIV.card->DIV.note"
+    ]
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-negative_gap",
+   "source": "ts-v2.7.0:negative gap · ll-9276888:反例：负间距（纵向重叠）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><div class=\"card\">A</div><div class=\"note\" style=\"margin-top:-8px\">N</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->N"
+    ]
+   },
+   "note": "规则编号由 surface-gap 改为 surface-overlap（二维重叠阶段）",
+   "oldExpect": {
+    "issues": [
+     "overlap:DIV.card->DIV.note"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "ts270-touch_across_a_borderless_wrapper",
+   "source": "ts-v2.7.0:touch across a borderless wrapper · ll-9276888:反例：跨无边框包装层的相接（本次缺陷的形态）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><h2>标题</h2><div class=\"stack lg\"><article class=\"card\">A</article><article class=\"card\">B</article></div><div class=\"note\">N</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:B->N"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:ARTICLE.card->DIV.note"
+    ]
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-different_kinds_at_sp-3",
+   "source": "ts-v2.7.0:different kinds at sp-3 · ll-9276888:反例：不同类型的表面只隔 sp-3（页面一级要求 sp-5）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><details class=\"card\" open><summary>Q</summary>…</details><div class=\"note\">N</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:Q…->N"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "too-close:DETAILS.card->DIV.note"
+    ]
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-repeated_items_in_li_wrappers_at_sp-3",
+   "source": "ts-v2.7.0:repeated items in li wrappers at sp-3 · ll-9276888:正例：同一列表的重复项（含 li 包装）用紧凑间距不报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ul class=\"stack\"><li><a class=\"card\" href=\"/a\">A</a></li><li><a class=\"card\" href=\"/b\">B</a></li><li><a class=\"card\" href=\"/c\">C</a></li></ul><div class=\"stack\" style=\"margin-top:24px\"><details class=\"card\"><summary>1</summary></details><details class=\"card\"><summary>2</summary></details></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:1->2"
+    ]
+   },
+   "note": "契约变更：ul/ol 里的重复项仍按 sp-2 下限通过；div.stack 里未声明的两张 details 不再推断为同一列表，按独立表面要 sp-5。声明版见 new-repeat-declared",
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "ts270-repeated_items_closer_than_the_focus_ring",
+   "source": "ts-v2.7.0:repeated items closer than the focus ring · ll-9276888:反例：重复项之间小于焦点环外伸（5px）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" style=\"gap:4px\"><div class=\"card\">A</div><div class=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "未声明重复组：按独立表面要求 sp-5（旧版要求 6px）",
+   "oldExpect": {
+    "issues": [
+     "too-close:DIV.card->DIV.card"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "ts270-note_nested_in_a_card",
+   "source": "ts-v2.7.0:note nested in a card · ll-9276888:正例：合法嵌套（提醒在卡片里，按内边距隔开）不报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\"><div class=\"note\">内部提醒</div><p>正文</p></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "卡片与里面的提醒是两块表面（嵌套），没有相邻对：通过",
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-two_boxes_touch_inside_a_card",
+   "source": "ts-v2.7.0:two boxes touch inside a card · ll-9276888:反例：表面内部两块相接",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\"><div class=\"note\">a</div><div class=\"note\">b</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:a->b"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:DIV.note->DIV.note"
+    ]
+   },
+   "qa": []
+  },
+  {
+   "id": "ts270-declared_attached_group",
+   "source": "ts-v2.7.0:declared attached group · ll-9276888:正例：声明 data-surface-attached 的贴合分段组不报；去掉声明就报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\" style=\"border-radius:12px 12px 0 0\">上段</div><div class=\"card\" style=\"border-radius:0 0 12px 12px;margin-top:-1px\">下段</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "ts270-same_group_not_declared",
+   "source": "ts-v2.7.0:same group, not declared · ll-9276888:正例：声明 data-surface-attached 的贴合分段组不报；去掉声明就报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div ><div class=\"card\" style=\"border-radius:12px 12px 0 0\">上段</div><div class=\"card\" style=\"border-radius:0 0 12px 12px;margin-top:-1px\">下段</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:上段->下段"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:DIV.card->DIV.card"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "ts270-side_by_side",
+   "source": "ts-v2.7.0:side by side · ll-9276888:正例：并排卡片不做纵向比较",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:16px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "ts270-hidden_boxes",
+   "source": "ts-v2.7.0:hidden boxes · ll-9276888:正例：隐藏元素不参与（display:none、visibility:hidden、hidden、opacity:0）",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><div class=\"card\">A</div><div class=\"note\" style=\"visibility:hidden\">h</div><div class=\"note\" hidden>x</div><div class=\"note\" style=\"display:none\">y</div><div class=\"note\" style=\"opacity:0\">z</div></section>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "surfaces": [
+     "A"
+    ]
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "ts270-folded_details",
+   "source": "ts-v2.7.0:folded details · ll-9276888:正例：折叠着的 <details> 里的内容不参与；展开后参与",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><details style=\"border:0\"><summary>展开</summary><div class=\"card\">表格</div><div class=\"note\">提醒</div></details><div class=\"note\">外面</div></section>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "surfaces": [
+     "外面"
+    ]
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "ts270-opened_details",
+   "source": "ts-v2.7.0:opened details · ll-9276888:正例：折叠着的 <details> 里的内容不参与；展开后参与",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><details open style=\"border:0\"><summary>展开</summary><div class=\"card\">表格</div><div class=\"note\">提醒</div></details><div class=\"note\">外面</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:提醒->外面",
+     "surface-gap:touching:表格->提醒"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:DIV.card->DIV.note",
+     "touching:DIV.note->DIV.note"
+    ]
+   },
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "ts270-controls_chips_and_layers",
+   "source": "ts-v2.7.0:controls, chips and layers · ll-9276888:正例：控件、固定高度的芯片与规格条、绝对定位浮层不算表面",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><div class=\"card\">A</div><button style=\"display:block;width:200px;height:40px;border:1px solid red\">按钮</button><div style=\"width:200px;min-height:var(--h-pill);border:1px solid red\">规格条换行后变高<br>第二行<br>第三行</div><div style=\"position:relative\"><div class=\"card\" style=\"position:absolute;top:-30px;width:300px\">浮层</div></div></section>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "契约变更：固定 min-height 不再是排除依据（QA-04）；那个 200×3 行、四边有框的盒子现在是表面，与 A 之间隔着按钮（内容），判为非直接相邻。芯片排除改由角色决定，见 new-chip-role",
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-04"
+   ]
+  },
+  {
+   "id": "ts270-tab_bar_above_its_panel_at_sp-3",
+   "source": "ts-v2.7.0:tab bar above its panel at sp-3 · ll-9276888:正例：分段标签栏是控件组，与它的面板隔 sp-3 不报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><div role=\"tablist\" aria-label=\"视图\" style=\"display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:8px;width:300px\"><button role=\"tab\" aria-selected=\"true\" style=\"height:28px\">图</button><button role=\"tab\" aria-selected=\"false\" style=\"height:28px\">表</button></div><div class=\"card\" role=\"tabpanel\">面板</div></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "图": "control",
+     "表": "control"
+    }
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "ts270-reflow_side_by_side",
+   "source": "ts-v2.7.0:reflow: side by side · ll-9276888:窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<style>.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:600px){.duo{grid-template-columns:minmax(0,1fr)}}</style><div class=\"duo\"><div class=\"card\">卡片</div><figure class=\"fig\" style=\"margin:0\">图</figure></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "oldExpect": {
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "ts270-reflow_stacked_at_sp-3",
+   "source": "ts-v2.7.0:reflow: stacked at sp-3 · ll-9276888:窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报",
+   "style": "base",
+   "viewport": {
+    "width": 500,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<style>.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:600px){.duo{grid-template-columns:minmax(0,1fr)}}</style><div class=\"duo\"><div class=\"card\">卡片</div><figure class=\"fig\" style=\"margin:0\">图</figure></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:卡片->图"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "too-close:DIV.card->FIGURE.fig"
+    ]
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "ts270-day_theme_same_geometry",
+   "source": "ts-v2.7.0:day theme, same geometry · ll-9276888:两套主题结果一致：只换颜色不换几何",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": "day",
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><div class=\"stack lg\"><div class=\"card\">A</div></div><div class=\"note\">N</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->N"
+    ]
+   },
+   "oldExpect": {
+    "issues": [
+     "touching:DIV.card->DIV.note"
+    ]
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-group-same-name-different-owner",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\"><div class=\"card\" data-ts-surface=\"card\">A</div></div><div class=\"stack\" data-ts-repeat-group=\"g\" style=\"margin-top:12px\"><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "同名的组标记出现在两个不同容器：不是同一组",
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-group-mixed-types",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"note\" data-ts-surface=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "同一组里类型不同的成员不降级为重复项",
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-group-untyped-member",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ],
+    "diagnostics": [
+     "surface-contract:untyped-repeat-member:B"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-repeat-declared",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"drills\" data-ts-gap=\"sp-3\"><details class=\"card\" data-ts-surface=\"drill\"><summary>1</summary></details><details class=\"card\" data-ts-surface=\"drill\"><summary>2</summary></details></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-repeat-nested-group",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"outer\"><div class=\"card\" data-ts-surface=\"card\">外<ul class=\"stack\" style=\"margin-top:8px\"><li><div class=\"note\">内1</div></li><li><div class=\"note\">内2</div></li></ul></div><div class=\"card\" data-ts-surface=\"card\">外二</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "组项里再嵌一个列表：内层按表面内部的重复项判定",
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-list-compat",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ul class=\"stack\"><li><div class=\"card\">A</div></li><li><div class=\"card\">B</div></li><li><div class=\"card\">C</div></li></ul>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-list-mixed-explicit",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ul class=\"stack\"><li><div class=\"card\" data-ts-surface=\"card\">A</div></li><li><div class=\"note\" data-ts-surface=\"note\">B</div></li></ul>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-sg01-prototype",
+   "source": "new:semantic",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section><h2 style=\"margin:0 0 32px\">资料</h2><div class=\"stack lg\"><article class=\"card\">卡1</article><article class=\"card\">卡2</article><article class=\"card\">卡3</article></div><div class=\"note\">提醒</div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:卡3->提醒"
+    ]
+   },
+   "qa": [
+    "QA-01"
+   ]
+  },
+  {
+   "id": "new-full-overlap",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid\"><div class=\"card\" style=\"grid-area:1/1\">A</div><div class=\"note\" style=\"grid-area:1/1\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-same-top-half-px",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid\"><div class=\"card\" style=\"grid-area:1/1\">A</div><div class=\"note\" style=\"grid-area:1/1;position:relative;top:.5px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-partial-under-half",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"position:relative;height:100px\"><div class=\"card\" style=\"width:300px\">A</div><div class=\"note\" style=\"position:relative;top:-30px;left:210px;width:300px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   },
+   "note": "横向只重叠 90px（不到较窄者的一半），二维重叠仍要报",
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-three-layer",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid\"><div class=\"card\" style=\"grid-area:1/1\">A</div><div class=\"note\" style=\"grid-area:1/1;margin-top:10px\">B</div><div class=\"card\" style=\"grid-area:1/1;margin-top:20px\">C</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B",
+     "surface-overlap:overlap:A->C",
+     "surface-overlap:overlap:B->C"
+    ]
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-side-by-side-legal",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:16px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-nested-two-inner",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">外<div class=\"note\" style=\"margin-top:8px\">一</div><div class=\"note\" style=\"margin-top:8px\">二</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-diagonal",
+   "source": "new:pairs",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"width:200px\">A</div><div class=\"note\" style=\"width:200px;margin-left:300px;margin-top:4px\">B</div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "没有横向投影：不相邻",
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-independent-12",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-independent-24",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-repeat-8",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\" style=\"gap:8px\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-repeat-12",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\" style=\"gap:12px\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-repeat-16",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\" style=\"gap:16px\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-repeat-7",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"g\" style=\"gap:7px\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "note": "7px 不过 8px 下限（下限只留 0.1px 取整容差）",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-declared-12-actual-24",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\" data-ts-repeat-group=\"g\" data-ts-gap=\"sp-3\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:gap-mismatch:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-declared-24-at-25",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"sp-5\" style=\"gap:25px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "note": "声明 24：接受 [23, 25]",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-declared-24-at-23",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"sp-5\" style=\"gap:23px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-declared-24-at-25.5",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"sp-5\" style=\"gap:25.5px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:gap-mismatch:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-declared-below-floor",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"sp-3\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:declared-below-floor:-->-"
+    ]
+   },
+   "note": "不同表面之间声明 sp-3：契约错误；同一几何不再另报 too-close",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-illegal-token",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-gap=\"7px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:illegal-token:-->-",
+     "surface-gap:too-close:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-control-list-5",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ol data-ts-role=\"control-list\" style=\"list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px\"><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第1步<button>上移</button></li><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第2步<button>上移</button></li></ol>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-focus:focus-unsafe:第1步上移->第2步上移"
+    ]
+   },
+   "note": "控件行之间 5px：不大于焦点环外伸，失败",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-control-list-6",
+   "source": "new:threshold",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ol data-ts-role=\"control-list\" style=\"list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px\"><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第1步<button>上移</button></li><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第2步<button>上移</button></li></ol>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "note": "控件行之间 6px 合法（导航、排序等控件，不是内容表面）",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-real-controls",
+   "source": "new:exclusion",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div><button style=\"display:block;width:300px;height:40px;border:1px solid red\">一</button><button style=\"display:block;width:300px;height:40px;border:1px solid red\">二</button></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "new-interactive-fill",
+   "source": "new:exclusion",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<nav aria-label=\"目录\" style=\"width:300px\"><a href=\"#a\" style=\"display:block;height:40px;background:var(--panel)\">当前章节</a></nav><div class=\"card\">A</div><div style=\"height:40px;width:300px;background:var(--panel);margin-top:24px\">只有底色的块</div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "excluded": {
+     "当前章节": "interactive-fill"
+    },
+    "unclassified": {
+     "只有底色的块": "background-only"
+    }
+   },
+   "note": "只有底色、没有边框的链接是控件的高亮状态（目录当前项），不是内容表面；只有底色的普通块仍然是未分类",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "new-chip-role",
+   "source": "new:exclusion",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<dl class=\"specs\" style=\"display:flex;flex-direction:column;gap:0;margin:0\"><div style=\"border:1px solid var(--rule);min-height:var(--h-pill);width:200px\">交付<br>两行<br>三行</div><div style=\"border:1px solid var(--rule);min-height:var(--h-pill);width:200px\">时长<br>两行</div></dl>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "交付两行三行": "chip",
+     "时长两行": "chip"
+    }
+   },
+   "note": "Tight Surface 的规格条按角色排除，换行变高也不算表面",
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "new-table-and-svg",
+   "source": "new:exclusion",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\"><table style=\"border-collapse:collapse\"><tr><td style=\"border:1px solid red;width:200px;height:40px\">格</td></tr><tr><td style=\"border:1px solid red;width:200px;height:40px\">格二</td></tr></table></div><div class=\"card\"><svg width=\"300\" height=\"60\"><rect width=\"300\" height=\"60\" fill=\"none\" stroke=\"red\"/></svg></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:格格二->"
+    ]
+   },
+   "note": "表格单元与 SVG 内部不是表面；外层容器照常检查",
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "new-small-declared",
+   "source": "new:exclusion",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-surface=\"tile\" style=\"border:1px solid var(--rule);width:80px;height:24px\">小</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:小->B"
+    ]
+   },
+   "note": "声明的小表面不受 120×32 推断阈值限制",
+   "qa": [
+    "QA-04"
+   ]
+  },
+  {
+   "id": "new-vis-hidden-parent-visible-child",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"visibility:hidden\"><div class=\"card\">V0</div><div class=\"note\" style=\"visibility:visible\">V1</div></div><div class=\"note\">V2</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:V1->V2"
+    ]
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-opacity-zero",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"opacity:0\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "A": "hidden"
+    }
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-hidden-attr",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div hidden><div class=\"card\">A</div></div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-ancestor-clipped",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:0;overflow:hidden\"><div class=\"card\">A</div></div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "A": "clipped"
+    }
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-partial-clip",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:40px;overflow:hidden\"><div class=\"card\">P1</div></div><div class=\"note\">P2</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:P1->P2"
+    ]
+   },
+   "note": "部分裁剪：用可见部分计算，P1 可见底边与 P2 相接",
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-scroll-container",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:100px;overflow:auto\"><div class=\"card\">S1</div><div class=\"note\">S2</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:S1->S2"
+    ]
+   },
+   "note": "滚动容器不裁剪：可滚动到的内容照常检查",
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-below-viewport",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"height:1500px\"></div><div class=\"card\">L1</div><div class=\"note\">L2</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:L1->L2"
+    ]
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "new-vis-details-folded",
+   "source": "new:visibility",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<details style=\"border:0\"><summary>看</summary><div class=\"card\">D1</div><div class=\"note\">D2</div></details>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "fallbackToo": true,
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-color-modern-rgb-transparent",
+   "source": "new:color",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"border:1px solid rgb(0 0 0 / 0);height:64px;width:300px\"></div><div class=\"card\" style=\"margin-top:24px\">A</div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "qa": [
+    "QA-07"
+   ]
+  },
+  {
+   "id": "new-color-display-p3",
+   "source": "new:color",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-color:color(display-p3 1 0 0)\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-07"
+   ]
+  },
+  {
+   "id": "new-color-srgb-alpha0-with-bg",
+   "source": "new:color",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-color:color(srgb 0 0 0 / 0)\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "unclassified": {
+     "A": "background-only"
+    }
+   },
+   "qa": [
+    "QA-07"
+   ]
+  },
+  {
+   "id": "new-color-oklch-half",
+   "source": "new:color",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" style=\"border-color:oklch(50% .2 30 / .5)\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-07"
+   ]
+  },
+  {
+   "id": "new-attached-legal-seam",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\">A</div><div class=\"note\" style=\"margin-top:-1px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "new-attached-out-of-scope",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div><div class=\"card\">A</div></div><div><div class=\"note\">B</div></div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "note": "贴合只豁免直接成员之间的接缝",
+   "qa": [
+    "QA-02"
+   ]
+  },
+  {
+   "id": "new-dialog-scope",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div role=\"dialog\" aria-label=\"对话框\" style=\"margin-top:24px;padding:16px;border:1px solid var(--rule)\"><div class=\"card\">D1</div><div class=\"note\">D2</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [],
+    "scopes": [
+     {
+      "status": "fail",
+      "issues": [
+       "surface-gap:touching:D1->D2"
+      ]
+     }
+    ]
+   },
+   "note": "对话框是独立扫描根：外层不与它比较，内部单独检查",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-legal-overlay",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"position:fixed;inset:0;background:rgba(0,0,0,.5)\"></div><div class=\"stack lg\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-tooltip",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"position:relative\"><div class=\"card\">A</div><div role=\"tooltip\" style=\"position:absolute;top:20px;left:20px;width:160px;height:40px;border:1px solid red;background:#fff\">提示</div></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-grid-three-cols",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:16px\"><div class=\"card\">A</div><div class=\"card\">B</div><div class=\"card\">C</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "new-grid-declared",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px\" data-ts-repeat-group=\"g\" data-ts-gap=\"sp-3\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card\" data-ts-surface=\"card\">B</div><div class=\"card\" data-ts-surface=\"card\">C</div><div class=\"card\" data-ts-surface=\"card\">D</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "new-grid-uneven",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:24px\"><div class=\"card\" style=\"min-height:160px\">A</div><div class=\"card\">B</div><div class=\"card\" style=\"grid-column:1/3\">C</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "new-theme-night",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-theme-day",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": "day",
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-dpr-2",
+   "source": "new:responsive",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 2,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "new-root-required",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": null
+   },
+   "html": "<div class=\"card\">A</div>",
+   "expect": {
+    "status": "blocked",
+    "statusReason": "root-required"
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-root-missing",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "#nope"
+   },
+   "html": "<div class=\"card\">A</div>",
+   "expect": {
+    "status": "blocked",
+    "statusReason": "root-missing"
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-no-candidates",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<p>只有正文</p>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-required-missing",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main",
+    "required": [
+     ".must"
+    ]
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note must\" hidden>B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:required-missing:-->-"
+    ]
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-invalid-role",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-role=\"badge\">A</div><div class=\"note\" style=\"margin-top:24px\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:invalid-role:-->-"
+    ]
+   },
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "new-invalid-type",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"box\">A</div><div class=\"note\" style=\"margin-top:24px\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:invalid-type:-->-"
+    ]
+   },
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-fallback-mode",
+   "source": "new:contract",
+   "style": "zip-raw",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main",
+    "mode": "fallback"
+   },
+   "html": "<div class=\"card\">A</div><div class=\"note\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "mode": "fallback"
+   },
+   "note": "fallback 模式用默认间距运行，结果带 mode=fallback，适配器不得把它当严格通过",
+   "qa": [
+    "QA-14"
+   ]
+  }
+ ],
+ "judge": [
+  {
+   "gap": -1.5,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "overlap"
+  },
+  {
+   "gap": -1.01,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "overlap"
+  },
+  {
+   "gap": -1,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "touching"
+  },
+  {
+   "gap": 0,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1.01,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 4,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5.01,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 6,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 8,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 11,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 12,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 23,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 23.89,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 23.9,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 24,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 25,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 26,
+   "relation": "independent",
+   "axis": "block",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 0,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "touching"
+  },
+  {
+   "gap": 0,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1.5,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 1.5,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 4,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 4,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5.01,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 5.01,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 6,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 6,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7.89,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7.89,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7.9,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 7.9,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 8,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 8,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 11,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 11,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 12,
+   "relation": "repeat",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 12,
+   "relation": "nested",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 0,
+   "relation": "independent",
+   "axis": "inline",
+   "focusable": false,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1,
+   "relation": "independent",
+   "axis": "inline",
+   "focusable": false,
+   "verdict": "touching"
+  },
+  {
+   "gap": 1.5,
+   "relation": "independent",
+   "axis": "inline",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 5,
+   "relation": "independent",
+   "axis": "inline",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": 12,
+   "relation": "independent",
+   "axis": "inline",
+   "focusable": false,
+   "verdict": "ok"
+  },
+  {
+   "gap": -2,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "overlap"
+  },
+  {
+   "gap": 0,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "focus-unsafe"
+  },
+  {
+   "gap": 4,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "focus-unsafe"
+  },
+  {
+   "gap": 5,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "focus-unsafe"
+  },
+  {
+   "gap": 5.01,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 6,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  },
+  {
+   "gap": 8,
+   "relation": "control",
+   "axis": "block",
+   "focusable": true,
+   "verdict": "ok"
+  }
+ ],
+ "colors": [
+  {
+   "color": "transparent",
+   "alpha": 0
+  },
+  {
+   "color": "rgb(0 0 0 / 0)",
+   "alpha": 0
+  },
+  {
+   "color": "rgba(1, 2, 3, 0.5)",
+   "alpha": 0.5
+  },
+  {
+   "color": "rgb(36, 48, 73)",
+   "alpha": 1
+  },
+  {
+   "color": "oklch(50% 0.2 30)",
+   "alpha": 1
+  },
+  {
+   "color": "oklch(50% 0.2 30 / 0)",
+   "alpha": 0
+  },
+  {
+   "color": "color(display-p3 1 0 0 / 0.5)",
+   "alpha": 0.5
+  },
+  {
+   "color": "color(srgb 0 0 0 / 0)",
+   "alpha": 0
+  },
+  {
+   "color": "lab(50% 40 59.5)",
+   "alpha": 1
+  },
+  {
+   "color": "not-a-colour",
+   "alpha": null
+  }
+ ]
+}
