@@ -205,25 +205,28 @@ function Assessment() {
 
       <section aria-labelledby="as-defense-h">
         <SectionHead idx="06" title="结业答辩题" sub="每题先口述两分钟，再展开要点对照。" meta="DEFENSE" id="as-defense-h" />
-        <div className="stack">
-          {DEFENSE.map((d, i) => (
-            <details key={i} className="drill">
-              <summary style={{ cursor: "pointer", fontWeight: 700, lineHeight: 1.6 }}>
-                <span className="amber num">Q{i + 1}</span> <Inline text={d.q} />
-              </summary>
-              <ul className="blk-list" style={{ marginTop: 8 }}>
-                {d.points.map((pt) => (
-                  <li key={pt}>
-                    <Inline text={pt} />
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
+        {/* 外层 .stack.lg 管题组与提醒之间的 sp-5；题组内部仍是紧凑的 .stack（sp-3） */}
+        <div className="stack lg">
+          <div className="stack">
+            {DEFENSE.map((d, i) => (
+              <details key={i} className="drill">
+                <summary style={{ cursor: "pointer", fontWeight: 700, lineHeight: 1.6 }}>
+                  <span className="amber num">Q{i + 1}</span> <Inline text={d.q} />
+                </summary>
+                <ul className="blk-list" style={{ marginTop: 8 }}>
+                  {d.points.map((pt) => (
+                    <li key={pt}>
+                      <Inline text={pt} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+          <Note title="关于 AI Review">
+            可以把自己的实现交给 AI 做代码审查，但请在独立完成并跑通测试之后；本课程的学习与评估不依赖任何聊天 API。
+          </Note>
         </div>
-        <Note title="关于 AI Review">
-          可以把自己的实现交给 AI 做代码审查，但请在独立完成并跑通测试之后；本课程的学习与评估不依赖任何聊天 API。
-        </Note>
       </section>
     </Atlas>
   );

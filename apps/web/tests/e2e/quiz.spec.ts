@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { open } from "./helpers";
+import { expectSurfaceGaps } from "./surface-gap";
 
 test("题卡：未选信心不能核对；只有第一次作答计分，再答一次标为不计分", async ({ page }) => {
   await open(page, "/learn/day4");
@@ -96,6 +97,7 @@ test("展开提示与判定后，题卡里的正文行长仍不超过 75ch", asy
   await card.getByRole("radio", { name: "有把握" }).click();
   await card.getByRole("button", { name: "核对答案" }).click();
   await expect(card.locator(".myth-card")).toBeVisible();
+  await expectSurfaceGaps(page, "Day 3 题卡：提示与误区卡展开");
   const over = await card.evaluate((root) => {
     const out: string[] = [];
     for (const p of root.querySelectorAll("p, li")) {

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { answerCurrent, expectNoHorizontalScroll, open } from "./helpers";
+import { expectSurfaceGaps } from "./surface-gap";
 
 const LESSONS = ["prep", "day1", "day2", "day3", "day4", "day5", "day6", "day7"];
 
@@ -33,12 +34,14 @@ for (const lesson of LESSONS) {
     page.on("pageerror", (e) => errors.push(String(e)));
     await walkCheckpoint(page, lesson);
     await expectNoHorizontalScroll(page);
+    await expectSurfaceGaps(page, `${lesson} 关卡结果`);
     // 刷新后结果仍在，逐题回顾可以展开
     await page.reload({ waitUntil: "networkidle" });
     const sec = page.locator("#s-checkpoint");
     await expect(sec.getByRole("heading", { name: "关卡结果 · 第 1 次" })).toBeVisible();
     await sec.locator(".cp-item-t").first().click();
     await expect(sec.locator(".cp-review .qfeedback").first()).toBeVisible();
+    await expectSurfaceGaps(page, `${lesson} 关卡逐题回顾展开`);
     expect(errors).toEqual([]);
   });
 }

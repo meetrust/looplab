@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { open } from "./helpers";
+import { expectSurfaceGaps } from "./surface-gap";
 
 test("浏览进度与能力自评分开记录，刷新后保留，可清除", async ({ page }) => {
   await open(page, "/learn/day3");
@@ -27,6 +28,7 @@ test("损坏的本地记录被备份并重置", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("looplab:progress", "{broken"));
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText("旧记录无法读取，已重新开始")).toBeVisible();
+  await expectSurfaceGaps(page, "首页：记录损坏后恢复");
   expect(await page.evaluate(() => localStorage.getItem("looplab:progress:backup"))).toBe("{broken");
 });
 
@@ -44,6 +46,7 @@ test("预备诊断：主题题答错后追问基础题，两题都错判为基�
   await q.getByRole("button", { name: "核对答案" }).click();
   await expect(q.getByRole("status")).toContainText("回答不对");
   await expect(q.locator(".myth-card")).toContainText("形状不同就不能逐元素运算");
+  await expectSurfaceGaps(page, "首页诊断：判定与误区卡");
   await expect(q.locator(".qmeta")).toContainText("本题得分 0%");
   // 答错后插入一道追问
   await expect(page.locator(".diag-rail li")).toHaveCount(7);
@@ -55,6 +58,7 @@ test("预备诊断：主题题答错后追问基础题，两题都错判为基�
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(page.locator(".diag-topics li").first()).toContainText("基础没学过");
   await expect(page.getByRole("link", { name: "先复习：预备模块" })).toBeVisible();
+  await expectSurfaceGaps(page, "首页诊断：追问判定与复习建议");
   await page.reload({ waitUntil: "networkidle" });
   // 重新打开时停在第一道未答的题（Q03），已答的题可从题号回看
   await expect(pane).toContainText("Q03 · 求导与链式法则");

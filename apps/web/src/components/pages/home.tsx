@@ -494,45 +494,48 @@ function ProgressAdmin() {
         sub="只保存在这台设备的浏览器里（localStorage），不需要登录，也不会上传。"
         id="admin-h"
       />
-      <MasteryHeat p={p} />
-      <div className="card">
-        {reset && (
-          <Note tone="warn" title="旧记录无法读取，已重新开始">
-            原始数据已备份到 localStorage 的 looplab:progress:backup。
-          </Note>
-        )}
-        <div className="row">
-          <StatusChip tone="no">{`已读 ${reading} 节`}</StatusChip>
-          <StatusChip tone="no">{`诊断作答 ${DIAGNOSTIC.filter((q) => itemRecord(p, q.id).attempts.length > 0).length} 题`}</StatusChip>
-          <StatusChip tone="no">{`答题 ${Object.values(p.items).reduce((a, r) => a + r.attempts.length, 0)} 次`}</StatusChip>
-          {Object.values(p.review).some((r) => r.flagged) && (
-            <StatusChip tone="bad">{`误区 ${Object.values(p.review).filter((r) => r.flagged).length} 个`}</StatusChip>
+      {/* 热力格与管理卡片是两块独立表面：由共同的 .stack.lg 提供 sp-5，不给图或卡片加外边距 */}
+      <div className="stack lg">
+        <MasteryHeat p={p} />
+        <div className="card">
+          {reset && (
+            <Note tone="warn" title="旧记录无法读取，已重新开始">
+              原始数据已备份到 localStorage 的 looplab:progress:backup。
+            </Note>
           )}
-          <StatusChip tone="no">{`完成关卡 ${LESSONS.reduce((a, l) => a + (p.checkpoints[l.id]?.runs.length ?? 0), 0)} 次`}</StatusChip>
-          <StatusChip tone="no">{`打开实验 ${Object.keys(p.labs).length} 个`}</StatusChip>
-          <span className="dim" style={{ fontSize: "var(--fs-xs)" }}>
-            最后更新 {p.updatedAt === new Date(0).toISOString() ? "暂无记录" : new Date(p.updatedAt).toLocaleString("zh-CN")}
-          </span>
-        </div>
-        <div className="card-foot">
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="danger" />}>
-              <RotateCcw aria-hidden="true" />
-              清除全部学习记录
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogTitle>清除全部学习记录？</AlertDialogTitle>
-              <AlertDialogDescription>
-                浏览进度、能力自评、全部答题记录、关卡成绩与复习队列、打开过的实验和独立复现的自评分都会删除，且无法恢复。
-              </AlertDialogDescription>
-              <AlertDialogFooter>
-                <AlertDialogClose render={<Button variant="ghost" />}>取消</AlertDialogClose>
-                <AlertDialogClose render={<Button variant="danger" />} onClick={() => resetProgress()}>
-                  删除全部记录
-                </AlertDialogClose>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <div className="row">
+            <StatusChip tone="no">{`已读 ${reading} 节`}</StatusChip>
+            <StatusChip tone="no">{`诊断作答 ${DIAGNOSTIC.filter((q) => itemRecord(p, q.id).attempts.length > 0).length} 题`}</StatusChip>
+            <StatusChip tone="no">{`答题 ${Object.values(p.items).reduce((a, r) => a + r.attempts.length, 0)} 次`}</StatusChip>
+            {Object.values(p.review).some((r) => r.flagged) && (
+              <StatusChip tone="bad">{`误区 ${Object.values(p.review).filter((r) => r.flagged).length} 个`}</StatusChip>
+            )}
+            <StatusChip tone="no">{`完成关卡 ${LESSONS.reduce((a, l) => a + (p.checkpoints[l.id]?.runs.length ?? 0), 0)} 次`}</StatusChip>
+            <StatusChip tone="no">{`打开实验 ${Object.keys(p.labs).length} 个`}</StatusChip>
+            <span className="dim" style={{ fontSize: "var(--fs-xs)" }}>
+              最后更新 {p.updatedAt === new Date(0).toISOString() ? "暂无记录" : new Date(p.updatedAt).toLocaleString("zh-CN")}
+            </span>
+          </div>
+          <div className="card-foot">
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="danger" />}>
+                <RotateCcw aria-hidden="true" />
+                清除全部学习记录
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogTitle>清除全部学习记录？</AlertDialogTitle>
+                <AlertDialogDescription>
+                  浏览进度、能力自评、全部答题记录、关卡成绩与复习队列、打开过的实验和独立复现的自评分都会删除，且无法恢复。
+                </AlertDialogDescription>
+                <AlertDialogFooter>
+                  <AlertDialogClose render={<Button variant="ghost" />}>取消</AlertDialogClose>
+                  <AlertDialogClose render={<Button variant="danger" />} onClick={() => resetProgress()}>
+                    删除全部记录
+                  </AlertDialogClose>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </div>
       </div>
     </section>

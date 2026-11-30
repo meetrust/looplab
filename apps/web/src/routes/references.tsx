@@ -69,11 +69,12 @@ function References() {
               </div>
             </article>
           ))}
+          {/* 提醒与资料卡同属这个列表容器：由 .stack.lg 统一提供 sp-5 间距，不在 Note 上加外边距 */}
+          <Note tone="warn" title="关于 GLM-5.4">
+            官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课程中所有关于循环结构的内容都来自上面可核验的通用原理与本项目自己的实现，不代表
+            GLM-5.4 的真实设计，也不据此推测其他闭源模型。
+          </Note>
         </div>
-        <Note tone="warn" title="关于 GLM-5.4">
-          官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课程中所有关于循环结构的内容都来自上面可核验的通用原理与本项目自己的实现，不代表
-          GLM-5.4 的真实设计，也不据此推测其他闭源模型。
-        </Note>
       </section>
       <section aria-labelledby="glossary-h">
         <SectionHead idx="02" title="术语表" meta="GLOSSARY" id="glossary-h" />

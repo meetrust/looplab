@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { answerCurrent, expectPrevNextAlike, open } from "./helpers";
+import { expectSurfaceGaps } from "./surface-gap";
 
 /** 一份 v2 学习记录：两道题今天到期（一道是有把握却答错的误区），一道明天到期 */
 function seededProgress() {
@@ -61,6 +62,7 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(pane.getByRole("status")).toContainText("回答正确");
   await expect(pane.locator(".qmeta")).toContainText("下次复习：3 天后");
+  await expectSurfaceGaps(page, "复习队列：判定后");
 
   await page.getByRole("button", { name: "下一题" }).click();
   // 形状题换了一组数字：题面不再是正文里的 (2, 5, 256) 配 h = 4。
@@ -76,13 +78,16 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator(".empty")).toContainText("今天没有到期的题。");
   await expect(page.locator(".empty")).toContainText("下一次复习是明天，共 2 题");
+  await expectSurfaceGaps(page, "复习：今天没有到期的题");
   await open(page, "/");
   await expect(page.locator(".review-cue")).toContainText("今天没有到期的复习，下一次是明天（2 题）");
+  await expectSurfaceGaps(page, "首页：复习提醒");
 });
 
 test("没有作答记录时复习页给出空状态，首页不显示复习提醒", async ({ page }) => {
   await open(page, "/review");
   await expect(page.locator(".empty")).toContainText("还没有需要复习的题。");
+  await expectSurfaceGaps(page, "复习：空状态");
   await open(page, "/");
   await expect(page.locator(".review-cue")).toHaveCount(0);
 });
@@ -106,6 +111,7 @@ test("期末测验 16 题走通；评估页总分 = 期末测验折算 + 自评�
   const scaled = String(Math.round((points / 56) * 30 * 10) / 10);
   await expect(sec.locator(".cp-scaled")).toHaveText(`折算为评估页的 ${scaled} / 30 分`);
   await expect(sec.locator(".cp-levels tbody tr")).toHaveCount(8);
+  await expectSurfaceGaps(page, "评估页：期末测验结果");
 
   // 自评拉到 40 / 100（第一项满分 20 + 第二项 20）：总分 = 期末测验折算 + 40 × 0.7
   const status = page.locator(".badge-self").locator("xpath=ancestor::div[contains(@class,'card')][1]");
