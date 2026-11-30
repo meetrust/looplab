@@ -162,6 +162,80 @@ test("一组内至多一个主操作", async ({ page }) => {
   }
 });
 
+test("课程侧栏：相邻项的高亮与焦点环互不重叠，当前章节的圆点留在行内", async ({ page, isMobile }) => {
+  await open(page, "/learn/day3");
+  if (isMobile) await page.getByRole("button", { name: "课程目录" }).click();
+  const course = page.getByRole("navigation", { name: "课程列表" });
+  const geo = await course.evaluate((nav) => {
+    const links = [...nav.querySelectorAll("a")];
+    const rects = links.map((a) => a.getBoundingClientRect());
+    const s = getComputedStyle(links[0]!);
+    // 焦点环伸出元素边缘的距离 = 偏移 + 线宽（:focus-visible 的规格，2px + 3px）
+    const ring = 3 + 2;
+    const gaps = rects.slice(1).map((b, i) => b.top - rects[i]!.bottom);
+    const subText = [...nav.querySelectorAll(".sub a")].map((a) => {
+      const r = document.createRange();
+      r.selectNodeContents(a);
+      return Math.round(r.getBoundingClientRect().left - a.getBoundingClientRect().left);
+    });
+    return { ring, minGap: Math.min(...gaps), maxGap: Math.max(...gaps), radius: s.borderRadius, subText: [...new Set(subText)] };
+  });
+  // 间距统一，且大于焦点环伸出的距离：任何一项的焦点环都不会压到相邻项
+  expect(geo.minGap).toBe(geo.maxGap);
+  expect(geo.minGap).toBeGreaterThan(geo.ring);
+  // 当前章节与其他章节的文字起点一致（圆点没有被拽出行外）
+  expect(geo.subText).toHaveLength(1);
+  if (!isMobile) {
+    // 悬停当前课仍保留选中的底色
+    // rgba(…) 与 color(srgb …) 两种写法统一成 0–255 的 RGBA，再比较
+    const bg = () =>
+      course.locator('a[aria-current="page"]').evaluate((el) => {
+        const c = getComputedStyle(el).backgroundColor;
+        const n = (c.match(/[\d.]+/g) ?? []).map(Number);
+        const rgb = c.startsWith("color(") ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
+        return [...rgb.map(Math.round), n[3] ?? 1].join(",");
+      });
+    const rest = await bg();
+    await course.locator('a[aria-current="page"]').hover();
+    await page.waitForTimeout(400);
+    expect(await bg()).toBe(rest);
+  }
+});
+
+test("预备诊断：上一题与下一题是同一种按钮，状态只随可用与否变化", async ({ page }) => {
+  await open(page, "/");
+  const prev = page.getByRole("button", { name: "上一题" });
+  const next = page.getByRole("button", { name: "下一题" });
+  const look = (el: Element) => {
+    const s = getComputedStyle(el);
+    return [
+      s.borderTopWidth,
+      s.borderTopStyle,
+      s.borderTopColor,
+      s.borderRadius,
+      s.paddingLeft,
+      s.paddingRight,
+      s.backgroundColor,
+      s.color,
+      el.getBoundingClientRect().height,
+    ].join(" ");
+  };
+  await next.click();
+  await page.mouse.move(0, 0);
+  // 两个都可用：外观完全一致，都有实线描边
+  await expect.poll(async () => (await prev.evaluate(look)) === (await next.evaluate(look))).toBe(true);
+  expect(await prev.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
+  // 回到第一题：上一题停用后的样子与最后一题时停用的下一题一致
+  await prev.click();
+  await page.mouse.move(0, 0);
+  await expect(prev).toBeDisabled();
+  await page.waitForTimeout(400); // 等颜色过渡（dur 0.28s）结束
+  const disabledPrev = await prev.evaluate(look);
+  while (!(await next.isDisabled())) await next.click();
+  await page.mouse.move(0, 0);
+  await expect.poll(() => next.evaluate(look)).toBe(disabledPrev);
+});
+
 test("@visual 首页与 Architecture Builder 截图基线", async ({ page }) => {
   await open(page, "/");
   await expect(page).toHaveScreenshot("home.png", { fullPage: false });

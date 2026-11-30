@@ -18,7 +18,7 @@
 | Python | LoopLM（四类消融架构）、稀疏 MoE、Loop Core、训练 / 评估 / checkpoint / 生成、合成任务、消融运行器、JSON 导出、CLI | pytest 34 项：因果性、稀疏 = 全专家参考、Top-1 renorm 无 router 梯度、共享梯度 = 展开拷贝之和、门控 β = 0 / 1、参数计数、round-trip、确定性恢复、Schema |
 | 练习 | 8 份模板 + 参考答案 | 参考答案通过 22 项练习测试；模板未实现时测试失败（预期） |
 | 真实实验 | 4 架构 × 2 种子 × 300 步，近似同参数量（最大误差 0.276%） | 结果见 `docs/experiments.md`，Workbench 内置 |
-| 设计规范 | Tight Surface：token、bundle 组件、shadcn/ui 样式层（2026-11-29 确认不改用 Kumo，见 `decisions/0002`）、Night 默认 + Day 主题、Lucide、原生图表 | Playwright 252 项（1440 / 390）：axe 零违规（两套主题）、排版与文案、控件高度、可见标签、行长、贴边、无横向溢出（与设定的视口宽度比较，移动端仿真不再漏报）、减弱动效、主操作数量；320 / 390 / 760 / 1024px 全路由无溢出；README 检查 0 错误 |
+| 设计规范 | Tight Surface：token、bundle 组件、shadcn/ui 样式层（2026-11-29 确认不改用 Kumo，见 `decisions/0002`）、Night 默认 + Day 主题、Lucide、原生图表 | Playwright 256 项（1440 / 390）：axe 零违规（两套主题）、排版与文案、控件高度、可见标签、行长、贴边、无横向溢出（与设定的视口宽度比较，移动端仿真不再漏报）、减弱动效、主操作数量、课程侧栏相邻项的间距大于焦点环外伸距离且悬停当前项不丢选中底色、预备诊断上一题 / 下一题外观一致；320 / 390 / 760 / 1024px 全路由无溢出；README 检查 0 错误 |
 | 工程 | pnpm workspace、Oxlint、Oxfmt、tsrs + tsc 7、Vitest、Playwright、Ruff、uv、GitHub Actions | `pnpm check` 通过；`pnpm typecheck:fast` 通过；生产构建与 `vite preview` SSR 正常 |
 | 首页（2026-11-29 改版） | 首屏加 FIG.01 参数流（存储参数 / 每 token 执行两种口径，切换时宽度过渡、数字滚动）；四个同高指标卡（图标眉题 + 迷你图，入场从左生长）；课程与实验卡加 Lucide 图标；预备诊断改为逐题（StepFlow）+ 结果侧栏；章节标题改用 88px 描边编号；光晕移到首屏图形附近 | 页面高度 5,430 → 3,117 px（1440 宽）；FIG.01 两种口径之和分别等于 8,396,034 与 7,350,530（Vitest + Playwright）；单字孤行 0 处（全站 21 个路由 × 1440 / 390，2026-11-29 首页改版时） |
 

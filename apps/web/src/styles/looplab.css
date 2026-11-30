@@ -358,6 +358,23 @@ a.act:hover {
   min-height: 32px;
   font-size: var(--fs-xs);
 }
+/* 侧栏列表项之间的间距。bundle 的 SideToc 只留 2px，当前课与它的第一个章节之间是 0，
+   相邻项的高亮会贴在一起；键盘焦点环（2px + 偏移 3px）向外伸出 5px，还会压到相邻项。
+   间距取 6px：大于焦点环伸出的 5px，焦点环落在间隙里。项高、圆角、颜色与焦点环规格都不变。 */
+.hb-toc {
+  --toc-gap: 6px;
+}
+.hb-toc ol {
+  gap: var(--toc-gap);
+}
+.hb-toc .sub {
+  margin-top: var(--toc-gap);
+}
+/* 当前章节的圆点留在行内：bundle 里当前项的指示条规则（绝对定位、left −10px）
+   与章节圆点共用 ::before，会把圆点拽到高亮区左侧外面，文字也随之左移 */
+.hb-toc .sub a.active::before {
+  position: static;
+}
 .hb-main {
   min-width: 0;
   display: flex;
@@ -1535,6 +1552,10 @@ code {
   }
   .checklist li label:hover {
     border-color: var(--rule-2);
+  }
+  /* 悬停当前课或当前章节时保留选中的琥珀底色：bundle 的悬停规则与选中规则优先级相同、写在后面，会把它换成悬停底色 */
+  .hb-toc a.active:hover {
+    background: color-mix(in srgb, var(--amber) 9%, transparent);
   }
 }
 

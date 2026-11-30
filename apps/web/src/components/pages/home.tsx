@@ -422,7 +422,7 @@ function Diagnostic() {
           <div className="btn-row between">
             <span className="dim mono step-count">{`${at + 1} / ${seq.length}`}</span>
             <span className="btn-row">
-              <Button size="sm" variant="ghost" disabled={at === 0} onClick={() => go(at - 1)}>
+              <Button size="sm" disabled={at === 0} onClick={() => go(at - 1)}>
                 <ChevronLeft aria-hidden="true" />
                 上一题
               </Button>
