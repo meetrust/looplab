@@ -8,7 +8,7 @@
 - 报告的三处缺陷在浏览器里实测确认：三处都是 **G = 0**（边框相接），没有几何重叠，和报告的静态推断一致。Night / Day 两套主题、6 种宽度、两种等效缩放、各个状态下共 108 次测量，修复前全部是 0。
 - 修复方式是让**共同的布局容器拥有间距**：三处都改成由 `.stack.lg`（`sp-5` = 24px）统一提供间距。只改了 JSX 结构，忽略空白后共 8 行新增、1 行删除；没有改 CSS、Token、Note 文案或业务逻辑。修复后同样 108 次测量全部是 **G = 24px**。
 - 新增 `surface-gap` 几何检测：全站 22 个路由与 404 页、6 种宽度、两套主题，默认状态和全部展开各扫一遍；另外在实验告警、关卡结果、复习、诊断、逐课全部判定后等 70 个动态状态下各扫一遍。**全站没有发现其他同类缺陷**（第 6 节）。
-- Tight Surface 现有的 `page_check.py`（v2.6.4）在修复前的三个缺陷页面上是 0 FAIL、0 WARN，现有检查覆盖不到这类缺陷。经确认，同一检查已加入 Tight Surface v2.7.0（[PR #2](https://github.com/meetrust/tight-surface/pull/2)，待合并），见第 7 节。
+- Tight Surface 现有的 `page_check.py`（v2.6.4）在修复前的三个缺陷页面上是 0 FAIL、0 WARN，现有检查覆盖不到这类缺陷。经确认，同一检查已随 Tight Surface v2.7.0 发布（[PR #2](https://github.com/meetrust/tight-surface/pull/2) 已合并，标签 `v2.7.0` → `36bda3a`），见第 7 节。
 
 ## 2. 版本
 
@@ -150,9 +150,9 @@ Day 主题和手机 390px 的对照：[SG-01 Day 前](evidence/ui-layout-fix/scr
 
 各页面的结论与报告第 5 节的静态判断一致：课程、复习、实验室、模型工作台、404 页没有同类遗漏；独立复现与参考资料只有报告指出的那两处。这张表只说明相邻独立表面的间距，不是对全站视觉质量的完整认证。
 
-## 7. Tight Surface 上游（v2.7.0，PR #2 待合并）
+## 7. Tight Surface 上游（v2.7.0，已发布）
 
-**状态更新**：维护者同意后，下面的建议已实现为 Tight Surface v2.7.0，即 [PR #2](https://github.com/meetrust/tight-surface/pull/2)，分支 `claude/v2.7.0-surface-gap`，提交 `1944f8e`，等待合并和打标签。实际落地的内容：
+**状态更新**：维护者同意后，下面的建议已实现并发布为 Tight Surface v2.7.0：[PR #2](https://github.com/meetrust/tight-surface/pull/2)（提交 `1944f8e`）已合并为 [`36bda3a`](https://github.com/meetrust/tight-surface/commit/36bda3aff99758fa5a70d9b6990b66586c2061db)，标签 `v2.7.0` 指向它；claude.ai 上的 Tight Surface 设计系统页面与技能已同步。实际落地的内容：
 
 - 设计说明、原则 2、验收清单与技能写入间距归属规则；
 - `page_check.py` 新增 `surface-gap`（FAIL），29 个组件预览同样检查；

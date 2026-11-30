@@ -14,7 +14,7 @@
 | 实验室 | Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture Builder、Ablation Workbench | e2e：参数修改确实改变计算；非法输入（k > E、内维不匹配、d 不整除头数、坏 JSON）给出错误 |
 | 数学引擎 | `@looplab/core`：张量、Softmax / CE、注意力、RoPE、RMSNorm、SwiGLU、MoE 路由与分发、Loop 门控、参数与预算、数据契约、判分函数（数值 / 形状 / 顺序 / 数量级） | Vitest 98 项；其中 25 项与 PyTorch float64 fixtures 交叉核对，误差 < 1e−9 |
 | 顶部导航（2026-11-30 修正） | 桌面链接行 6px 间距 + 6px 内边距，焦点环四边完整、不压相邻链接；≤1024px 地图版式页面显示菜单按钮（此前因 CSS 顺序从未出现，这些页面在手机上没有主导航），抽屉列出 7 个入口并标出当前页；手机宽度下顶部按钮改为 36px 图标按钮 | e2e：桌面 7 个链接可见、菜单隐藏；手机宽度下 6 个地图版式页面菜单可用、抽屉跳转后收起、无横向溢出 |
-| 相邻独立表面间距（2026-11-30，UI 布局专项） | 参考资料、结业答辩、学习记录三处，最后一块卡片 / 图与下一块提醒 / 卡片的边框相接（实测 G = 0），改为由共同的 `.stack.lg` 提供 `sp-5`，不改 Token、不加外边距；新增 surface-gap 几何检测，见 `ui-layout-fix.md` 与 `decisions/0006` | 修复前后各 108 次测量（两套主题 × 9 种视口 × 各状态）：全部 0 → 全部 24px；全站 22 个路由与 404 页 × 6 种宽度 × 两套主题，默认与全部展开都无相接、重叠或过近；70 个动态状态同样通过；检测器 17 个正反例；同一检查已提交为 Tight Surface v2.7.0（PR #2，待合并） |
+| 相邻独立表面间距（2026-11-30，UI 布局专项） | 参考资料、结业答辩、学习记录三处，最后一块卡片 / 图与下一块提醒 / 卡片的边框相接（实测 G = 0），改为由共同的 `.stack.lg` 提供 `sp-5`，不改 Token、不加外边距；新增 surface-gap 几何检测，见 `ui-layout-fix.md` 与 `decisions/0006` | 修复前后各 108 次测量（两套主题 × 9 种视口 × 各状态）：全部 0 → 全部 24px；全站 22 个路由与 404 页 × 6 种宽度 × 两套主题，默认与全部展开都无相接、重叠或过近；70 个动态状态同样通过；检测器 17 个正反例；同一检查已随 Tight Surface v2.7.0 发布 |
 | 未知地址 | 404 页面与其他页面同一骨架：导航、跳到正文、唯一 h1、回到总览的链接，并列出 8 课与 8 个实验的入口 | e2e：三种未知地址返回 404，axe 零违规；page_check 0 FAIL |
 | 学习记录 | localStorage（v2），浏览进度、能力自评、每题作答与复习队列分开；版本迁移框架（v1 → v2 迁移前先备份）、损坏数据备份后重置、一键清除 | Vitest 迁移测试；e2e：刷新后保留、清除、损坏数据处理、浏览器内 v1 → v2 |
 | 独立复现 | 闭卷练习、四个关键模块重建、期末测验、评分规则自评（总分 100 = 期末测验 30 + 自评 70，结业线 85）、自检清单、答辩题 | 页面标注“自评 + 自动判分 · 非教师验证成绩” |
@@ -27,7 +27,7 @@
 
 ## 未完成或有限制的部分
 
-- **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.4）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL、0 WARN（UI 布局专项修复后复跑同样如此）。它没有纵向表面间距检查，修复前的三个缺陷页面同样是 0 FAIL。已提交 Tight Surface v2.7.0（[PR #2](https://github.com/meetrust/tight-surface/pull/2)，待合并），新增 `surface-gap` 检查：LoopLab 修复后 46 次运行 0 FAIL，修复前的三个页面各报 1 个 FAIL。v2.6.3 时课程页的 section-gap WARN 是检查器把主栏旁的吸顶侧栏、以及卡片标题算进了章节间距，v2.6.4 已在检查器里修正（只量同一栏，卡片标题不算章节标题）。
+- **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.4）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL、0 WARN（UI 布局专项修复后复跑同样如此）。它没有纵向表面间距检查，修复前的三个缺陷页面同样是 0 FAIL。Tight Surface v2.7.0（[PR #2](https://github.com/meetrust/tight-surface/pull/2)，已发布）新增 `surface-gap` 检查：LoopLab 修复后 46 次运行 0 FAIL，修复前的三个页面各报 1 个 FAIL。v2.6.3 时课程页的 section-gap WARN 是检查器把主栏旁的吸顶侧栏、以及卡片标题算进了章节间距，v2.6.4 已在检查器里修正（只量同一栏，卡片标题不算章节标题）。
 - **视觉回归基线**只在沙箱的 Chromium 与字体下生成（`apps/web/tests/e2e/tight-surface.spec.ts-snapshots/`），默认不运行；在你的机器上需要 `VISUAL=1 pnpm test:e2e -- --update-snapshots` 重新生成。
 - **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。没有拿到崩溃日志，中止的底层原因未确认；macOS 上的完整安装尚未由本环境实测。
 - **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。WebKit 与 Firefox 的 Playwright 浏览器在本环境无法下载（网络策略拦截），surface-gap 的几何判定只在 Chromium 下运行过。

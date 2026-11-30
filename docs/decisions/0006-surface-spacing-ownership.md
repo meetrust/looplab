@@ -26,4 +26,4 @@ Tight Surface 已经规定“组件内部 `sp-2`–`sp-4`，卡片与图表 `sp-
 - 检测器只看“上下两条边框都可见、至少 120×32”的盒子：只有底色、没有边框的面板，以及文字与表面之间的距离，不在检查范围内。
 - 只比较纵向相邻；横向并排的间距由 Tight Surface 的 `row-align` 与网格 `gap` 负责。
 - 判定依赖浏览器布局，只在 Chromium（Playwright）下运行；Safari / Firefox 的布局差异未覆盖。
-- 同一规则已提交为 Tight Surface v2.7.0（`page_check.py` 的 `surface-gap`，[PR #2](https://github.com/meetrust/tight-surface/pull/2)，待合并）。两边的规则要一致：改 `surface-gap.ts` 时同步上游，反之亦然。
+- 同一规则已随 Tight Surface v2.7.0 发布（`page_check.py` 的 `surface-gap`，[PR #2](https://github.com/meetrust/tight-surface/pull/2)）。两边的规则要一致：改 `surface-gap.ts` 时同步上游，反之亦然。
