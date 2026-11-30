@@ -14,22 +14,23 @@
 | 实验室 | Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture Builder、Ablation Workbench | e2e：参数修改确实改变计算；非法输入（k > E、内维不匹配、d 不整除头数、坏 JSON）给出错误 |
 | 数学引擎 | `@looplab/core`：张量、Softmax / CE、注意力、RoPE、RMSNorm、SwiGLU、MoE 路由与分发、Loop 门控、参数与预算、数据契约、判分函数（数值 / 形状 / 顺序 / 数量级） | Vitest 98 项；其中 25 项与 PyTorch float64 fixtures 交叉核对，误差 < 1e−9 |
 | 顶部导航（2026-11-30 修正） | 桌面链接行 6px 间距 + 6px 内边距，焦点环四边完整、不压相邻链接；≤1024px 地图版式页面显示菜单按钮（此前因 CSS 顺序从未出现，这些页面在手机上没有主导航），抽屉列出 7 个入口并标出当前页；手机宽度下顶部按钮改为 36px 图标按钮 | e2e：桌面 7 个链接可见、菜单隐藏；手机宽度下 6 个地图版式页面菜单可用、抽屉跳转后收起、无横向溢出 |
+| 相邻独立表面间距（2026-11-30，UI 布局专项） | 参考资料、结业答辩、学习记录三处，最后一块卡片 / 图与下一块提醒 / 卡片的边框相接（实测 G = 0），改为由共同的 `.stack.lg` 提供 `sp-5`，不改 Token、不加外边距；新增 surface-gap 几何检测，见 `ui-layout-fix.md` 与 `decisions/0006` | 修复前后各 108 次测量（两套主题 × 9 种视口 × 各状态）：全部 0 → 全部 24px；全站 22 个路由与 404 页 × 6 种宽度 × 两套主题，默认与全部展开都无相接、重叠或过近；70 个动态状态同样通过；检测器 16 个正反例 |
 | 未知地址 | 404 页面与其他页面同一骨架：导航、跳到正文、唯一 h1、回到总览的链接，并列出 8 课与 8 个实验的入口 | e2e：三种未知地址返回 404，axe 零违规；page_check 0 FAIL |
 | 学习记录 | localStorage（v2），浏览进度、能力自评、每题作答与复习队列分开；版本迁移框架（v1 → v2 迁移前先备份）、损坏数据备份后重置、一键清除 | Vitest 迁移测试；e2e：刷新后保留、清除、损坏数据处理、浏览器内 v1 → v2 |
 | 独立复现 | 闭卷练习、四个关键模块重建、期末测验、评分规则自评（总分 100 = 期末测验 30 + 自评 70，结业线 85）、自检清单、答辩题 | 页面标注“自评 + 自动判分 · 非教师验证成绩” |
 | Python | LoopLM（四类消融架构）、稀疏 MoE、Loop Core、训练 / 评估 / checkpoint / 生成、合成任务、消融运行器、JSON 导出、CLI | pytest 34 项（无警告）：因果性、稀疏 = 全专家参考、Top-1 renorm 无 router 梯度、共享梯度 = 展开拷贝之和、门控 β = 0 / 1、参数计数、round-trip、确定性恢复、Schema |
 | 练习 | 8 份模板 + 参考答案 | 参考答案通过 22 项练习测试；模板未实现时测试失败（预期） |
 | 真实实验 | 4 架构 × 2 种子 × 300 步，近似同参数量（最大误差 0.276%） | 结果见 `docs/experiments.md`，Workbench 内置 |
-| 设计规范 | Tight Surface：token、bundle 组件、shadcn/ui 样式层（2026-11-29 确认不改用 Kumo，见 `decisions/0002`）、Night 默认 + Day 主题、Lucide、原生图表 | Playwright 284 项（1440 / 390；逐课作答复核只在桌面跑）：axe 零违规（两套主题）、排版与文案、控件高度、可见标签、行长、贴边、无横向溢出（与设定的视口宽度比较，移动端仿真不再漏报）、减弱动效、主操作数量、课程侧栏相邻项的间距大于焦点环外伸距离且悬停当前项不丢选中底色（已并入 Tight Surface v2.6.3）、预备诊断 / 关卡 / 复习页的上一题与下一题外观一致、逐课把每张课内题卡作答核对后整页 axe 零违规；320 / 390 / 760 / 1024px 全路由无溢出；README 检查 0 错误 |
+| 设计规范 | Tight Surface：token、bundle 组件、shadcn/ui 样式层（2026-11-29 确认不改用 Kumo，见 `decisions/0002`）、Night 默认 + Day 主题、Lucide、原生图表 | Playwright 438 项（1440 / 390；逐课作答复核、检测器正反例与 Token 守卫只在桌面跑，共跳过 33 项）：相邻独立表面间距（surface-gap，2026-11-30）、axe 零违规（两套主题）、排版与文案、控件高度、可见标签、行长、贴边、无横向溢出（与设定的视口宽度比较，移动端仿真不再漏报）、减弱动效、主操作数量、课程侧栏相邻项的间距大于焦点环外伸距离且悬停当前项不丢选中底色（已并入 Tight Surface v2.6.3）、预备诊断 / 关卡 / 复习页的上一题与下一题外观一致、逐课把每张课内题卡作答核对后整页 axe 零违规；320 / 390 / 760 / 1024px 全路由无溢出；README 检查 0 错误 |
 | 工程 | pnpm workspace、Oxlint、Oxfmt、tsrs + tsc 7、Vitest、Playwright、Ruff、uv、GitHub Actions | `pnpm check` 通过；`pnpm typecheck:fast` 通过；生产构建与 `vite preview` SSR 正常 |
 | 首页（2026-11-29 改版） | 首屏加 FIG.01 参数流（存储参数 / 每 token 执行两种口径，切换时宽度过渡、数字滚动）；四个同高指标卡（图标眉题 + 迷你图，入场从左生长）；课程与实验卡加 Lucide 图标；预备诊断改为逐题（StepFlow）+ 结果侧栏；章节标题改用 88px 描边编号；光晕移到首屏图形附近 | 页面高度 5,430 → 3,117 px（1440 宽）；FIG.01 两种口径之和分别等于 8,396,034 与 7,350,530（Vitest + Playwright）；单字孤行 0 处（全站 21 个路由 × 1440 / 390，2026-11-29 首页改版时） |
 
 ## 未完成或有限制的部分
 
-- **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.4）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL、0 WARN。v2.6.3 时课程页的 section-gap WARN 是检查器把主栏旁的吸顶侧栏、以及卡片标题算进了章节间距，v2.6.4 已在检查器里修正（只量同一栏，卡片标题不算章节标题）。
+- **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.4）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL、0 WARN（UI 布局专项修复后复跑同样如此）。它没有纵向表面间距检查，修复前的三个缺陷页面同样是 0 FAIL；在上游加入 surface-gap 的建议见 `ui-layout-fix.md` 第 7 节，尚未提交到 Tight Surface。v2.6.3 时课程页的 section-gap WARN 是检查器把主栏旁的吸顶侧栏、以及卡片标题算进了章节间距，v2.6.4 已在检查器里修正（只量同一栏，卡片标题不算章节标题）。
 - **视觉回归基线**只在沙箱的 Chromium 与字体下生成（`apps/web/tests/e2e/tight-surface.spec.ts-snapshots/`），默认不运行；在你的机器上需要 `VISUAL=1 pnpm test:e2e -- --update-snapshots` 重新生成。
 - **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。没有拿到崩溃日志，中止的底层原因未确认；macOS 上的完整安装尚未由本环境实测。
-- **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。
+- **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。WebKit 与 Firefox 的 Playwright 浏览器在本环境无法下载（网络策略拦截），surface-gap 的几何判定只在 Chromium 下运行过。
 - **训练规模**：只完成了 CPU smoke 规模的训练与消融；约 8.4M 的参考配置可以实例化、计数、前向反向，但没有做长时间预训练。吞吐量是共享 CPU 上的墙钟时间，波动大；显存与实测 FLOPs 未测。
 - **GLM-5.4 官方博客**只取得标题，没有引用任何细节。
 - **进阶选修**（MLA、DSA、双 Bank KV Cache、动态停止、分布式训练）按主提示词未纳入第一版。

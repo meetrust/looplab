@@ -1,0 +1,5 @@
+# Tight Surface v2.6.4 tools/page_check.py，运行于修复前的实现（基准 3371624 的三个源文件，Night 主题）
+# 命令：python3 tools/page_check.py http://localhost:4173<路由>
+http://localhost:4173/ · 1440/390/320px · 0 FAIL · 0 WARN
+http://localhost:4173/assessment · 1440/390/320px · 0 FAIL · 0 WARN
+http://localhost:4173/references · 1440/390/320px · 0 FAIL · 0 WARN

@@ -1,0 +1,1374 @@
+
+Running 138 tests using 2 workers
+
+  ✓    1 [desktop] › tests/e2e/surface-gap-detector.spec.ts:42:3 › surface-gap 检测器 › 反例：边框相接（G = 0） (324ms)
+  ✓    3 [desktop] › tests/e2e/surface-gap-detector.spec.ts:47:3 › surface-gap 检测器 › 反例：负间距（纵向重叠） (164ms)
+  ✓    2 [desktop] › tests/e2e/surface-gap-detector.spec.ts:36:3 › surface-gap 检测器 › 正例：同一容器 sp-5 间距不报 (461ms)
+  ✓    4 [desktop] › tests/e2e/surface-gap-detector.spec.ts:53:3 › surface-gap 检测器 › 反例：跨无边框包装层的相接（本次缺陷的形态） (294ms)
+  ✓    5 [desktop] › tests/e2e/surface-gap-detector.spec.ts:61:3 › surface-gap 检测器 › 反例：不同类型的表面只隔 sp-3（页面一级要求 sp-5） (225ms)
+  ✓    6 [desktop] › tests/e2e/surface-gap-detector.spec.ts:70:3 › surface-gap 检测器 › 正例：同一列表的重复项（含 li 包装）用紧凑间距不报 (241ms)
+  ✓    7 [desktop] › tests/e2e/surface-gap-detector.spec.ts:80:3 › surface-gap 检测器 › 反例：重复项之间小于焦点环外伸（5px） (232ms)
+  ✓    8 [desktop] › tests/e2e/surface-gap-detector.spec.ts:86:3 › surface-gap 检测器 › 正例：合法嵌套（提醒在卡片里，按内边距隔开）不报 (168ms)
+  ✓    9 [desktop] › tests/e2e/surface-gap-detector.spec.ts:92:3 › surface-gap 检测器 › 反例：表面内部两块相接 (184ms)
+  ✓   10 [desktop] › tests/e2e/surface-gap-detector.spec.ts:98:3 › surface-gap 检测器 › 正例：声明 data-surface-attached 的贴合分段组不报；去掉声明就报 (221ms)
+  ✓   11 [desktop] › tests/e2e/surface-gap-detector.spec.ts:105:3 › surface-gap 检测器 › 正例：并排卡片不做纵向比较 (313ms)
+  ✓   12 [desktop] › tests/e2e/surface-gap-detector.spec.ts:113:3 › surface-gap 检测器 › 正例：隐藏元素不参与（display:none、visibility:hidden、hidden、opacity:0） (179ms)
+  ✓   13 [desktop] › tests/e2e/surface-gap-detector.spec.ts:123:3 › surface-gap 检测器 › 正例：折叠着的 <details> 里的内容不参与；展开后参与 (300ms)
+  ✓   14 [desktop] › tests/e2e/surface-gap-detector.spec.ts:133:3 › surface-gap 检测器 › 正例：控件、固定高度的芯片与规格条、绝对定位浮层不算表面 (275ms)
+  ✓   15 [desktop] › tests/e2e/surface-gap-detector.spec.ts:147:3 › surface-gap 检测器 › 窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报 (267ms)
+  ✓   16 [desktop] › tests/e2e/surface-gap-detector.spec.ts:154:3 › surface-gap 检测器 › 两套主题结果一致：只换颜色不换几何 (289ms)
+  ✓   17 [desktop] › tests/e2e/surface-gap.spec.ts:59:1 › Token 守卫：间距 Token 与焦点环仍是规范值 (1.9s)
+  ✘   18 [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 (11.9s)
+  ✘   19 [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 (11.3s)
+  ✘   20 [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） (12.1s)
+  ✘   21 [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 (11.5s)
+  ✘   22 [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 (11.9s)
+  ✘   23 [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） (11.7s)
+  ✘   24 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） (2.2s)
+  ✓   25 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/prep（night） (4.7s)
+  ✓   26 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day1（night） (5.7s)
+  ✓   27 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day2（night） (4.4s)
+  ✓   28 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day3（night） (5.0s)
+  ✓   29 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day4（night） (4.8s)
+  ✓   30 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day5（night） (4.8s)
+  ✓   31 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day6（night） (3.8s)
+  ✓   33 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/review（night） (1.8s)
+  ✓   32 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day7（night） (4.0s)
+  ✓   34 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab（night） (2.2s)
+  ✓   35 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/tensor（night） (3.2s)
+  ✓   36 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/gradient（night） (3.0s)
+  ✓   37 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/softmax（night） (2.1s)
+  ✓   38 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/attention（night） (2.3s)
+  ✓   39 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/moe（night） (2.2s)
+  ✓   40 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/loop（night） (2.6s)
+  ✓   41 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/architecture（night） (2.2s)
+  ✓   42 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/ablation（night） (2.0s)
+  ✓   43 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/workbench（night） (2.3s)
+  ✘   44 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） (1.7s)
+  ✘   45 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） (1.9s)
+  ✓   46 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/no-such-page（night） (1.9s)
+  ✘   47 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） (2.9s)
+  ✓   48 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/prep（day） (4.4s)
+  ✓   50 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day2（day） (4.6s)
+  ✓   49 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day1（day） (6.2s)
+  ✓   52 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day4（day） (4.7s)
+  ✓   51 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day3（day） (5.3s)
+  ✓   54 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day6（day） (4.3s)
+  ✓   53 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day5（day） (5.0s)
+  ✓   56 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/review（day） (1.8s)
+  ✓   55 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day7（day） (4.7s)
+  ✓   57 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab（day） (2.4s)
+  ✓   58 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/tensor（day） (3.0s)
+  ✓   59 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/gradient（day） (3.5s)
+  ✓   60 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/softmax（day） (2.3s)
+  ✓   61 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/attention（day） (2.9s)
+  ✓   62 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/moe（day） (2.5s)
+  ✓   63 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/loop（day） (2.7s)
+  ✓   64 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/architecture（day） (2.5s)
+  ✓   65 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/ablation（day） (2.2s)
+  ✓   66 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/workbench（day） (2.5s)
+  ✘   67 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） (1.7s)
+  ✘   68 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） (1.7s)
+  -   70 [mobile] › tests/e2e/surface-gap-detector.spec.ts:36:3 › surface-gap 检测器 › 正例：同一容器 sp-5 间距不报
+  -   71 [mobile] › tests/e2e/surface-gap-detector.spec.ts:42:3 › surface-gap 检测器 › 反例：边框相接（G = 0）
+  -   72 [mobile] › tests/e2e/surface-gap-detector.spec.ts:47:3 › surface-gap 检测器 › 反例：负间距（纵向重叠）
+  -   73 [mobile] › tests/e2e/surface-gap-detector.spec.ts:53:3 › surface-gap 检测器 › 反例：跨无边框包装层的相接（本次缺陷的形态）
+  -   74 [mobile] › tests/e2e/surface-gap-detector.spec.ts:61:3 › surface-gap 检测器 › 反例：不同类型的表面只隔 sp-3（页面一级要求 sp-5）
+  -   75 [mobile] › tests/e2e/surface-gap-detector.spec.ts:70:3 › surface-gap 检测器 › 正例：同一列表的重复项（含 li 包装）用紧凑间距不报
+  -   76 [mobile] › tests/e2e/surface-gap-detector.spec.ts:80:3 › surface-gap 检测器 › 反例：重复项之间小于焦点环外伸（5px）
+  -   77 [mobile] › tests/e2e/surface-gap-detector.spec.ts:86:3 › surface-gap 检测器 › 正例：合法嵌套（提醒在卡片里，按内边距隔开）不报
+  -   78 [mobile] › tests/e2e/surface-gap-detector.spec.ts:92:3 › surface-gap 检测器 › 反例：表面内部两块相接
+  -   79 [mobile] › tests/e2e/surface-gap-detector.spec.ts:98:3 › surface-gap 检测器 › 正例：声明 data-surface-attached 的贴合分段组不报；去掉声明就报
+  -   80 [mobile] › tests/e2e/surface-gap-detector.spec.ts:105:3 › surface-gap 检测器 › 正例：并排卡片不做纵向比较
+  -   81 [mobile] › tests/e2e/surface-gap-detector.spec.ts:113:3 › surface-gap 检测器 › 正例：隐藏元素不参与（display:none、visibility:hidden、hidden、opacity:0）
+  -   82 [mobile] › tests/e2e/surface-gap-detector.spec.ts:123:3 › surface-gap 检测器 › 正例：折叠着的 <details> 里的内容不参与；展开后参与
+  -   83 [mobile] › tests/e2e/surface-gap-detector.spec.ts:133:3 › surface-gap 检测器 › 正例：控件、固定高度的芯片与规格条、绝对定位浮层不算表面
+  -   84 [mobile] › tests/e2e/surface-gap-detector.spec.ts:147:3 › surface-gap 检测器 › 窄屏重排：并排时不报，单列堆叠后不同类型只隔 sp-3 要报
+  -   85 [mobile] › tests/e2e/surface-gap-detector.spec.ts:154:3 › surface-gap 检测器 › 两套主题结果一致：只换颜色不换几何
+  -   86 [mobile] › tests/e2e/surface-gap.spec.ts:59:1 › Token 守卫：间距 Token 与焦点环仍是规范值
+  ✓   69 [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/no-such-page（day） (2.3s)
+  ✘   87 [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 (11.8s)
+  ✘   88 [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 (11.2s)
+  ✘   89 [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） (11.3s)
+  ✘   90 [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 (11.2s)
+  ✘   91 [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 (11.8s)
+  ✘   92 [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） (11.4s)
+  ✘   93 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） (2.5s)
+  ✓   94 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/prep（night） (3.3s)
+  ✓   96 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day2（night） (3.7s)
+  ✓   95 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day1（night） (4.8s)
+  ✓   98 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day4（night） (3.8s)
+  ✓   97 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day3（night） (4.4s)
+  ✓   99 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day5（night） (3.7s)
+  ✓  100 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day6（night） (3.7s)
+  ✓  102 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/review（night） (1.7s)
+  ✓  101 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day7（night） (3.2s)
+  ✓  103 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab（night） (2.0s)
+  ✓  104 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/tensor（night） (1.7s)
+  ✓  105 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/gradient（night） (1.6s)
+  ✓  106 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/softmax（night） (1.9s)
+  ✓  107 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/attention（night） (2.0s)
+  ✓  108 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/moe（night） (2.1s)
+  ✓  109 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/loop（night） (1.9s)
+  ✓  110 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/architecture（night） (1.7s)
+  ✓  111 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/ablation（night） (1.4s)
+  ✓  112 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/workbench（night） (1.9s)
+  ✘  113 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） (1.5s)
+  ✘  114 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） (1.7s)
+  ✓  115 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/no-such-page（night） (1.6s)
+  ✘  116 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） (2.3s)
+  ✓  117 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/prep（day） (3.7s)
+  ✓  119 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day2（day） (3.9s)
+  ✓  118 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day1（day） (4.5s)
+  ✓  121 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day4（day） (4.3s)
+  ✓  120 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day3（day） (4.8s)
+  ✓  122 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day5（day） (3.6s)
+  ✓  123 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day6（day） (3.8s)
+  ✓  125 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/review（day） (1.6s)
+  ✓  124 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/learn/day7（day） (2.7s)
+  ✓  126 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab（day） (2.1s)
+  ✓  127 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/tensor（day） (1.9s)
+  ✓  128 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/gradient（day） (2.3s)
+  ✓  129 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/softmax（day） (1.9s)
+  ✓  130 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/attention（day） (2.1s)
+  ✓  131 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/moe（day） (2.5s)
+  ✓  132 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/loop（day） (2.2s)
+  ✓  133 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/architecture（day） (2.2s)
+  ✓  134 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/lab/ablation（day） (1.9s)
+  ✓  135 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/workbench（day） (2.3s)
+  ✘  136 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） (2.0s)
+  ✘  137 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） (1.7s)
+  ✓  138 [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/no-such-page（day） (1.4s)
+
+
+  1) [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+
+    Error: 最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:96:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+
+    Error: 最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:129:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+
+    Error: 热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at check (apps/web/tests/e2e/surface-gap.spec.ts:145:9)
+        at apps/web/tests/e2e/surface-gap.spec.ts:150:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+
+    Error: 最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:96:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+
+    Error: 最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:129:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+
+    Error: 热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at check (apps/web/tests/e2e/surface-gap.spec.ts:145:9)
+        at apps/web/tests/e2e/surface-gap.spec.ts:150:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） ───────────────────
+
+    Error: / @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §admin-h
+        上：section > figure.fig「FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程」
+        下：section > div.card「已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 3958.921875,
+    +       "kind": "div.card",
+    +       "left": 164,
+    +       "path": "section > div.card",
+    +       "right": 1276,
+    +       "section": "admin-h",
+    +       "text": "已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新",
+    +       "top": 3834.921875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 1112,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 3834.921875,
+    +       "kind": "figure.fig",
+    +       "left": 164,
+    +       "path": "section > figure.fig",
+    +       "right": 1276,
+    +       "section": "admin-h",
+    +       "text": "FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程",
+    +       "top": 3062.6875,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-（night）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-（night）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-（night）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） ─────────
+
+    Error: /assessment @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §as-defense-h
+        上：section > div.stack > details.drill「Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子」
+        下：section > div.note「关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4250.71875,
+    +       "kind": "div.note",
+    +       "left": 164,
+    +       "path": "section > div.note",
+    +       "right": 746.734375,
+    +       "section": "as-defense-h",
+    +       "text": "关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并",
+    +       "top": 4147.21875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 582.734375,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4147.21875,
+    +       "kind": "details.drill",
+    +       "left": 164,
+    +       "path": "section > div.stack > details.drill",
+    +       "right": 1276,
+    +       "section": "as-defense-h",
+    +       "text": "Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子",
+    +       "top": 4074.625,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） ─────────
+
+    Error: /references @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §ref-h
+        上：section > div.stack.lg > article.card「视频已核验核验 2026-11-29Let's build GPT: from 」
+        下：section > div.note.warn「关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4233.28125,
+    +       "kind": "div.note",
+    +       "left": 164,
+    +       "path": "section > div.note.warn",
+    +       "right": 746.734375,
+    +       "section": "ref-h",
+    +       "text": "关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课",
+    +       "top": 4105.28125,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 582.734375,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4105.28125,
+    +       "kind": "article.card",
+    +       "left": 164,
+    +       "path": "section > div.stack.lg > article.card",
+    +       "right": 1276,
+    +       "section": "ref-h",
+    +       "text": "视频已核验核验 2026-11-29Let's build GPT: from ",
+    +       "top": 3794.78125,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-references（night）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-references（night）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-references（night）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） ────────────────────
+
+    Error: / @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §admin-h
+        上：section > figure.fig「FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程」
+        下：section > div.card「已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 3958.921875,
+    +       "kind": "div.card",
+    +       "left": 164,
+    +       "path": "section > div.card",
+    +       "right": 1276,
+    +       "section": "admin-h",
+    +       "text": "已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新",
+    +       "top": 3834.921875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 1112,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 3834.921875,
+    +       "kind": "figure.fig",
+    +       "left": 164,
+    +       "path": "section > figure.fig",
+    +       "right": 1276,
+    +       "section": "admin-h",
+    +       "text": "FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程",
+    +       "top": 3062.6875,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-（day）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-（day）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-（day）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） ──────────
+
+    Error: /assessment @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §as-defense-h
+        上：section > div.stack > details.drill「Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子」
+        下：section > div.note「关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4250.71875,
+    +       "kind": "div.note",
+    +       "left": 164,
+    +       "path": "section > div.note",
+    +       "right": 746.734375,
+    +       "section": "as-defense-h",
+    +       "text": "关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并",
+    +       "top": 4147.21875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 582.734375,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4147.21875,
+    +       "kind": "details.drill",
+    +       "left": 164,
+    +       "path": "section > div.stack > details.drill",
+    +       "right": 1276,
+    +       "section": "as-defense-h",
+    +       "text": "Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子",
+    +       "top": 4074.625,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） ──────────
+
+    Error: /references @1440px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §ref-h
+        上：section > div.stack.lg > article.card「视频已核验核验 2026-11-29Let's build GPT: from 」
+        下：section > div.note.warn「关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4233.28125,
+    +       "kind": "div.note",
+    +       "left": 164,
+    +       "path": "section > div.note.warn",
+    +       "right": 746.734375,
+    +       "section": "ref-h",
+    +       "text": "关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课",
+    +       "top": 4105.28125,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 582.734375,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4105.28125,
+    +       "kind": "article.card",
+    +       "left": 164,
+    +       "path": "section > div.stack.lg > article.card",
+    +       "right": 1276,
+    +       "section": "ref-h",
+    +       "text": "视频已核验核验 2026-11-29Let's build GPT: from ",
+    +       "top": 3794.78125,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-references（day）-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-references（day）-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-references（day）-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+
+    Error: 最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:96:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-48b55-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+
+    Error: 最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:129:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-a2b9b-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+
+    Error: 热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at check (apps/web/tests/e2e/surface-gap.spec.ts:145:9)
+        at apps/web/tests/e2e/surface-gap.spec.ts:150:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-7c2c6-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+
+    Error: 最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一张资料卡 → GLM 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:96:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-8d2da-一张资料卡-→-关于-GLM-5-4-提醒为-sp-5-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+
+    Error: 最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    最后一题（折叠）→ 提醒：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at apps/web/tests/e2e/surface-gap.spec.ts:129:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-19056-AI-Review-提醒为-sp-5，折叠与展开都一样-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18) [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+
+    Error: 热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    热力格 → 管理卡片（无记录）：应有 24px 净间距（横向投影须重叠）
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 23
+    Received:    0
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      47 |       { message: `${what}：应有 ${expected}px 净间距（横向投影须重叠）` },
+      48 |     )
+    > 49 |     .toBeGreaterThanOrEqual(expected - EPSILON);
+         |      ^
+      50 |   const { gap } = await gapBetween(prev, next);
+      51 |   expect(gap, `${what}：不应超过 ${expected}px`).toBeLessThanOrEqual(expected + EPSILON);
+      52 | }
+        at assertGap (apps/web/tests/e2e/surface-gap.spec.ts:49:6)
+        at check (apps/web/tests/e2e/surface-gap.spec.ts:145:9)
+        at apps/web/tests/e2e/surface-gap.spec.ts:150:7
+
+    Error Context: test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-定点-e8336-记录管理卡片为-sp-5（无记录-有记录-损坏后恢复）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  19) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） ───────────────────
+
+    Error: / @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §admin-h
+        上：section > figure.fig「FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程」
+        下：section > div.card「已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 7983.984375,
+    +       "kind": "div.card",
+    +       "left": 16,
+    +       "path": "section > div.card",
+    +       "right": 374,
+    +       "section": "admin-h",
+    +       "text": "已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新",
+    +       "top": 7841.984375,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 7841.984375,
+    +       "kind": "figure.fig",
+    +       "left": 16,
+    +       "path": "section > figure.fig",
+    +       "right": 374,
+    +       "section": "admin-h",
+    +       "text": "FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程",
+    +       "top": 7027.359375,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-（night）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-（night）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-（night）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  20) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） ─────────
+
+    Error: /assessment @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §as-defense-h
+        上：section > div.stack > details.drill「Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子」
+        下：section > div.note「关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 5921.96875,
+    +       "kind": "div.note",
+    +       "left": 16,
+    +       "path": "section > div.note",
+    +       "right": 374,
+    +       "section": "as-defense-h",
+    +       "text": "关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并",
+    +       "top": 5793.96875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 5793.96875,
+    +       "kind": "details.drill",
+    +       "left": 16,
+    +       "path": "section > div.stack > details.drill",
+    +       "right": 374,
+    +       "section": "as-defense-h",
+    +       "text": "Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子",
+    +       "top": 5695.78125,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-assessment（night）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  21) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） ─────────
+
+    Error: /references @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §ref-h
+        上：section > div.stack.lg > article.card「视频已核验核验 2026-11-29Let's build GPT: from 」
+        下：section > div.note.warn「关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4887.21875,
+    +       "kind": "div.note",
+    +       "left": 16,
+    +       "path": "section > div.note.warn",
+    +       "right": 374,
+    +       "section": "ref-h",
+    +       "text": "关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课",
+    +       "top": 4734.71875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4734.71875,
+    +       "kind": "article.card",
+    +       "left": 16,
+    +       "path": "section > div.stack.lg > article.card",
+    +       "right": 374,
+    +       "section": "ref-h",
+    +       "text": "视频已核验核验 2026-11-29Let's build GPT: from ",
+    +       "top": 4413.21875,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-references（night）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-references（night）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-references（night）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） ─────────────────────
+
+    Error: / @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §admin-h
+        上：section > figure.fig「FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程」
+        下：section > div.card「已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 7983.984375,
+    +       "kind": "div.card",
+    +       "left": 16,
+    +       "path": "section > div.card",
+    +       "right": 374,
+    +       "section": "admin-h",
+    +       "text": "已读 0 节诊断作答 0 题答题 0 次完成关卡 0 次打开实验 0 个最后更新",
+    +       "top": 7841.984375,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 7841.984375,
+    +       "kind": "figure.fig",
+    +       "left": 16,
+    +       "path": "section > figure.fig",
+    +       "right": 374,
+    +       "section": "admin-h",
+    +       "text": "FIG.02 · 掌握度热力格每课末尾做一次关卡测验后，这里按难度级显示得分课程",
+    +       "top": 7027.359375,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-（day）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-（day）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-（day）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  23) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） ───────────
+
+    Error: /assessment @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §as-defense-h
+        上：section > div.stack > details.drill「Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子」
+        下：section > div.note「关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 5921.96875,
+    +       "kind": "div.note",
+    +       "left": 16,
+    +       "path": "section > div.note",
+    +       "right": 374,
+    +       "section": "as-defense-h",
+    +       "text": "关于 AI Review可以把自己的实现交给 AI 做代码审查，但请在独立完成并",
+    +       "top": 5793.96875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 5793.96875,
+    +       "kind": "details.drill",
+    +       "left": 16,
+    +       "path": "section > div.stack > details.drill",
+    +       "right": 374,
+    +       "section": "as-defense-h",
+    +       "text": "Q5 你的 2×2 消融里，D 没有赢。你会怎么写结论？报告匹配方式与误差、种子",
+    +       "top": 5695.78125,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-assessment（day）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  24) [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） ───────────
+
+    Error: /references @390px 默认状态：相邻独立表面间距
+    touching G=0px（要求 ≥ 24px，页面一级） §ref-h
+        上：section > div.stack.lg > article.card「视频已核验核验 2026-11-29Let's build GPT: from 」
+        下：section > div.note.warn「关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课」
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 30
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "gap": 0,
+    +     "level": "page",
+    +     "lower": Object {
+    +       "bottom": 4887.21875,
+    +       "kind": "div.note",
+    +       "left": 16,
+    +       "path": "section > div.note.warn",
+    +       "right": 374,
+    +       "section": "ref-h",
+    +       "text": "关于 GLM-5.4官方博客页面可以访问，但正文由脚本渲染，核验时只取得标题。课",
+    +       "top": 4734.71875,
+    +     },
+    +     "need": 24,
+    +     "overlapX": 358,
+    +     "sameGroup": false,
+    +     "upper": Object {
+    +       "bottom": 4734.71875,
+    +       "kind": "article.card",
+    +       "left": 16,
+    +       "path": "section > div.stack.lg > article.card",
+    +       "right": 374,
+    +       "section": "ref-h",
+    +       "text": "视频已核验核验 2026-11-29Let's build GPT: from ",
+    +       "top": 4413.21875,
+    +     },
+    +     "verdict": "touching",
+    +   },
+    + ]
+
+       at surface-gap.ts:212
+
+      210 |   const r = await scanPage(page, opts);
+      211 |   expect(r.surfaces, `${label}：页面上应能识别出独立表面`).toBeGreaterThan(0);
+    > 212 |   expect(r.issues, `${label}：相邻独立表面间距\n${describeIssues(r.issues)}`).toEqual([]);
+          |                                                                      ^
+      213 |   return r;
+      214 | }
+      215 |
+        at expectSurfaceGaps (apps/web/tests/e2e/surface-gap.ts:212:70)
+        at apps/web/tests/e2e/surface-gap.spec.ts:187:9
+
+    Error Context: test-results/surface-gap-surface-gap-全站扫描：-references（day）-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/surface-gap-surface-gap-全站扫描：-references（day）-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/surface-gap-surface-gap-全站扫描：-references（day）-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  24 failed
+    [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+    [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+    [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+    [desktop] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+    [desktop] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+    [desktop] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） ────────────────────
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） ──────────
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） ──────────
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） ──────────────────────
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） ────────────
+    [desktop] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） ────────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（night） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+    [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（night） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+    [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（night） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+    [mobile] › tests/e2e/surface-gap.spec.ts:86:5 › surface-gap 定点（day） › SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5 
+    [mobile] › tests/e2e/surface-gap.spec.ts:118:5 › surface-gap 定点（day） › SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样 
+    [mobile] › tests/e2e/surface-gap.spec.ts:137:5 › surface-gap 定点（day） › SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复） 
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（night） ─────────────────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（night） ───────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（night） ───────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/（day） ───────────────────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/assessment（day） ─────────────
+    [mobile] › tests/e2e/surface-gap.spec.ts:178:5 › surface-gap 全站扫描：/references（day） ─────────────
+  17 skipped
+  97 passed (3.7m)

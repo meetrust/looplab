@@ -1,0 +1,337 @@
+
+> looplab@ check /home/claude/looplab
+> pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm test && pnpm build
+
+
+> looplab@ lint /home/claude/looplab
+> oxlint --deny-warnings apps packages
+
+
+> looplab@ fmt:check /home/claude/looplab
+> oxfmt --check apps packages
+
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 26ms on 143 files using 2 threads.
+
+> looplab@ typecheck /home/claude/looplab
+> pnpm -r --if-present typecheck
+
+Scope: 2 of 3 workspace projects
+packages/core typecheck$ tsc --noEmit -p .
+packages/core typecheck: Done
+apps/web typecheck$ tsc --noEmit -p .
+apps/web typecheck: Done
+
+> looplab@ test /home/claude/looplab
+> pnpm -r --if-present test
+
+Scope: 2 of 3 workspace projects
+packages/core test$ vitest run
+packages/core test:  RUN  v5.1.2 packages/core
+packages/core test:  Test Files  3 passed (3)
+packages/core test:       Tests  98 passed (98)
+packages/core test:    Start at  08:29:09
+packages/core test:    Duration  404ms (transform 40%, import 28%, tests 27%, worker 5%)
+packages/core test: Done
+apps/web test$ vitest run
+apps/web test:  RUN  v5.1.2 apps/web
+apps/web test:  Test Files  6 passed (6)
+apps/web test:       Tests  197 passed (197)
+apps/web test:    Start at  08:29:10
+apps/web test:    Duration  4.16s (environment 58%, tests 26%, transform 8%, import 8%, worker 1%)
+apps/web test: Environment  jsdom was created 6 times · 2.09s total, 58% of tracked time
+apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
+apps/web test: Done
+
+> looplab@ build /home/claude/looplab
+> pnpm --filter @looplab/web build
+
+
+> @looplab/web@0.1.0 build apps/web
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 3212 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/assets/jetbrains-mono-greek-400-normal-C190GLew.woff2        4.22 kB
+dist/client/assets/jetbrains-mono-greek-700-normal-C6CZE3T8.woff2        4.30 kB
+dist/client/assets/jetbrains-mono-greek-600-normal-H7WoG9Et.woff2        4.30 kB
+dist/client/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                     4.42 kB
+dist/client/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                    4.92 kB
+dist/client/assets/chakra-petch-vietnamese-700-normal-gQuUA8Wu.woff      5.07 kB
+dist/client/assets/chakra-petch-vietnamese-600-normal-Pvj4qcw_.woff      5.11 kB
+dist/client/assets/chakra-petch-vietnamese-500-normal-BVzUBLGs.woff      5.12 kB
+dist/client/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                    5.20 kB
+dist/client/assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2     5.32 kB
+dist/client/assets/jetbrains-mono-cyrillic-700-normal-BWTpRfYl.woff2     5.33 kB
+dist/client/assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff    5.37 kB
+dist/client/assets/jetbrains-mono-cyrillic-600-normal-EVf6-Yzo.woff2     5.38 kB
+dist/client/assets/jetbrains-mono-vietnamese-700-normal-BDLVIk2r.woff    5.45 kB
+dist/client/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                    5.46 kB
+dist/client/assets/jetbrains-mono-vietnamese-600-normal-OWROknRo.woff    5.47 kB
+dist/client/assets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff         5.66 kB
+dist/client/assets/jetbrains-mono-greek-700-normal-DEigVDxa.woff         5.69 kB
+dist/client/assets/jetbrains-mono-greek-600-normal-mc2nkWzM.woff         5.70 kB
+dist/client/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                     5.98 kB
+dist/client/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                     6.18 kB
+dist/client/assets/KaTeX_Size1-Regular-C195tn64.woff                     6.49 kB
+dist/client/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2              6.90 kB
+dist/client/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                 6.91 kB
+dist/client/assets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff      6.97 kB
+dist/client/assets/jetbrains-mono-cyrillic-700-normal-CEoEElIJ.woff      7.01 kB
+dist/client/assets/jetbrains-mono-cyrillic-600-normal-8K4wrrwR.woff      7.02 kB
+dist/client/assets/noto-sans-sc-88-wght-normal-BXYxwf2t.woff2            7.22 kB
+dist/client/assets/chakra-petch-thai-700-normal-B7WL5pBr.woff2           7.28 kB
+dist/client/assets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2    7.33 kB
+dist/client/assets/jetbrains-mono-latin-ext-700-normal-CZipNAKV.woff2    7.47 kB
+dist/client/assets/chakra-petch-thai-500-normal-DeexCGiz.woff2           7.51 kB
+dist/client/assets/jetbrains-mono-latin-ext-600-normal-BfB_LPfz.woff2    7.51 kB
+dist/client/assets/chakra-petch-thai-600-normal-C620THcd.woff2           7.56 kB
+dist/client/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                      7.58 kB
+dist/client/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff               7.65 kB
+dist/client/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                  7.71 kB
+dist/client/assets/noto-sans-sc-87-wght-normal-DioZSHnU.woff2            7.95 kB
+dist/client/assets/noto-sans-sc-latin-ext-wght-normal-DuJTpTg_.woff2     8.12 kB
+dist/client/assets/noto-sans-sc-91-wght-normal-DTr9RQcS.woff2            8.61 kB
+dist/client/assets/noto-sans-sc-vietnamese-wght-normal-Bi3ATJ76.woff2    8.97 kB
+dist/client/assets/chakra-petch-latin-ext-500-normal-gA6791b0.woff2      9.02 kB
+dist/client/assets/chakra-petch-latin-ext-600-normal-CdGvbdDU.woff2      9.05 kB
+dist/client/assets/chakra-petch-latin-ext-700-normal-DAkvJhej.woff2      9.06 kB
+dist/client/assets/noto-sans-sc-90-wght-normal-BnOlPreP.woff2            9.22 kB
+dist/client/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                   9.64 kB
+dist/client/assets/chakra-petch-thai-700-normal-vZLZ_5L8.woff            9.69 kB
+dist/client/assets/noto-sans-sc-99-wght-normal-BI6XPoxp.woff2            9.69 kB
+dist/client/assets/noto-sans-sc-cyrillic-wght-normal-BGmsQlw-.woff2      9.89 kB
+dist/client/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2          9.90 kB
+dist/client/assets/chakra-petch-thai-500-normal-CJG_V2_m.woff            9.90 kB
+dist/client/assets/chakra-petch-thai-600-normal-BiM5MXH8.woff            9.94 kB
+dist/client/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2          9.95 kB
+dist/client/assets/chakra-petch-latin-600-normal-DVQm9bgb.woff2          9.96 kB
+dist/client/assets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff    10.12 kB
+dist/client/assets/jetbrains-mono-latin-ext-700-normal-CxPITLHs.woff    10.30 kB
+dist/client/assets/jetbrains-mono-latin-ext-600-normal-DObL3zCW.woff    10.31 kB
+dist/client/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2               10.34 kB
+dist/client/assets/KaTeX_Size4-Regular-DWFBv043.ttf                     10.36 kB
+dist/client/assets/KaTeX_Script-Regular-D5yQViql.woff                   10.58 kB
+dist/client/assets/noto-sans-sc-89-wght-normal-ClMFrFaL.woff2           10.79 kB
+dist/client/assets/noto-sans-sc-21-wght-normal-D0x9-yBt.woff2           11.27 kB
+dist/client/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                 11.31 kB
+dist/client/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                    11.34 kB
+dist/client/assets/noto-sans-sc-6-wght-normal-ChnZIQfQ.woff2            11.38 kB
+dist/client/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                     11.50 kB
+dist/client/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                12.02 kB
+dist/client/assets/chakra-petch-latin-ext-700-normal-BeviJPUl.woff      12.17 kB
+dist/client/assets/chakra-petch-latin-ext-500-normal-BCHeNDEx.woff      12.18 kB
+dist/client/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                  12.21 kB
+dist/client/assets/chakra-petch-latin-ext-600-normal-nL80L4xU.woff      12.22 kB
+dist/client/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                     12.22 kB
+dist/client/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff                12.31 kB
+dist/client/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf               12.34 kB
+dist/client/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                  12.36 kB
+dist/client/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                  13.20 kB
+dist/client/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                     13.29 kB
+dist/client/assets/chakra-petch-latin-700-normal-D1s_c2du.woff          13.33 kB
+dist/client/assets/chakra-petch-latin-500-normal-CnUQnZ4D.woff          13.40 kB
+dist/client/assets/chakra-petch-latin-600-normal-DQKfcdKo.woff          13.43 kB
+dist/client/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2              13.56 kB
+dist/client/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff                 14.11 kB
+dist/client/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                   14.40 kB
+dist/client/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff               16.02 kB
+dist/client/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                 16.40 kB
+dist/client/assets/KaTeX_Math-Italic-t53AETM-.woff2                     16.44 kB
+dist/client/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                    16.64 kB
+dist/client/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                 16.78 kB
+dist/client/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                     16.98 kB
+dist/client/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                  18.66 kB
+dist/client/assets/KaTeX_Math-Italic-DA0__PXp.woff                      18.74 kB
+dist/client/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff                  19.41 kB
+dist/client/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                 19.43 kB
+dist/client/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                   19.57 kB
+dist/client/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                      19.58 kB
+dist/client/assets/KaTeX_Main-Italic-BMLOBm91.woff                      19.67 kB
+dist/client/assets/noto-sans-sc-5-wght-normal-CfWugllB.woff2            20.04 kB
+dist/client/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2       21.16 kB
+dist/client/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2       21.86 kB
+dist/client/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2       21.90 kB
+dist/client/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                  22.36 kB
+dist/client/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                    24.50 kB
+dist/client/assets/noto-sans-sc-latin-wght-normal-DDW8mKAR.woff2        24.88 kB
+dist/client/assets/KaTeX_Main-Bold-Cx986IdX.woff2                       25.32 kB
+dist/client/assets/KaTeX_Main-Regular-B22Nviop.woff2                    26.27 kB
+dist/client/assets/noto-sans-sc-85-wght-normal-CjI3qdxG.woff2           26.76 kB
+dist/client/assets/jetbrains-mono-latin-400-normal-6-qcROiO.woff        27.49 kB
+dist/client/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf                27.55 kB
+dist/client/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                     28.07 kB
+dist/client/assets/jetbrains-mono-latin-600-normal-BfsvjouI.woff        28.18 kB
+dist/client/assets/jetbrains-mono-latin-700-normal-D3wTyLJW.woff        28.20 kB
+dist/client/assets/KaTeX_Main-Bold-Jm3AIy58.woff                        29.91 kB
+dist/client/assets/KaTeX_Main-Regular-Dr94JaBh.woff                     30.77 kB
+dist/client/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                   31.19 kB
+dist/client/assets/KaTeX_Math-Italic-flOr_0UB.ttf                       31.30 kB
+dist/client/assets/noto-sans-sc-80-wght-normal-Bje1Fxy1.woff2           32.44 kB
+dist/client/assets/noto-sans-sc-84-wght-normal-zMBmUocm.woff2           32.51 kB
+dist/client/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                   32.96 kB
+dist/client/assets/noto-sans-sc-86-wght-normal-BHY8TVEH.woff2           33.42 kB
+dist/client/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                      33.51 kB
+dist/client/assets/KaTeX_Main-Italic-3WenGoN9.ttf                       33.58 kB
+dist/client/assets/noto-sans-sc-41-wght-normal-Hthm7FFi.woff2           36.28 kB
+dist/client/assets/noto-sans-sc-77-wght-normal-B3MVY9Ax.woff2           36.66 kB
+dist/client/assets/noto-sans-sc-73-wght-normal-B1ZoOTgM.woff2           39.09 kB
+dist/client/assets/noto-sans-sc-79-wght-normal-BIoZy8fr.woff2           41.06 kB
+dist/client/assets/noto-sans-sc-60-wght-normal-B7QOYsXJ.woff2           41.30 kB
+dist/client/assets/noto-sans-sc-68-wght-normal-DGbCD9xu.woff2           41.38 kB
+dist/client/assets/noto-sans-sc-65-wght-normal-DMPCXBvK.woff2           41.39 kB
+dist/client/assets/noto-sans-sc-64-wght-normal-DVB11t7j.woff2           41.40 kB
+dist/client/assets/noto-sans-sc-51-wght-normal-BlFLOjcP.woff2           41.47 kB
+dist/client/assets/noto-sans-sc-36-wght-normal-CkITyjoT.woff2           41.69 kB
+dist/client/assets/noto-sans-sc-70-wght-normal-RgTO941D.woff2           42.08 kB
+dist/client/assets/noto-sans-sc-53-wght-normal-CwyWNT6x.woff2           43.28 kB
+dist/client/assets/noto-sans-sc-83-wght-normal-99rD8YO-.woff2           43.35 kB
+dist/client/assets/noto-sans-sc-75-wght-normal-Cp2wp4si.woff2           43.82 kB
+dist/client/assets/noto-sans-sc-61-wght-normal-C8JjQS7w.woff2           45.09 kB
+dist/client/assets/noto-sans-sc-42-wght-normal-eaS2gKds.woff2           45.43 kB
+dist/client/assets/noto-sans-sc-50-wght-normal-DAOGW-Dr.woff2           45.72 kB
+dist/client/assets/noto-sans-sc-118-wght-normal-xhBB7f6V.woff2          45.99 kB
+dist/client/assets/noto-sans-sc-82-wght-normal-CUggNZi4.woff2           46.00 kB
+dist/client/assets/noto-sans-sc-40-wght-normal-BQ5xpS5j.woff2           46.43 kB
+dist/client/assets/noto-sans-sc-43-wght-normal-o-T53XXV.woff2           46.48 kB
+dist/client/assets/noto-sans-sc-34-wght-normal-Bspba0wC.woff2           46.74 kB
+dist/client/assets/noto-sans-sc-72-wght-normal-C4oWy3ul.woff2           46.91 kB
+dist/client/assets/noto-sans-sc-31-wght-normal-Wfi_lutW.woff2           47.08 kB
+dist/client/assets/noto-sans-sc-27-wght-normal-COFdrquJ.woff2           47.32 kB
+dist/client/assets/noto-sans-sc-33-wght-normal-CUVQXNAJ.woff2           47.33 kB
+dist/client/assets/noto-sans-sc-59-wght-normal-BS4Kwzxx.woff2           47.50 kB
+dist/client/assets/noto-sans-sc-81-wght-normal-B2NN7Qi3.woff2           47.50 kB
+dist/client/assets/noto-sans-sc-71-wght-normal-D9sG-CWv.woff2           47.76 kB
+dist/client/assets/noto-sans-sc-55-wght-normal-DBK2wUOR.woff2           47.94 kB
+dist/client/assets/noto-sans-sc-76-wght-normal-B494D7xS.woff2           48.24 kB
+dist/client/assets/noto-sans-sc-78-wght-normal-5jX7iNMC.woff2           48.91 kB
+dist/client/assets/noto-sans-sc-63-wght-normal-BJr8P-OB.woff2           49.05 kB
+dist/client/assets/noto-sans-sc-28-wght-normal-DMgdNu1o.woff2           50.01 kB
+dist/client/assets/noto-sans-sc-35-wght-normal-K8fX_YPG.woff2           50.46 kB
+dist/client/assets/noto-sans-sc-48-wght-normal-BNMfTR6k.woff2           50.61 kB
+dist/client/assets/noto-sans-sc-26-wght-normal-C0sF2Z2f.woff2           50.74 kB
+dist/client/assets/KaTeX_Main-Bold-waoOVXN0.ttf                         51.33 kB
+dist/client/assets/noto-sans-sc-39-wght-normal-BMZNLWQU.woff2           51.61 kB
+dist/client/assets/noto-sans-sc-52-wght-normal-OZjrybnw.woff2           51.77 kB
+dist/client/assets/noto-sans-sc-54-wght-normal-DM0nRe18.woff2           51.81 kB
+dist/client/assets/noto-sans-sc-117-wght-normal-siZzFqgK.woff2          52.22 kB
+dist/client/assets/noto-sans-sc-32-wght-normal-BRJQ4PY5.woff2           52.36 kB
+dist/client/assets/noto-sans-sc-67-wght-normal-Dzk7WhCR.woff2           52.46 kB
+dist/client/assets/noto-sans-sc-66-wght-normal-BobaG10V.woff2           52.62 kB
+dist/client/assets/noto-sans-sc-49-wght-normal-DX-0y7wg.woff2           52.76 kB
+dist/client/assets/noto-sans-sc-116-wght-normal-B4HVAfHo.woff2          52.79 kB
+dist/client/assets/noto-sans-sc-56-wght-normal-C-VKK1LS.woff2           53.33 kB
+dist/client/assets/noto-sans-sc-37-wght-normal-WCZ2zfEe.woff2           53.35 kB
+dist/client/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                      53.58 kB
+dist/client/assets/noto-sans-sc-29-wght-normal-Cmq8em30.woff2           53.84 kB
+dist/client/assets/noto-sans-sc-44-wght-normal-BJH5J4Ez.woff2           54.09 kB
+dist/client/assets/noto-sans-sc-30-wght-normal-CZWqZ3yU.woff2           54.41 kB
+dist/client/assets/noto-sans-sc-38-wght-normal-DeM7CUce.woff2           54.42 kB
+dist/client/assets/noto-sans-sc-57-wght-normal-Cdbfh5kq.woff2           55.34 kB
+dist/client/assets/noto-sans-sc-69-wght-normal-Ctrv1EqA.woff2           55.52 kB
+dist/client/assets/noto-sans-sc-47-wght-normal-CyY7gKNX.woff2           55.97 kB
+dist/client/assets/noto-sans-sc-74-wght-normal-F7dH_rZJ.woff2           56.26 kB
+dist/client/assets/noto-sans-sc-115-wght-normal-BWy07H14.woff2          56.26 kB
+dist/client/assets/noto-sans-sc-23-wght-normal-Du1oYWkE.woff2           56.70 kB
+dist/client/assets/noto-sans-sc-112-wght-normal-BcFuP3w6.woff2          57.46 kB
+dist/client/assets/noto-sans-sc-58-wght-normal-CflMKARZ.woff2           57.46 kB
+dist/client/assets/noto-sans-sc-46-wght-normal-BR_5Mu6e.woff2           57.52 kB
+dist/client/assets/noto-sans-sc-114-wght-normal-CO_5Xo-i.woff2          57.74 kB
+dist/client/assets/noto-sans-sc-101-wght-normal-CPkZHnw0.woff2          58.02 kB
+dist/client/assets/noto-sans-sc-25-wght-normal-BFHiqilg.woff2           58.22 kB
+dist/client/assets/noto-sans-sc-113-wght-normal-Dk932kmj.woff2          58.42 kB
+dist/client/assets/noto-sans-sc-62-wght-normal-bS4wq1Gg.woff2           58.95 kB
+dist/client/assets/noto-sans-sc-109-wght-normal-Dsp-De_0.woff2          60.20 kB
+dist/client/assets/noto-sans-sc-102-wght-normal-gzIulUH6.woff2          60.51 kB
+dist/client/assets/noto-sans-sc-107-wght-normal-D7fvVprN.woff2          60.82 kB
+dist/client/assets/noto-sans-sc-110-wght-normal-DE_6NUrb.woff2          61.18 kB
+dist/client/assets/noto-sans-sc-104-wght-normal-B3QMglgE.woff2          61.40 kB
+dist/client/assets/noto-sans-sc-105-wght-normal-xXh_OMfk.woff2          61.61 kB
+dist/client/assets/noto-sans-sc-111-wght-normal-C4S-TlTn.woff2          62.40 kB
+dist/client/assets/noto-sans-sc-106-wght-normal-B9n3jMjP.woff2          62.44 kB
+dist/client/assets/noto-sans-sc-24-wght-normal-CmWjJ0gt.woff2           62.55 kB
+dist/client/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                       63.63 kB
+dist/client/assets/noto-sans-sc-103-wght-normal-CJfSBxFo.woff2          63.73 kB
+dist/client/assets/noto-sans-sc-108-wght-normal-J0_LhxVo.woff2          64.34 kB
+dist/client/assets/noto-sans-sc-100-wght-normal-DluiXYzi.woff2          64.37 kB
+dist/client/assets/noto-sans-sc-22-wght-normal-BBUVTShg.woff2           65.22 kB
+dist/client/assets/noto-sans-sc-45-wght-normal-BKuxSCOJ.woff2           67.43 kB
+dist/client/assets/noto-sans-sc-119-wght-normal-Ck_g2FGz.woff2          76.32 kB
+dist/client/assets/app-DZsxVLpp.css                                    315.63 kB │ gzip: 108.49 kB
+dist/client/assets/book-open-6esHDv2B.js                                 0.31 kB │ gzip:   0.24 kB
+dist/client/assets/scroll-region-DvWD9mzh.js                             0.55 kB │ gzip:   0.38 kB
+dist/client/assets/rolldown-runtime-Dl_DZoUm.js                          0.59 kB │ gzip:   0.35 kB
+dist/client/assets/PrehydrationScript-_hhSgvcg.js                        0.61 kB │ gzip:   0.41 kB
+dist/client/assets/review-DKbHRRj8.js                                    1.43 kB │ gzip:   0.81 kB
+dist/client/assets/lab._experimentId-B4oBtKVv.js                         1.50 kB │ gzip:   0.92 kB
+dist/client/assets/lab.index-GNe5ODpz.js                                 1.60 kB │ gzip:   0.90 kB
+dist/client/assets/code-D61ZKVdk.js                                      1.85 kB │ gzip:   0.93 kB
+dist/client/assets/workbench-YS2I0Tjo.js                                 2.74 kB │ gzip:   1.53 kB
+dist/client/assets/topic-icons-CNsY9afK.js                               2.89 kB │ gzip:   1.20 kB
+dist/client/assets/references-CJuZ8q2S.js                                3.10 kB │ gzip:   1.47 kB
+dist/client/assets/checkbox-CQOYZvj7.js                                  4.85 kB │ gzip:   2.35 kB
+dist/client/assets/review-Cu7dBUVz.js                                    5.68 kB │ gzip:   2.46 kB
+dist/client/assets/references-B5vIZds2.js                                7.72 kB │ gzip:   4.22 kB
+dist/client/assets/tabs-B_K6mggj.js                                      9.32 kB │ gzip:   3.95 kB
+dist/client/assets/assessment-ZVBfPLg4.js                               10.95 kB │ gzip:   5.03 kB
+dist/client/assets/slider-CWxqvFNf.js                                   16.44 kB │ gzip:   6.81 kB
+dist/client/assets/checkpoint-CJgLN1hE.js                               19.57 kB │ gzip:   7.71 kB
+dist/client/assets/switch-CvkXLOVH.js                                   24.89 kB │ gzip:  10.47 kB
+dist/client/assets/routes-BwGyjjVf.js                                   49.52 kB │ gzip:  17.52 kB
+dist/client/assets/question-card-3kPdbdq2.js                            69.04 kB │ gzip:  26.25 kB
+dist/client/assets/learn._lessonId-XuDVsC39.js                         103.94 kB │ gzip:  34.83 kB
+dist/client/assets/architecture-lab-HEa2HAwd.js                        113.62 kB │ gzip:  33.98 kB
+dist/client/assets/motion-tokens-C8XYX9Xl.js                           115.75 kB │ gzip:  42.98 kB
+dist/client/assets/ablation-vartrack-params-CYB_NP6Z.js                122.84 kB │ gzip:  48.08 kB
+dist/client/assets/registry-DYBunJmV.js                                163.75 kB │ gzip:  55.80 kB
+dist/client/assets/math-B7qQkYKH.js                                    259.89 kB │ gzip:  77.83 kB
+dist/client/assets/index-D8ByjTET.js                                   511.78 kB │ gzip: 172.80 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.91s
+vite v8.4.0 building ssr environment for production...
+transforming...
+✓ 261 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/server/assets/empty-plugin-adapters-BsRz-CQL.js         0.26 kB │ gzip:  0.17 kB
+dist/server/assets/start-CgvuGy4k.js                         0.27 kB │ gzip:  0.19 kB
+dist/server/assets/checkbox-i_PjVz3-.js                      0.63 kB │ gzip:  0.32 kB
+dist/server/assets/topic-icons-DGMpCbtS.js                   0.76 kB │ gzip:  0.52 kB
+dist/server/assets/scroll-region-CWOHDfHB.js                 0.96 kB │ gzip:  0.65 kB
+dist/server/assets/slider-TTfH3kF2.js                        1.03 kB │ gzip:  0.53 kB
+dist/server/assets/tabs-CZyey95u.js                          1.03 kB │ gzip:  0.52 kB
+dist/server/assets/math-BplJK-h8.js                          1.39 kB │ gzip:  0.73 kB
+dist/server/assets/lab._experimentId-DxtB_0OB.js             2.30 kB │ gzip:  1.13 kB
+dist/server/assets/review-Bgxs-M7W.js                        2.45 kB │ gzip:  1.27 kB
+dist/server/assets/lab.index-CaY7et-1.js                     2.64 kB │ gzip:  1.16 kB
+dist/server/assets/code-CNBsgwaV.js                          2.87 kB │ gzip:  1.28 kB
+dist/server/assets/workbench-BqfQRQbO.js                     3.93 kB │ gzip:  1.79 kB
+dist/server/assets/_tanstack-start-manifest_v-CHejguMd.js    4.25 kB │ gzip:  0.89 kB
+dist/server/assets/references-Bn5ta1lz.js                    4.84 kB │ gzip:  1.84 kB
+dist/server/assets/references-d6MLH8CC.js                    8.71 kB │ gzip:  4.36 kB
+dist/server/assets/review-CT5Gv688.js                        9.43 kB │ gzip:  3.30 kB
+dist/server/assets/switch-DdvqXTWi.js                       12.60 kB │ gzip:  5.00 kB
+dist/server/assets/assessment-HSjKRK6G.js                   15.30 kB │ gzip:  5.75 kB
+dist/server/assets/checkpoint-D81c2D4e.js                   22.80 kB │ gzip:  7.47 kB
+dist/server/assets/routes-Bb_RIn1g.js                       36.71 kB │ gzip: 10.37 kB
+dist/server/assets/registry-CrbfBv4s.js                     43.26 kB │ gzip: 12.12 kB
+dist/server/assets/architecture-lab-B-mBV59p.js             44.93 kB │ gzip: 12.85 kB
+dist/server/assets/question-card-CQnA1TQT.js                91.98 kB │ gzip: 29.35 kB
+dist/server/assets/router-Djiy2Zt4.js                      107.22 kB │ gzip: 36.31 kB
+dist/server/assets/learn._lessonId-jpEhM6C1.js             118.90 kB │ gzip: 36.77 kB
+dist/server/assets/motion-tokens-D9NILkaq.js               164.58 kB │ gzip: 54.10 kB
+dist/server/assets/ablation-vartrack-params-B-dOo1cG.js    187.70 kB │ gzip: 53.68 kB
+dist/server/server.js                                      263.06 kB │ gzip: 63.80 kB
+
+✓ built in 676ms
