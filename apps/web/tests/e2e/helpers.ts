@@ -89,3 +89,44 @@ export async function answerCurrent(card: Locator) {
   }
   await card.getByRole("radio", { name: "猜的" }).click();
 }
+
+/**
+ * 一组“上一题 / 下一题”是同一种按钮：都可用时外观完全一致（实线描边），
+ * 停用后的样子也一致；只有可用与否改变外观。scope 内只能有一组。
+ */
+export async function expectPrevNextAlike(page: Page, scope: Locator) {
+  const prev = scope.getByRole("button", { name: "上一题" });
+  const next = scope.getByRole("button", { name: "下一题" });
+  const look = (el: Element) => {
+    const s = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    return [
+      s.borderTopWidth,
+      s.borderTopStyle,
+      s.borderTopColor,
+      s.borderRadius,
+      s.paddingLeft,
+      s.paddingRight,
+      s.backgroundColor,
+      s.color,
+      box.height,
+    ].join(" ");
+  };
+  const settle = async () => {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400); // 等颜色过渡（dur 0.28s）结束
+  };
+  // 第一题：上一题停用、下一题可用；最后一题：反过来。两题的清单也能比较
+  while (!(await prev.isDisabled())) await prev.click();
+  await settle();
+  const first = { prev: await prev.evaluate(look), next: await next.evaluate(look) };
+  while (!(await next.isDisabled())) await next.click();
+  await settle();
+  const last = { prev: await prev.evaluate(look), next: await next.evaluate(look) };
+  expect(last.prev, "可用时外观一致").toBe(first.next);
+  expect(last.next, "停用时外观一致").toBe(first.prev);
+  expect(first.next).toContain(" solid ");
+  expect(first.prev).toContain(" dashed ");
+  // 回到第一题，不改变调用方的位置
+  while (!(await prev.isDisabled())) await prev.click();
+}

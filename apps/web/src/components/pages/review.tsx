@@ -125,7 +125,7 @@ export function ReviewPage() {
               <div className="btn-row between">
                 <span className="dim mono step-count">{`${cur + 1} / ${queue.length}`}</span>
                 <span className="btn-row">
-                  <Button size="sm" variant="ghost" disabled={cur === 0} onClick={() => go(cur - 1)}>
+                  <Button size="sm" disabled={cur === 0} onClick={() => go(cur - 1)}>
                     <ChevronLeft aria-hidden="true" />
                     上一题
                   </Button>

@@ -3,7 +3,7 @@
  * 文字排版、占位残留、按钮文案、可见标签、控件高度、行长、贴边、溢出、减弱动效、默认可读。
  */
 import { expect, type Page, test } from "@playwright/test";
-import { open, ROUTES } from "./helpers";
+import { expectPrevNextAlike, open, ROUTES } from "./helpers";
 
 const CJK = "\\u4e00-\\u9fff\\u3400-\\u4dbf";
 const GENERIC = ["了解更多", "查看更多", "更多", "详情", "点击这里", "提交", "确定", "确认", "是", "否", "OK", "Submit", "Learn more"];
@@ -202,38 +202,14 @@ test("课程侧栏：相邻项的高亮与焦点环互不重叠，当前章节�
   }
 });
 
-test("预备诊断：上一题与下一题是同一种按钮，状态只随可用与否变化", async ({ page }) => {
+test("上一题与下一题是同一种按钮：预备诊断与关卡", async ({ page }) => {
   await open(page, "/");
-  const prev = page.getByRole("button", { name: "上一题" });
-  const next = page.getByRole("button", { name: "下一题" });
-  const look = (el: Element) => {
-    const s = getComputedStyle(el);
-    return [
-      s.borderTopWidth,
-      s.borderTopStyle,
-      s.borderTopColor,
-      s.borderRadius,
-      s.paddingLeft,
-      s.paddingRight,
-      s.backgroundColor,
-      s.color,
-      el.getBoundingClientRect().height,
-    ].join(" ");
-  };
-  await next.click();
-  await page.mouse.move(0, 0);
-  // 两个都可用：外观完全一致，都有实线描边
-  await expect.poll(async () => (await prev.evaluate(look)) === (await next.evaluate(look))).toBe(true);
-  expect(await prev.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
-  // 回到第一题：上一题停用后的样子与最后一题时停用的下一题一致
-  await prev.click();
-  await page.mouse.move(0, 0);
-  await expect(prev).toBeDisabled();
-  await page.waitForTimeout(400); // 等颜色过渡（dur 0.28s）结束
-  const disabledPrev = await prev.evaluate(look);
-  while (!(await next.isDisabled())) await next.click();
-  await page.mouse.move(0, 0);
-  await expect.poll(() => next.evaluate(look)).toBe(disabledPrev);
+  await expectPrevNextAlike(page, page.locator(".diag-main"));
+  await open(page, "/learn/day1");
+  const sec = page.locator("#s-checkpoint");
+  await sec.scrollIntoViewIfNeeded();
+  await sec.getByRole("button", { name: "开始关卡" }).click();
+  await expectPrevNextAlike(page, sec);
 });
 
 test("@visual 首页与 Architecture Builder 截图基线", async ({ page }) => {

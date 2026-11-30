@@ -817,8 +817,8 @@ code {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
+  gap: 6px;
+} /* 6px 大于焦点环外伸的 5px（2px 线 + 3px 偏移），焦点环和高亮都不压到相邻项（v2.6.3） */
 .toc a {
   position: relative;
   display: flex;
@@ -859,7 +859,8 @@ code {
 }
 .toc .sub {
   padding-left: 28px;
-}
+  margin-top: 6px;
+} /* 当前项与它的第一个子项之间同样留 6px */
 .toc .sub a {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
@@ -875,6 +876,9 @@ code {
   background: var(--c);
   flex: none;
 }
+.toc .sub a.active::before {
+  position: static;
+} /* 当前子项的圆点留在行内：不套用一级当前项竖条的绝对定位 */
 .toc-meta {
   margin-top: auto;
   font-size: var(--fs-2xs);
@@ -1911,6 +1915,9 @@ html[data-motion="paused"] :is(.flowing, .trace-dot, .ring-arc, [data-loop], [da
     background: rgba(255, 255, 255, 0.04);
     text-decoration: none;
   }
+  .toc a.active:hover {
+    background: color-mix(in srgb, var(--amber) 9%, transparent);
+  } /* 悬停当前项保留选中底色（两套主题同一条） */
   .fig:hover {
     border-color: var(--rule-2);
   }

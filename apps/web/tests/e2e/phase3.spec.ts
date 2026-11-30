@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerCurrent, open } from "./helpers";
+import { answerCurrent, expectPrevNextAlike, open } from "./helpers";
 
 /** 一份 v2 学习记录：两道题今天到期（一道是有把握却答错的误区），一道明天到期 */
 function seededProgress() {
@@ -49,6 +49,8 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await expect(page).toHaveURL(/\/review$/);
   await expect(page.locator(".review-stats")).toContainText("今天到期");
   await expect(page.locator(".diag-rail li")).toHaveCount(2);
+  // 上一题与下一题外观一致（只在可用与否时不同）；助手走完后回到第一题
+  await expectPrevNextAlike(page, page.locator(".diag-main"));
 
   const pane = page.locator(".step-pane");
   await expect(pane).toContainText("误区 · 优先");
