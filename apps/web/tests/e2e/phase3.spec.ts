@@ -61,8 +61,9 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await expect(pane.locator(".qmeta")).toContainText("下次复习：3 天后");
 
   await page.getByRole("button", { name: "下一题" }).click();
-  // 形状题换了一组数字：题面不再是正文里的 (2, 5, 256)
-  await expect(pane.locator("legend")).not.toContainText("(2, 5, 256)");
+  // 形状题换了一组数字：题面不再是正文里的 (2, 5, 256) 配 h = 4。
+  // 只看三元组不够：h = 8、d_h = 32 的变式同样是 (2, 5, 256)，复习的种子是随机的，偶尔会抽到
+  await expect(pane.locator("legend")).not.toContainText(/\(2, 5, 256\)[^？]*h = 4(?!\d)/);
   await pane.getByRole("textbox", { name: "形状" }).fill("(1, 1)");
   await pane.getByRole("radio", { name: "猜的" }).click();
   await pane.getByRole("button", { name: "核对答案" }).click();
