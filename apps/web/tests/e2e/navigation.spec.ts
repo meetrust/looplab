@@ -57,3 +57,34 @@ test("键盘可以到达跳转链接，焦点环可见", async ({ page }) => {
   const outline = await focused.evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).toBe("solid");
 });
+
+test("顶部导航在任何宽度都能用：桌面显示链接行；≤1024px 显示菜单按钮，抽屉列出全部入口并能跳转", async ({ page, isMobile }) => {
+  for (const path of ["/", "/lab", "/review", "/workbench", "/assessment", "/references"]) {
+    await open(page, path);
+    const menu = page.locator("header.nav").getByRole("button", { name: "打开菜单" });
+    const row = page.getByRole("navigation", { name: "主导航", exact: true });
+    if (!isMobile) {
+      await expect(row.getByRole("link")).toHaveCount(7);
+      await expect(row.getByRole("link").first()).toBeVisible();
+      await expect(menu).toBeHidden();
+      continue;
+    }
+    await expect(menu, path).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await menu.click();
+    const drawer = page.getByRole("navigation", { name: "主导航（菜单）" });
+    await expect(drawer.getByRole("link")).toHaveCount(7);
+    await expect(drawer.locator('[aria-current="page"]')).toHaveCount(1);
+    await expectNoHorizontalScroll(page);
+  }
+  if (isMobile) {
+    // 从抽屉跳转：到达目标页，抽屉自动收起
+    await page
+      .getByRole("navigation", { name: "主导航（菜单）" })
+      .getByRole("link", { name: /实验室/ })
+      .click();
+    await expect(page).toHaveURL(/\/lab$/);
+    await expect(page.getByRole("navigation", { name: "主导航（菜单）" })).toBeHidden();
+    await expect(page.locator("header.nav").getByRole("button", { name: "打开菜单" })).toBeVisible();
+  }
+});

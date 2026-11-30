@@ -757,12 +757,13 @@ code {
 .nav ol {
   list-style: none;
   margin: 0 0 0 auto;
-  padding: 0;
+  padding: 6px;
   display: flex;
-  gap: 2px;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-}
+  scroll-padding-inline: 6px;
+} /* 间距与内边距都大于焦点环外伸的 5px：横向滚动的列表会裁掉伸出内容框的焦点环，也不让焦点环压到相邻链接；scroll-padding 让键盘聚焦时滚到连焦点环一起可见（v2.6.4） */
 .nav ol a {
   position: relative;
   display: inline-flex;

@@ -49,7 +49,7 @@ export function SiteNav() {
           <ThemeToggle />
           <Button className="nav-menu" aria-expanded={open} aria-controls="nav-drawer" onClick={() => setOpen((o) => !o)}>
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            {open ? "关闭菜单" : "打开菜单"}
+            <span className="btn-label">{open ? "关闭菜单" : "打开菜单"}</span>
           </Button>
         </div>
       </div>
@@ -57,7 +57,12 @@ export function SiteNav() {
         <ol>
           {NAV.map((it) => (
             <li key={it.label}>
-              <Link to={it.to} params={"params" in it ? it.params : undefined} className={isActive(path, it) ? "active" : undefined}>
+              <Link
+                to={it.to}
+                params={"params" in it ? it.params : undefined}
+                className={isActive(path, it) ? "active" : undefined}
+                aria-current={isActive(path, it) ? "page" : undefined}
+              >
                 <span className="n num">{it.n}</span>
                 {it.label}
               </Link>

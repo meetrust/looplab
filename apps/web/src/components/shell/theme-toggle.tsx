@@ -8,7 +8,7 @@ export function ThemeToggle() {
   return (
     <Button className="theme-btn" aria-pressed={day} onClick={() => setTheme(day ? "night" : "day")}>
       {day ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-      {day ? "白昼主题" : "暗夜主题"}
+      <span className="btn-label">{day ? "白昼主题" : "暗夜主题"}</span>
     </Button>
   );
 }

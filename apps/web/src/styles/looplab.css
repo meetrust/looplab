@@ -1585,6 +1585,9 @@ code {
   .checklist li label:hover {
     border-color: var(--rule-2);
   }
+  .nav-drawer a.active:hover {
+    background: color-mix(in srgb, var(--amber) 9%, transparent);
+  }
   .nf-links a:hover {
     transform: var(--lift);
     border-color: var(--ice);
@@ -1600,6 +1603,11 @@ code {
   .lab-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* 菜单按钮默认隐藏，≤1024px 由下面的媒体查询显示。必须写在媒体查询之前：
+   两条都带 !important（要盖过按钮组件自己的 display），同优先级时后写的生效 */
+.nav-menu {
+  display: none !important;
 }
 @media (max-width: 1024px) {
   .hb {
@@ -1649,9 +1657,6 @@ code {
     display: inline-flex !important;
   }
 }
-.nav-menu {
-  display: none !important;
-}
 .nav-drawer {
   display: none;
 }
@@ -1666,7 +1671,7 @@ code {
   padding: var(--sp-2) var(--sp-4) var(--sp-3);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px; /* 大于焦点环外伸的 5px，与 SideToc 一致 */
 }
 .nav-drawer a {
   display: flex;
@@ -1682,7 +1687,28 @@ code {
   color: var(--ink);
   background: color-mix(in srgb, var(--amber) 9%, transparent);
 }
+/* 抽屉里的当前项只用琥珀底：顶部横排时的下划线（bundle 的 .nav ol a.active::after）不带进来 */
+.nav-drawer a.active::after {
+  content: none;
+}
 @media (max-width: 760px) {
+  /* 手机宽度下顶部只放品牌与两个 36px 图标按钮，文字留给读屏（否则 390px 下页面横向溢出） */
+  .nav .nav-tools .cn-button {
+    position: relative;
+    width: var(--h-filter);
+    padding: 0;
+  }
+  .nav .nav-tools .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .page {
     padding: var(--sp-6) var(--sp-4) var(--sp-7);
     gap: var(--sp-7);
