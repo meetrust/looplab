@@ -215,3 +215,112 @@ test("门控实验：预测成“直接迭代”会命中误区；实验显示�
   await expect(card.locator(".myth-card")).toContainText("门控只在最后作用一次");
   await expect(card.locator(".qmeta")).toContainText("本题得分 50%");
 });
+
+test("广播实验：(4, 1) − (4,) 得到 16 个元素；(2, 4) 不能广播；预测成 4 命中“静默广播”误区", async ({ page }) => {
+  await open(page, "/learn/prep");
+  const card = page.locator(".qcard", { hasText: "回归模型输出" });
+  await card.getByLabel("ŷ − y 的元素个数").fill("4");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  const xp = card.locator(".xp");
+  await expect(xp.locator(".xp-read")).toContainText("共 4 个元素");
+  await xp.getByRole("button", { name: "(2, 4)" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("无法广播");
+  await expect(xp.getByRole("cell", { name: /✕/ })).toHaveCount(1);
+  await xp.getByRole("button", { name: "(4,)" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("(4, 4)");
+  await expect(xp.locator(".xp-read")).toContainText("16");
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /从最后一维对齐/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("部分正确");
+  await expect(card.locator(".myth-card")).toContainText("差一个大小为 1 的维度时");
+});
+
+test("梯度累加实验：不清零时 3 次是 36，打开 zero_grad 只剩 12；预测与解释都对得全分", async ({ page }) => {
+  await open(page, "/learn/day1");
+  const card = page.locator(".qcard", { hasText: "训练循环每一步都重新前向" });
+  await card.getByLabel("3 步之后的 w.grad").fill("36");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  const xp = card.locator(".xp");
+  await xp.getByRole("button", { name: "3", exact: true }).click();
+  await expect(xp.locator(".xp-read")).toContainText("w.grad = 36");
+  await expect(card.getByText("已到达目标")).toBeVisible();
+  // 到达目标后可以继续探索：打开 zero_grad 只剩一次的梯度
+  await xp.getByRole("switch").click();
+  await expect(xp.locator(".xp-read")).toContainText("w.grad = 12");
+  await xp.getByRole("switch").click();
+  await expect(xp.locator(".xp-read")).toContainText("w.grad = 36");
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /不清零就一直累加/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("回答正确");
+});
+
+test("Loop-MoE 专家实验：每轮相同只用 2 个；轮换 3 轮用 6 个，5 轮封顶在 8 个", async ({ page }) => {
+  await open(page, "/learn/day6");
+  const card = page.locator(".qcard", { hasText: "Loop-MoE 的共享核心里有一层 MoE" });
+  await card.getByLabel("3 轮里用到的不同专家").fill("6");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  const xp = card.locator(".xp");
+  await xp.getByRole("button", { name: "T = 3" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("一共用到 2 个");
+  await xp.getByRole("button", { name: "每轮轮换" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("一共用到 6 个");
+  await expect(xp.getByRole("listitem", { name: "第 2 轮选中 E3、E4" })).toBeVisible();
+  await xp.getByRole("button", { name: "T = 5" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("一共用到 8 个");
+  await xp.getByRole("button", { name: "T = 3" }).click();
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /路由分数取决于每轮的状态/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("回答正确");
+});
+
+test("种子实验：标准误减半要 4 倍种子；预测成线性的 8 命中误区", async ({ page }) => {
+  await open(page, "/learn/day7");
+  const card = page.locator(".qcard", { hasText: "某个消融指标在不同种子之间" });
+  await card.getByLabel("需要的种子数").fill("8");
+  await card.getByRole("button", { name: "锁定预测" }).click();
+  const xp = card.locator(".xp");
+  await xp.getByRole("button", { name: "S = 8" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("0.028");
+  await xp.getByRole("button", { name: "S = 16" }).click();
+  await expect(xp.locator(".xp-read")).toContainText("0.020");
+  await expect(xp.locator(".xp-read")).toContainText("是 S = 4 时的 0.5");
+  await card
+    .locator(".pee-part")
+    .last()
+    .getByRole("radio", { name: /种子数要乘/ })
+    .click();
+  await card.getByRole("radio", { name: "有把握" }).click();
+  await card.getByRole("button", { name: "核对答案" }).click();
+  await expect(card.getByRole("status").first()).toContainText("部分正确");
+  await expect(card.locator(".myth-card")).toContainText("种子数翻倍，均值的误差就减半");
+});
+
+test("输入键盘：答案可能为负的输入框与估算框用文字键盘，其他数值框用数字小键盘", async ({ page }) => {
+  await open(page, "/learn/day1");
+  // 梯度累加题的答案可能为负（按题目整体设置，不随这一组数字变化）
+  const accum = page.locator(".qcard", { hasText: "训练循环每一步都重新前向" }).locator(".pee .num-field input");
+  await expect(accum).toHaveAttribute("inputmode", "text");
+  await expect(accum).toHaveAttribute("placeholder", "如 -12");
+  await open(page, "/learn/prep");
+  // 广播题的答案恒为正：数字小键盘；计算量估算要写科学计数：文字键盘
+  await expect(page.locator(".qcard", { hasText: "回归模型输出" }).locator(".pee .num-field input")).toHaveAttribute(
+    "inputmode",
+    "decimal",
+  );
+  await expect(page.getByLabel("估算值").first()).toHaveAttribute("inputmode", "text");
+});

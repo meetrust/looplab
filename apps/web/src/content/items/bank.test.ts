@@ -3,7 +3,7 @@
  * 可换数字的题：每个生成器跑 200 个种子，从题面里读出这组数字，用测试里独立写的公式复算答案，
  * 再检查标准答案判为正确、每个陷阱值都命中它自己的误区标签、陷阱与答案不重合（门槛 2）。
  */
-import { runLinearLoop } from "@looplab/core";
+import { broadcastAlign, gradAfterBackwards, loopExpertUsage, numel, runLinearLoop, standardError } from "@looplab/core";
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "../lessons";
 import { MISCONCEPTIONS } from "../misconceptions";
@@ -198,6 +198,27 @@ const PEE_FORMULAS: Record<string, (q: string) => number> = {
     const [j] = grab(q, /只修改第 (\d+) 个 token/);
     return n! - j! + 1;
   },
+  "p0-broadcast-pee": (q) => {
+    // (N, 1) − (N,)：右对齐后两边互相扩展成 (N, N)
+    const [N] = grab(q, /形状是 \((\d+), 1\)/);
+    expect(q).toContain(`(${N},)`);
+    return N! * N!;
+  },
+  "d1-accum-pee": (q) => {
+    const [w, b, x, y] = grab(q, /\$w = (\d+)\$、\$b = (\d+)\$、\$x = (\d+)\$、\$y = (\d+)\$/) as [number, number, number, number];
+    const [k] = grab(q, /连续 (\d+) 步之后/);
+    // 参数不变，每次梯度相同，不清零就累加 k 次
+    return k! * 2 * (w * x + b - y) * x;
+  },
+  "d6-experts-pee": (q) => {
+    const [E, k, T] = grab(q, /E = (\d+) 个专家、Top-(\d+) 路由，核心循环 T = (\d+) 轮/) as [number, number, number];
+    return Math.min(T * k, E);
+  },
+  "d7-seeds-pee": (q) => {
+    const [S1] = grab(q, /用 (\d+) 个种子时/);
+    const [k] = grab(q, /降到原来的 1\/(\d+)/);
+    return S1! * k! * k!;
+  },
 };
 
 const fmtAnswer = (v: number) => String(v);
@@ -205,7 +226,7 @@ const fmtAnswer = (v: number) => String(v);
 describe("每课 8 题", () => {
   it("8 课都有题库，每一级的题数不少于关卡配比；关卡每次抽 8 题（L1 ×2、L2 ×3、L3 ×2、L4 ×1），满分 18", () => {
     expect(Object.keys(LESSON_BANK).sort()).toEqual(LESSONS.map((l) => l.id).sort());
-    expect(LESSON_ITEMS).toHaveLength(66);
+    expect(LESSON_ITEMS).toHaveLength(70);
     for (const [lesson, items] of Object.entries(LESSON_BANK)) {
       for (const it of items) expect(it.lesson, it.id).toBe(lesson);
       for (const l of [1, 2, 3, 4] as const)
@@ -344,10 +365,37 @@ describe("可换数字的题：200 个种子按独立公式核对（门槛 2）"
           expect(e.skews[0]).toBe(e.N / e.E);
           expect(Number(moeBalance(e.N, e.E, e.pTop, e.target).balanceLoss.toFixed(2))).toBe(v.predict.answer);
           expect(moeBalance(e.N, e.E, e.pTop, e.N / e.E).balanceLoss).toBeCloseTo(1, 12);
-        } else {
+        } else if (e.kind === "loop-gate") {
           expect(e.betas).toContain(e.target.beta);
           expect(e.Ts).toContain(e.target.T);
           expect(Number(runLinearLoop(e.a, e.s0, e.target.T, e.target.beta).at(-1)!.toFixed(2))).toBe(v.predict.answer);
+        } else if (e.kind === "broadcast") {
+          // 目标形状的广播结果就是答案；起始的“正确写法” (N, 1) 只有 N 个元素；选项里有一个不能广播
+          expect(numel(broadcastAlign(e.a, e.shapes[e.target]!).shape!)).toBe(v.predict.answer);
+          expect(e.target).not.toBe(0);
+          expect(numel(broadcastAlign(e.a, e.shapes[0]!).shape!)).toBe(e.a[0]);
+          expect(e.shapes.some((sh) => broadcastAlign(e.a, sh).shape === null)).toBe(true);
+        } else if (e.kind === "grad-accum") {
+          expect(e.Ns).toContain(e.target.calls);
+          expect(e.target.zeroGrad).toBe(false);
+          const input = { w: e.w, b: e.b, x: e.x, y: e.y };
+          expect(gradAfterBackwards(input, e.target.calls, false).at(-1)).toBe(v.predict.answer);
+          // 每次清零时只剩一次的梯度
+          expect(gradAfterBackwards(input, e.target.calls, true).at(-1)! * e.target.calls).toBe(v.predict.answer);
+        } else if (e.kind === "loop-experts") {
+          expect(e.Ts).toContain(e.target.T);
+          expect(e.target.routing).toBe("rotate");
+          expect(loopExpertUsage(e.E, e.k, e.target.T, "rotate").distinct).toBe(v.predict.answer);
+          expect(loopExpertUsage(e.E, e.k, e.target.T, "same").distinct).toBe(e.k);
+          // T 调到最大时能看到上限 E（或接近它）
+          expect(loopExpertUsage(e.E, e.k, Math.max(...e.Ts), "rotate").distinct).toBe(Math.min(Math.max(...e.Ts) * e.k, e.E));
+        } else {
+          expect(e.Ss).toContain(e.target);
+          expect(e.target).toBe(v.predict.answer);
+          const [S1] = grab(v.question, /用 (\d+) 个种子时/);
+          const [k] = grab(v.question, /降到原来的 1\/(\d+)/);
+          expect(e.Ss[0]).toBe(S1);
+          expect(standardError(e.sigma, e.target) * k!).toBeCloseTo(standardError(e.sigma, S1!), 12);
         }
         v.explanations.forEach((o, i) => (i === v.correct ? expect(o.wrong).toBeUndefined() : expect(tags.has(o.wrong!.tag)).toBe(true)));
         for (const t of v.traps) {
@@ -363,6 +411,32 @@ describe("可换数字的题：200 个种子按独立公式核对（门槛 2）"
       }
       // 至少有一个陷阱与答案不同
       expect(it.variant(0).traps.some((t) => t.value !== it.variant(0).predict.answer)).toBe(true);
+    },
+  );
+});
+
+describe("负数答案与输入键盘", () => {
+  // 手机的数字小键盘没有负号：可能出现负数答案的输入框必须标 signed，且整道题每个变式都一样
+  it.each(LESSON_ITEMS.filter((it) => it.kind === "numeric" || it.kind === "pee").map((it) => [it.id, it] as const))(
+    "%s：会出现负数的输入框都标了 signed，且不随变式变化",
+    (_id, it) => {
+      const fields = (seed: number) =>
+        it.kind === "numeric"
+          ? it.variant(seed).fields.map((f) => ({ id: f.id, answer: f.answer, signed: Boolean(f.signed) }))
+          : [
+              {
+                id: "predict",
+                answer: (it as PeeItem).variant(seed).predict.answer,
+                signed: Boolean((it as PeeItem).variant(seed).predict.signed),
+              },
+            ];
+      const base = new Map(fields(0).map((f) => [f.id, f.signed]));
+      for (const seed of SEEDS) {
+        for (const f of fields(seed)) {
+          expect(f.signed, `${f.id} 的 signed 随变式变化`).toBe(base.get(f.id));
+          if (f.answer < 0) expect(f.signed, `${f.id} 在种子 ${seed} 时为 ${f.answer}，需要 signed`).toBe(true);
+        }
+      }
     },
   );
 });

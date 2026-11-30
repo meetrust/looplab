@@ -33,6 +33,13 @@ import {
   transpose,
   validateConfig,
   runLinearLoop,
+  broadcastAlign,
+  formatDims,
+  numel,
+  gradAfterBackwards,
+  loopExpertUsage,
+  meanStd,
+  standardError,
 } from "../src/index.ts";
 
 describe("tensor", () => {
@@ -351,5 +358,97 @@ describe("runLinearLoop：标量线性核心的门控循环", () => {
       expect(runLinearLoop(a, s0, T, b).at(-1)).toBeCloseTo(s0 * (1 + b * (a - 1)) ** T, 12);
     }
     expect(() => runLinearLoop(2, 1, 2, 1.5)).toThrow(RangeError);
+  });
+});
+
+describe("broadcastAlign：任意维数的广播", () => {
+  it("(N, 1) 与 (N,)：右对齐后是 (N, 1) 与 (1, N)，结果 (N, N)", () => {
+    const r = broadcastAlign([4, 1], [4]);
+    expect(r.shape).toEqual([4, 4]);
+    expect(r.axes.map((x) => x.rule)).toEqual(["pad-b", "stretch-a"]);
+    expect(numel(r.shape!)).toBe(16);
+  });
+  it("与二维版本 broadcastShape 一致", () => {
+    for (const [a, b] of [
+      [
+        [3, 1],
+        [1, 4],
+      ],
+      [
+        [2, 5],
+        [2, 5],
+      ],
+      [
+        [1, 1],
+        [6, 2],
+      ],
+    ] as const) {
+      expect(broadcastAlign(a, b).shape).toEqual([...broadcastShape(a, b)]);
+    }
+  });
+  it("三维与缺维：(2, 5, 1) + (5, 4) → (2, 5, 4)", () => {
+    expect(broadcastAlign([2, 5, 1], [5, 4]).shape).toEqual([2, 5, 4]);
+    expect(broadcastAlign([5, 4], [2, 5, 1]).axes[0]!.rule).toBe("pad-a");
+  });
+  it("不能广播时给出从右数的维号，结果为 null", () => {
+    const r = broadcastAlign([4, 1], [3, 1]);
+    expect(r.shape).toBeNull();
+    expect(r.axes[0]!.rule).toBe("mismatch");
+    expect(r.error).toContain("从右数第 2 维");
+    expect(r.error).toContain("(4, 1)");
+    expect(() => broadcastAlign([0, 2], [2])).toThrow(ShapeError);
+  });
+  it("formatDims 按 PyTorch 写法", () => {
+    expect(formatDims([4])).toBe("(4,)");
+    expect(formatDims([2, 3])).toBe("(2, 3)");
+    expect(numel([])).toBe(1);
+  });
+});
+
+describe("gradAfterBackwards：.grad 的累加", () => {
+  it("不清零时第 i 次之后是 i·g；每次清零时恒为 g", () => {
+    const input = { w: 2, b: 0, x: 3, y: 4 };
+    const g = 2 * (2 * 3 - 4) * 3; // ∂(wx + b − y)²/∂w = 2e·x
+    expect(gradAfterBackwards(input, 4, false)).toEqual([g, 2 * g, 3 * g, 4 * g]);
+    expect(gradAfterBackwards(input, 3, true)).toEqual([g, g, g]);
+    expect(() => gradAfterBackwards(input, 0, false)).toThrow(RangeError);
+  });
+});
+
+describe("loopExpertUsage：共享核心 T 轮里用到的专家", () => {
+  it("每轮相同时始终是 k 个；轮换时是 min(T·k, E) 个，且每轮恰好 k 个", () => {
+    for (const E of [4, 6, 8]) {
+      for (const k of [1, 2]) {
+        for (let T = 1; T <= 5; T++) {
+          const same = loopExpertUsage(E, k, T, "same");
+          const rot = loopExpertUsage(E, k, T, "rotate");
+          expect(same.distinct).toBe(k);
+          expect(rot.distinct).toBe(Math.min(T * k, E));
+          for (const r of [...same.rounds, ...rot.rounds]) expect(new Set(r).size).toBe(k);
+        }
+      }
+    }
+  });
+  it("轮换的上界与参数计数里的 uniqueActiveUpperBound 一致（核心 1 层、无 Prelude / Coda）", () => {
+    const c = { ...REFERENCE_CONFIG, prelude: 0, coda: 0, core: 1, T: 3, E: 8, k: 2 };
+    const p = countParams(c);
+    const { d, f } = c;
+    const distinct = loopExpertUsage(c.E, c.k, c.T, "rotate").distinct;
+    const fixed = p.embedding + p.lmHead + p.attentionPerBlock + p.normPerBlock + p.routerPerBlock + p.gates + p.finalNorm;
+    expect(p.uniqueActiveUpperBound).toBe(fixed + 3 * distinct * d * f);
+    expect(() => loopExpertUsage(4, 2, 0, "same")).toThrow(RoutingError);
+  });
+});
+
+describe("多种子统计", () => {
+  it("样本标准差除以 S − 1；标准误是 σ/√S", () => {
+    const { m, s } = meanStd([0.18, 0.22, 0.2]);
+    expect(m).toBeCloseTo(0.2, 12);
+    expect(s).toBeCloseTo(0.02, 12);
+    expect(meanStd([3]).s).toBe(0);
+    expect(standardError(0.08, 4)).toBeCloseTo(0.04, 12);
+    expect(standardError(0.08, 16)).toBeCloseTo(0.02, 12);
+    expect(() => meanStd([])).toThrow(RangeError);
+    expect(() => standardError(0.1, 0)).toThrow(RangeError);
   });
 });

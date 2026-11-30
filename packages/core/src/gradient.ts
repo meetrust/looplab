@@ -65,3 +65,19 @@ export function descend(input: GradInput, steps: number): { w: number; b: number
   }
   return out;
 }
+
+/**
+ * 连续调用 backward() calls 次、中间不更新参数时，每次调用之后 w.grad 的值。
+ * PyTorch 把每次算出的梯度加进 .grad；每次调用前 zero_grad() 时，.grad 只剩最后一次的梯度。
+ */
+export function gradAfterBackwards(input: Omit<GradInput, "lr">, calls: number, zeroGrad: boolean): number[] {
+  if (!Number.isInteger(calls) || calls < 1) throw new RangeError("backward 的调用次数必须是正整数。");
+  const g = gradientStep({ ...input, lr: 0 }).dL_dw;
+  const out: number[] = [];
+  let acc = 0;
+  for (let i = 0; i < calls; i++) {
+    acc = (zeroGrad ? 0 : acc) + g;
+    out.push(acc);
+  }
+  return out;
+}

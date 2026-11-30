@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { open } from "./helpers";
+import { open, settleAnimations } from "./helpers";
 
 const PAGES = [
   "/",
@@ -20,6 +20,7 @@ for (const path of PAGES) {
     test(`axe 零违规：${path}（${theme}）`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem("looplab:theme", t), theme);
       await open(page, path);
+      await settleAnimations(page);
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
         .exclude(".katex-html")
@@ -47,6 +48,7 @@ for (const theme of ["night", "day"] as const) {
     await bug.getByRole("button", { name: "核对答案" }).click();
     await expect(bug.getByRole("status")).toBeVisible();
     await expect(shape.locator(".myth-card")).toBeVisible();
+    await settleAnimations(page);
     const result = await new AxeBuilder({ page })
       .include(".qcard")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
@@ -66,13 +68,14 @@ for (const theme of ["night", "day"] as const) {
     await sec.getByRole("button", { name: "开始关卡" }).click();
     await sec.getByRole("button", { name: /第 7 题/ }).click();
     const card = sec.locator(".step-pane .qcard");
-    await card.locator('.pee input[inputmode="decimal"]').fill("2");
+    await card.locator(".pee .num-field input").fill("2");
     await card.getByRole("button", { name: "锁定预测" }).click();
     const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
-    const run = async () =>
-      (await new AxeBuilder({ page }).include("#s-checkpoint").withTags(rules).exclude(".katex-html").analyze()).violations.map(
-        (v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`,
-      );
+    const run = async () => {
+      await settleAnimations(page);
+      const r = await new AxeBuilder({ page }).include("#s-checkpoint").withTags(rules).exclude(".katex-html").analyze();
+      return r.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`);
+    };
     expect(await run()).toEqual([]);
     // 直接写入一份交卷草稿再提交：用页面上的交卷按钮
     await page.evaluate(() => {
@@ -117,6 +120,7 @@ for (const theme of ["night", "day"] as const) {
     await expect(sec.locator(".cp-review .qfeedback")).toBeVisible();
     expect(await run()).toEqual([]);
     await open(page, "/");
+    await settleAnimations(page);
     const heat = (await new AxeBuilder({ page }).include(".mastery-heat").withTags(rules).analyze()).violations.map((v) => v.id);
     expect(heat).toEqual([]);
   });
@@ -187,10 +191,11 @@ for (const theme of ["night", "day"] as const) {
       );
     });
     const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
-    const scan = async (sel: string) =>
-      (await new AxeBuilder({ page }).include(sel).withTags(rules).exclude(".katex-html").analyze()).violations.map(
-        (v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`,
-      );
+    const scan = async (sel: string) => {
+      await settleAnimations(page);
+      const r = await new AxeBuilder({ page }).include(sel).withTags(rules).exclude(".katex-html").analyze();
+      return r.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`);
+    };
     await open(page, "/review");
     await expect(page.locator(".step-pane .qcard")).toBeVisible();
     expect(await scan("main")).toEqual([]);

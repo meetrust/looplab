@@ -124,6 +124,7 @@ export const day7: Lesson = {
           text: "点击“载入仓库内置的真实 smoke 运行结果”。这份 JSON 是在本项目的沙箱 CPU 上真实运行得到的（8 组，每组 300 步），规模很小，只用来练习读图与写结论，不是性能跑分。",
         },
         { kind: "lab", id: "ablation" },
+        { kind: "item", id: "d7-seeds-pee" },
       ],
     },
     {

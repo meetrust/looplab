@@ -684,6 +684,110 @@
   background: color-mix(in srgb, var(--l2) 12%, transparent);
   color: var(--ink);
 }
+/* 广播：从最后一维对齐的三行（a、b、结果），每格写出数字与规则，不只靠颜色 */
+.xp-bc {
+  align-self: flex-start;
+  border-collapse: separate;
+  border-spacing: 6px;
+  margin: -6px;
+  font-size: var(--fs-2xs);
+}
+.xp-bc th {
+  padding: 0 var(--sp-1) 0 0;
+  font-weight: 500;
+  color: var(--dim);
+  text-align: left;
+  white-space: nowrap;
+}
+.xp-bc thead th {
+  text-align: center;
+}
+.xp-bc td {
+  position: relative;
+  min-width: 64px;
+  height: var(--h-pill);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.xp-bc thead td {
+  border: 0;
+  min-width: 0;
+}
+.xp-bc td[data-rule="pad"] {
+  border-style: dashed;
+}
+.xp-bc td[data-rule="pad"],
+.xp-bc td[data-rule="stretch"] {
+  border-color: color-mix(in srgb, var(--l2) 55%, transparent);
+  background: color-mix(in srgb, var(--l2) 12%, transparent);
+}
+.xp-bc td[data-rule="mismatch"] {
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad);
+}
+.xp-rule {
+  display: block;
+  font-family: var(--font-body);
+  color: var(--dim);
+}
+.xp-bc td[data-rule="out"],
+.xp-bc td[data-rule="mismatch"] {
+  height: auto;
+  padding: var(--sp-1) var(--sp-2);
+  line-height: 1.4;
+}
+/* Loop-MoE：每一轮的专家，选中的实线实底，未选中的虚线 */
+.xp-rounds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xp-rounds li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+}
+.xp-ex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.xp-ex span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--dim);
+}
+.xp-ex span[data-on] {
+  border: 1px solid color-mix(in srgb, var(--l7) 55%, transparent);
+  background: color-mix(in srgb, var(--l7) 12%, transparent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.xp-bars li[data-on] .xp-k {
+  color: var(--ink);
+  font-weight: 700;
+}
 .xp-read {
   margin: 0;
   max-width: 75ch;
@@ -695,6 +799,12 @@
   color: var(--ink);
 }
 @media (forced-colors: active) {
+  .xp-ex span[data-on] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
   .xp-bar > span {
     forced-color-adjust: none;
     background: CanvasText;

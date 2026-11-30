@@ -131,6 +131,7 @@ export const day6: Lesson = {
           text: "载入参考配置，核对 8,396,034；把 T 改成 4，对照上面的推导；关掉 Embedding 共享，看 LM Head 的参数出现在分解表里。",
         },
         { kind: "lab", id: "architecture" },
+        { kind: "item", id: "d6-experts-pee" },
       ],
     },
     {

@@ -1,4 +1,5 @@
-import type { BugItem, ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, ShapeItem, StepsItem } from "../types";
+import { broadcastAlign, numel } from "@looplab/core";
+import type { BugItem, ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, PeeItem, ShapeItem, StepsItem } from "../types";
 import { dec, fmt, params, pick, sci, tex, tuple } from "./util";
 
 /** 预备模块：矩阵形状、链式法则、数值稳定。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
@@ -271,4 +272,48 @@ const flops: EstimateItem = {
   },
 };
 
-export const PREP: Item[] = [matvec, broadcast, chain, central, lseOrder, sigmoidSteps, lseBug, flops];
+const broadcastPee: PeeItem = {
+  kind: "pee",
+  id: "p0-broadcast-pee",
+  lesson: "prep",
+  level: 3,
+  topic: "形状差一个 1 的静默广播",
+  hints: ["从最后一维对齐：$(N,)$ 在左边补 1，变成 $(1, N)$。", "逐维取不为 1 的那个：第 0 维 $N$ 与 1，第 1 维 1 与 $N$。"],
+  variant(seed) {
+    const [N] = params(seed, [4], (r) => [pick(r, [3, 5, 6, 8])]);
+    const shapes = [[N, 1], [N], [1, N], [2, N]];
+    const target = 1;
+    const answer = numel(broadcastAlign([N, 1], shapes[target]!).shape!);
+    return {
+      question: `回归模型输出 $\\hat y$ 的形状是 ${tuple([N, 1])}，标签 $y$ 的形状是 ${tuple([N])}。计算 \`((y_hat - y) ** 2).mean()\` 时，$\\hat y - y$ 一共有多少个元素？先预测并锁定，再到实验里切换 $y$ 的形状验证，最后选出解释。`,
+      predict: { label: "ŷ − y 的元素个数", answer, abs: 0, unit: "个" },
+      experiment: { kind: "broadcast", aName: "ŷ", bName: "y", a: [N, 1], shapes, target },
+      task: `把 $y$ 的形状切换到 ${tuple([N])}，看两者如何对齐。`,
+      explanations: [
+        {
+          text: `两边都是 ${N} 个数，按位置逐个相减`,
+          wrong: {
+            tag: "broadcast-silent",
+            why: `位置对不上：$y$ 补成 ${tuple([1, N])} 后与 ${tuple([N, 1])} 互相扩展，得到 ${N}×${N} 个差。`,
+          },
+        },
+        {
+          text: `$y$ 被当成列向量 ${tuple([N, 1])}，结果仍是 ${tuple([N, 1])}`,
+          wrong: { tag: "broadcast-left-align", why: `广播从最后一维对齐，${tuple([N])} 相当于 ${tuple([1, N])}，是一行。` },
+        },
+        {
+          text: "形状不同，减法会报错",
+          wrong: { tag: "broadcast-rule", why: "每一维要么相等、要么有一方为 1，这里两维都满足，不会报错，所以更难发现。" },
+        },
+        {
+          text: `从最后一维对齐，$y$ 补成 ${tuple([1, N])}；两边大小为 1 的维度都被扩展，结果是 ${tuple([N, N])}`,
+        },
+      ],
+      correct: 3,
+      traps: [{ value: N, tag: "broadcast-silent", why: `那是形状一致时的元素个数；这里两边互相扩展，是 ${N} × ${N} = ${answer}。` }],
+      explain: `右对齐：${tuple([N, 1])} 与 ${tuple([1, N])}。第 0 维 $y$ 的 1 扩展成 ${N}，第 1 维 $\\hat y$ 的 1 扩展成 ${N}，结果 ${tuple([N, N])}，共 ${answer} 个元素；MSE 在这 ${answer} 个“差”上求平均，不报错但数值错了。改法：\`y.view(-1, 1)\` 或 \`y_hat.squeeze(-1)\`，训练前用 \`assert y_hat.shape == y.shape\` 把关。`,
+    };
+  },
+};
+
+export const PREP: Item[] = [matvec, broadcast, chain, central, lseOrder, sigmoidSteps, lseBug, broadcastPee, flops];

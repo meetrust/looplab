@@ -1,4 +1,5 @@
-import type { BugItem, ChoiceItem, Item, NumericItem, OrderItem, ShapeItem } from "../types";
+import { gradAfterBackwards } from "@looplab/core";
+import type { BugItem, ChoiceItem, Item, NumericItem, OrderItem, PeeItem, ShapeItem } from "../types";
 import { dec, fmt, params, pick, tex, tuple } from "./util";
 
 /** Day 1 · 张量与神经网络。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
@@ -70,8 +71,8 @@ const linregGrad: NumericItem = {
     return {
       question: `$L = (wx + b - y)^2$，当前 $w = ${w}$、$x = ${x}$、$b = ${b}$、$y = ${y}$。求两个梯度。`,
       fields: [
-        { id: "w", label: "∂L/∂w", answer: 2 * e * x, integer: true },
-        { id: "b", label: "∂L/∂b", answer: 2 * e, integer: true },
+        { id: "w", label: "∂L/∂w", answer: 2 * e * x, integer: true, signed: true },
+        { id: "b", label: "∂L/∂b", answer: 2 * e, integer: true, signed: true },
       ],
       traps: [
         { field: "w", value: e * x, tag: "power-rule", why: "平方求导要乘 2：$\\partial L/\\partial e = 2e$。" },
@@ -130,7 +131,7 @@ const lrDiverge: NumericItem = {
     return {
       question: `单样本 $L = (wx + b - y)^2$，用学习率 $\\eta$ 同时更新 $w$ 和 $b$。$x = ${x}$、$\\eta = ${eta}$ 时，一步之后误差 $e = wx + b - y$ 变成原来的多少倍？学习率超过多少时训练会发散？`,
       fields: [
-        { id: "factor", label: "误差的倍数", answer: factor, abs: 1e-9 },
+        { id: "factor", label: "误差的倍数", answer: factor, abs: 1e-9, signed: true },
         { id: "crit", label: "临界学习率", answer: crit },
       ],
       traps: [
@@ -246,4 +247,49 @@ const gradStep: ChoiceItem = {
     "$\\partial L/\\partial w = 2(wx+b-y)x > 0$，梯度下降 $w \\leftarrow w-\\eta\\cdot(\\text{正数})$，所以 $w$ 减小。在 Gradient Playground 里拖动 w 验证。",
 };
 
-export const DAY1: Item[] = [zeroGrad, biasShape, gradStep, linregGrad, backpropOrder, lrDiverge, mlpBug, mlpParams];
+const accumPee: PeeItem = {
+  kind: "pee",
+  id: "d1-accum-pee",
+  lesson: "day1",
+  level: 3,
+  topic: "忘了 zero_grad 的梯度累加",
+  hints: [
+    "先算一次 backward 的梯度：$\\partial L/\\partial w = 2(wx + b - y)\\,x$。",
+    "参数没变，每次 backward 算出的梯度都一样；再想 `.grad` 是覆盖还是相加。",
+  ],
+  variant(seed) {
+    const [w, x, y, k] = params(
+      seed,
+      [2, 3, 4, 3],
+      (r) => [pick(r, [1, 2, 3]), pick(r, [1, 2, 3]), pick(r, [1, 2, 5, 7]), pick(r, [2, 3, 4])],
+      ([w, x, y]) => w * x !== y,
+    );
+    const grads = gradAfterBackwards({ w, b: 0, x, y }, k, false);
+    const g = grads[0]!;
+    const answer = grads.at(-1)!;
+    return {
+      question: `单样本线性回归 $L = (wx + b - y)^2$，$w = ${w}$、$b = 0$、$x = ${x}$、$y = ${y}$。训练循环每一步都重新前向算出 $L$ 并调用 \`L.backward()\`，但忘了 \`optimizer.zero_grad()\`，也还没有调用 \`optimizer.step()\`（参数不变）。连续 ${k} 步之后，\`w.grad\` 是多少？先预测并锁定，再到实验里验证，最后选出解释。`,
+      predict: { label: `${k} 步之后的 w.grad`, answer, abs: 0, signed: true },
+      experiment: { kind: "grad-accum", w, b: 0, x, y, Ns: [1, 2, 3, 4], target: { calls: k, zeroGrad: false } },
+      task: `把 backward 的次数调到 ${k}，并保持“每次之前 zero_grad()”关闭。`,
+      explanations: [
+        {
+          text: "每次 backward 都把新梯度写进 `.grad`，覆盖旧值",
+          wrong: { tag: "zero-grad", why: `不会覆盖：\`.grad\` 是累加的，${k} 次之后是 ${k} × ${g}。` },
+        },
+        {
+          text: `backward 把这一次的梯度加进 \`.grad\`；不清零就一直累加，${k} 次是一次的 ${k} 倍`,
+        },
+        {
+          text: "`.grad` 会对多次 backward 自动取平均，所以仍等于一次的梯度",
+          wrong: { tag: "grad-average", why: "PyTorch 只做加法，不做平均；要平均得自己把损失除以次数。" },
+        },
+      ],
+      correct: 1,
+      traps: [{ value: g, tag: "zero-grad", why: `${g} 是一次 backward 的梯度；没清零的话 ${k} 次累加成 ${answer}。` }],
+      explain: `一次 backward：$e = ${w}\\cdot${x} - ${y} = ${w * x - y}$，$\\partial L/\\partial w = 2e\\,x = ${g}$。PyTorch 把每次算出的梯度加进 \`.grad\`，参数又没变，${k} 次之后是 ${k} × ${g} = ${answer}。这正是每步先 \`zero_grad()\` 的原因；反过来，梯度累积训练就是故意不清零、把损失除以累积步数。`,
+    };
+  },
+};
+
+export const DAY1: Item[] = [zeroGrad, biasShape, gradStep, linregGrad, backpropOrder, lrDiverge, mlpBug, accumPee, mlpParams];

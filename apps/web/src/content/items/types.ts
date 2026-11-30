@@ -50,6 +50,11 @@ export interface NumericField {
   answer: number;
   /** 整数题必须完全相等；否则按相对误差 rel（默认 1e−3）与绝对误差 abs 中较宽的一个 */
   integer?: boolean;
+  /**
+   * 答案可能为负：输入框改用文字键盘（手机的数字小键盘没有负号）。
+   * 按题目整体设置、不随变式变化，键盘不会透露这一组数字的答案正负。
+   */
+  signed?: boolean;
   rel?: number;
   abs?: number;
 }
@@ -138,12 +143,21 @@ export type Experiment =
   /** N 个 token、E 个专家、Top-1；每个 token 给选中的专家 pTop 的概率；m 是路由到专家 1 的 token 数 */
   | { kind: "moe-balance"; N: number; E: number; pTop: number; skews: number[]; target: number }
   /** 标量线性核心 R(s) = a·s，从 s0 出发，固定 β 循环 T 轮 */
-  | { kind: "loop-gate"; a: number; s0: number; betas: number[]; Ts: number[]; target: { beta: number; T: number } };
+  | { kind: "loop-gate"; a: number; s0: number; betas: number[]; Ts: number[]; target: { beta: number; T: number } }
+  /** a 的形状固定，b 的形状在 shapes 里切换；target 是 shapes 的下标。广播结果由引擎的 broadcastAlign 算出 */
+  | { kind: "broadcast"; aName: string; bName: string; a: number[]; shapes: number[][]; target: number }
+  /** 单样本线性回归 L = (wx + b − y)²：连续调用 backward() 的次数与是否每次先 zero_grad() */
+  | { kind: "grad-accum"; w: number; b: number; x: number; y: number; Ns: number[]; target: { calls: number; zeroGrad: boolean } }
+  /** 共享核心里的一层 MoE（E 个专家、Top-k）循环 T 轮；路由每轮相同或轮换 */
+  | { kind: "loop-experts"; E: number; k: number; Ts: number[]; target: { T: number; routing: "same" | "rotate" } }
+  /** 种子间标准差 σ 固定，比较不同种子数 S 下均值的标准误 */
+  | { kind: "seed-se"; sigma: number; Ss: number[]; target: number };
 
 export interface PeeVariant {
   question: string;
   /** 预测栏 */
-  predict: { label: string; answer: number; abs: number; unit?: string };
+  /** signed：同 NumericField.signed */
+  predict: { label: string; answer: number; abs: number; unit?: string; signed?: boolean };
   experiment: Experiment;
   /** 到达目标状态时的说明，例如“把 τ 调到 0.25” */
   task: string;

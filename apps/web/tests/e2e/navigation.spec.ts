@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, open, ROUTES } from "./helpers";
 
@@ -17,10 +18,20 @@ test("深链接直达课程章节", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("MoE");
 });
 
-test("不存在的地址返回 404 页面", async ({ page }) => {
-  const res = await page.goto("/learn/day9");
-  expect(res?.status()).toBe(404);
-  await expect(page.getByText("这个地址没有对应的页面。")).toBeVisible();
+test("不存在的地址返回 404 页面：与其他页面同一骨架，有唯一的 h1、导航与回到总览的链接，axe 零违规", async ({ page }) => {
+  for (const path of ["/learn/day9", "/lab/nope", "/nope"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("这个地址没有对应的页面");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main#main")).toBeVisible();
+    await expect(page.getByRole("link", { name: "跳到正文" })).toBeAttached();
+    await expect(page.getByRole("main").getByRole("link", { name: "返回学习总览" })).toBeVisible();
+  }
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+  expect(result.violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("main").getByRole("link", { name: "返回学习总览" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("从首页进入课程与实验，前后课程导航可用", async ({ page, isMobile }) => {

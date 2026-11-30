@@ -131,3 +131,22 @@ export function combineDenseReference(r: RoutingResult, expert: (e: number, t: n
     return acc;
   });
 }
+
+export type LoopRouting = "same" | "rotate";
+
+/**
+ * 共享核心里的一层 MoE 在 T 轮循环中，一个 token 用到的专家。
+ * 合成路由分数（演示用）：same 每轮都偏爱同样的 k 个专家；rotate 每轮偏爱紧接着的 k 个（上界情形）。
+ * 每轮的选择由 route() 的 Top-k 给出；distinct 是 T 轮里用到的不同专家数。
+ */
+export function loopExpertUsage(E: number, k: number, T: number, routing: LoopRouting): { rounds: number[][]; distinct: number } {
+  validateRouting(E, k);
+  if (!Number.isInteger(T) || T < 1) throw new RoutingError(`循环轮数 T 必须是正整数，当前为 ${T}。`);
+  const logits = Array.from({ length: T }, (_, r) => {
+    const row = Array.from({ length: E }, () => 0);
+    for (let j = 0; j < k; j++) row[(routing === "rotate" ? r * k + j : j) % E] = 2 + (k - j);
+    return row;
+  });
+  const rounds = route(logits, k, "raw").tokens.map((t) => [...t.experts].sort((x, y) => x - y));
+  return { rounds, distinct: new Set(rounds.flat()).size };
+}

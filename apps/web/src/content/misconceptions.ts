@@ -25,6 +25,18 @@ export const MISCONCEPTIONS = {
     counter: "$(4,1)+(3,)$：从最后一维对齐，1 扩展成对方的大小，结果 $(4,3)$。",
     at: { lesson: "day1", stage: "shapes" },
   },
+  "broadcast-silent": {
+    name: "差一个大小为 1 的维度时，按位置逐个运算",
+    why: "$(N, 1)$ 和 $(N,)$ 打印出来都是 N 个数，看起来是同一组数据。",
+    counter: "$\\hat y$ 形状 $(4, 1)$、$y$ 形状 $(4,)$：右对齐后是 $(4, 1)$ 与 $(1, 4)$，$\\hat y - y$ 是 16 个差，MSE 不报错却算错了。",
+    at: { lesson: "prep", stage: "shapes" },
+  },
+  "broadcast-left-align": {
+    name: "一维张量会被当成列向量（从左对齐）",
+    why: "数学里习惯把向量写成列，就以为 $(N,)$ 相当于 $(N, 1)$。",
+    counter: "广播从最后一维对齐，维数不够在左边补 1：$(N,)$ 相当于 $(1, N)$，是一行而不是一列。",
+    at: { lesson: "prep", stage: "shapes" },
+  },
   "softmax-normalize": {
     name: "Softmax 只是取指数",
     why: "公式的分子最显眼，分母的归一化容易被忽略。",
@@ -199,6 +211,12 @@ export const MISCONCEPTIONS = {
     counter: "连续两次 `backward()` 不清零，`.grad` 是两次梯度之和；参数共享正是靠这种累加。",
     at: { lesson: "day1", stage: "code" },
   },
+  "grad-average": {
+    name: "多次 backward() 的梯度会自动取平均",
+    why: "损失里常有 mean，就以为 `.grad` 也会替你做平均。",
+    counter: "同一个梯度 12 连续累加 3 次，`.grad` 是 36；要平均得自己把损失除以 3（梯度累积正是这样做的）。",
+    at: { lesson: "day1", stage: "code" },
+  },
   "broadcast-grad-sum": {
     name: "偏置的梯度保留 batch 维，或沿 batch 取平均",
     why: "前向时偏置加到了每个样本上，反向时直觉是“每个样本一份梯度”。",
@@ -321,6 +339,19 @@ export const MISCONCEPTIONS = {
     counter: "参考配置里 router $dE=1{,}024$、两处 RMSNorm $2d=512$；漏掉它们，总数就对不上 PyTorch 的 8,396,034。",
     at: { lesson: "day6", stage: "math" },
   },
+  "loop-same-experts": {
+    name: "共享核心每轮都选同样的专家",
+    why: "权重是同一份，就以为路由结果也每轮一样。",
+    counter:
+      "路由概率 $\\operatorname{softmax}(W_r h)$ 里的 $h$ 是这一轮进入核心的状态：$W_r$ 共享，$h$ 每轮都在变，Top-k 选中的专家可以变；E = 8、k = 2 循环 3 轮最多用到 6 个。",
+    at: { lesson: "day6", stage: "math" },
+  },
+  "loop-all-experts": {
+    name: "循环几轮就会把所有专家都算一遍",
+    why: "专家都在共享核心里，多跑几轮像是迟早轮到每一个。",
+    counter: "每轮只算 k 个，T 轮最多 $\\min(Tk, E)$ 个：E = 8、k = 2、T = 3 最多 6 个，另外 2 个这次一次也没算。",
+    at: { lesson: "day6", stage: "math" },
+  },
   "ce-flatten": {
     name: "(B, N, V) 的 logits 可以原样传给 cross_entropy",
     why: "logits 和目标的前两维一一对应，看起来不用改形状。",
@@ -362,6 +393,18 @@ export const MISCONCEPTIONS = {
     name: "种子间的标准差除以 S",
     why: "求平均时除以 S，求方差时也顺手除以 S。",
     counter: "样本标准差除以 $S-1$：0.18、0.22、0.20 三个种子，除以 $S-1$ 得 0.02，除以 $S$ 只有 0.0163。",
+    at: { lesson: "day7", stage: "math" },
+  },
+  "se-linear": {
+    name: "种子数翻倍，均值的误差就减半",
+    why: "直觉上数据多一倍、误差少一半，按线性去估算。",
+    counter: "均值的标准误是 $\\sigma/\\sqrt S$：4 个种子到 8 个只降到 $1/\\sqrt 2 \\approx 0.71$；要减半得到 16 个。",
+    at: { lesson: "day7", stage: "math" },
+  },
+  "std-shrinks": {
+    name: "种子越多，种子间的标准差越小",
+    why: "把“均值更准”和“波动更小”混为一谈。",
+    counter: "σ 衡量单个种子之间的波动，是训练过程本身的性质，多跑种子只会把它估得更准；变小的是均值的标准误 $\\sigma/\\sqrt S$。",
     at: { lesson: "day7", stage: "math" },
   },
   overclaim: {

@@ -1,5 +1,5 @@
-import { countParams, estimateBudget, REFERENCE_CONFIG } from "@looplab/core";
-import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem } from "../types";
+import { countParams, estimateBudget, REFERENCE_CONFIG, standardError } from "@looplab/core";
+import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, PeeItem } from "../types";
 import { dec, fmt, params, pick, sci, tex } from "./util";
 
 /** Day 7 · 科研实验。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
@@ -62,7 +62,7 @@ const matchError: NumericItem = {
     const x = (ref * (100 + pct)) / 100;
     return {
       question: `以 D 组为参照（总参数 ${fmt(ref)}），某一组调整中间维度后总参数是 ${fmt(x)}。它的相对匹配误差是多少？`,
-      fields: [{ id: "e", label: "匹配误差", unit: "%", answer: pct }],
+      fields: [{ id: "e", label: "匹配误差", unit: "%", answer: pct, signed: true }],
       traps: [
         {
           field: "e",
@@ -201,4 +201,53 @@ const flops: EstimateItem = {
   },
 };
 
-export const DAY7: Item[] = [matchModes, synthetic, matchError, meanStd, workflow, computeMost, conclusion, flops];
+const seedsPee: PeeItem = {
+  kind: "pee",
+  id: "d7-seeds-pee",
+  lesson: "day7",
+  level: 3,
+  topic: "种子数与均值的标准误",
+  hints: ["均值的标准误是 $\\sigma/\\sqrt S$。", "标准误要变成原来的 $1/k$，$\\sqrt S$ 就要变成原来的 $k$ 倍。"],
+  variant(seed) {
+    const [sigma, S1, k] = params(
+      seed,
+      [0.08, 4, 2],
+      (r) => [pick(r, [0.04, 0.06, 0.08]), pick(r, [2, 3, 4]), pick(r, [2, 3])],
+      ([_s, S1, k]) => S1 !== k,
+    );
+    const answer = S1 * k * k;
+    const Ss = [S1, S1 * k, answer, answer * k];
+    const se1 = standardError(sigma, S1);
+    return {
+      question: `某个消融指标在不同种子之间的标准差 σ = ${sigma}（合成演示数据）。用 ${S1} 个种子时，均值的标准误是 ${dec(se1, 3)}。要把均值的标准误降到原来的 1/${k}，一共需要多少个种子？先预测并锁定，再到实验里验证，最后选出解释。`,
+      predict: { label: "需要的种子数", answer, abs: 0, unit: "个" },
+      experiment: { kind: "seed-se", sigma, Ss, target: answer },
+      task: `把种子数调到 S = ${answer}，对比 S = ${S1} 时的标准误。`,
+      explanations: [
+        {
+          text: `标准误与种子数成反比，种子数乘 ${k} 就降到 1/${k}`,
+          wrong: { tag: "se-linear", why: `标准误是 $\\sigma/\\sqrt S$：种子数乘 ${k} 只降到 $1/\\sqrt{${k}}$。` },
+        },
+        {
+          text: "种子越多，种子间的标准差 σ 越小，所以误差下降",
+          wrong: { tag: "std-shrinks", why: "σ 是单个种子之间的波动，不随 S 变小；变小的是均值的标准误。" },
+        },
+        {
+          text: `标准误是 $\\sigma/\\sqrt S$：要降到 1/${k}，$\\sqrt S$ 要乘 ${k}，种子数要乘 ${k}² = ${k * k}`,
+        },
+        {
+          text: "种子数只影响跑实验的时间，不影响能不能下结论",
+          wrong: { tag: "overclaim", why: "均值差小于几倍标准误时，差异分辨不出来；种子数决定这个误差有多大。" },
+        },
+      ],
+      correct: 2,
+      traps: [
+        { value: S1 * k, tag: "se-linear", why: `${S1 * k} 个种子只把标准误降到 $1/\\sqrt{${k}}$；要乘 ${k}² 才是 1/${k}。` },
+        { value: k * k, tag: "se-linear", why: `${k}² 是倍数，还要乘原来的 ${S1} 个种子：${S1} × ${k * k} = ${answer}。` },
+      ],
+      explain: `均值的标准误 $\\sigma/\\sqrt S$：S = ${S1} 时 ${dec(se1, 3)}；降到 1/${k} 要 $\\sqrt S$ 变成 ${k} 倍，即 S = ${S1} × ${k}² = ${answer}，标准误 ${dec(standardError(sigma, answer), 3)}。所以多跑种子收益递减：误差每减半，算力要翻两番。`,
+    };
+  },
+};
+
+export const DAY7: Item[] = [matchModes, synthetic, matchError, meanStd, workflow, computeMost, conclusion, seedsPee, flops];

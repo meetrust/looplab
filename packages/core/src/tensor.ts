@@ -24,6 +24,11 @@ export function formatShape(s: Shape): string {
   return `(${s[0]}, ${s[1]})`;
 }
 
+/** 任意维数的形状，按 PyTorch 的写法：一维写成 (4,)，标量写成 () */
+export function formatDims(s: readonly number[]): string {
+  return s.length === 1 ? `(${s[0]},)` : `(${s.join(", ")})`;
+}
+
 /** 校验每行长度一致、元素为有限数。 */
 export function assertMatrix(a: Matrix, name = "矩阵"): Shape {
   if (!Array.isArray(a) || a.length === 0) throw new ShapeError(`${name}为空：至少需要 1 行 1 列。`);
@@ -95,6 +100,57 @@ export function broadcastShape(sa: Shape, sb: Shape): Shape {
   }
   return [out[0]!, out[1]!];
 }
+
+/** 广播时一个对齐维度的情况：a、b 在这一维的大小（缺失为 null）、结果大小与适用的规则。 */
+export interface BroadcastAxis {
+  a: number | null;
+  b: number | null;
+  out: number | null;
+  /** equal 相等；stretch-a / stretch-b 该方为 1 被扩展；pad-a / pad-b 该方缺这一维（左边补 1）；mismatch 不能广播 */
+  rule: "equal" | "stretch-a" | "stretch-b" | "pad-a" | "pad-b" | "mismatch";
+}
+
+export interface BroadcastAlignment {
+  axes: BroadcastAxis[];
+  /** 结果形状；有任何一维不能广播时为 null */
+  shape: number[] | null;
+  error: string | null;
+}
+
+/**
+ * 任意维数的广播（NumPy / PyTorch 规则）：从最后一维对齐，维数少的一方在左边补 1；
+ * 每一维要么相等、要么其中一方为 1。逐维给出对齐结果，供可视化与判题使用。
+ */
+export function broadcastAlign(sa: readonly number[], sb: readonly number[]): BroadcastAlignment {
+  for (const [name, s] of [
+    ["a", sa],
+    ["b", sb],
+  ] as const) {
+    if (s.some((n) => !Number.isInteger(n) || n < 1)) throw new ShapeError(`${name} 的形状 ${formatDims(s)} 必须由正整数组成。`);
+  }
+  const rank = Math.max(sa.length, sb.length);
+  const axes: BroadcastAxis[] = [];
+  let error: string | null = null;
+  for (let i = 0; i < rank; i++) {
+    const a = i - (rank - sa.length) >= 0 ? sa[i - (rank - sa.length)]! : null;
+    const b = i - (rank - sb.length) >= 0 ? sb[i - (rank - sb.length)]! : null;
+    let axis: BroadcastAxis;
+    if (a === null) axis = { a, b, out: b, rule: "pad-a" };
+    else if (b === null) axis = { a, b, out: a, rule: "pad-b" };
+    else if (a === b) axis = { a, b, out: a, rule: "equal" };
+    else if (a === 1) axis = { a, b, out: b, rule: "stretch-a" };
+    else if (b === 1) axis = { a, b, out: a, rule: "stretch-b" };
+    else {
+      axis = { a, b, out: null, rule: "mismatch" };
+      error ??= `无法广播 ${formatDims(sa)} 与 ${formatDims(sb)}：从右数第 ${rank - i} 维分别为 ${a} 和 ${b}，既不相等也没有一方为 1。`;
+    }
+    axes.push(axis);
+  }
+  return { axes, shape: error ? null : axes.map((x) => x.out!), error };
+}
+
+/** 形状的元素个数（空形状即标量，为 1） */
+export const numel = (shape: readonly number[]) => shape.reduce((a, n) => a * n, 1);
 
 export function broadcastBinary(a: Matrix, b: Matrix, op: (x: number, y: number) => number): Matrix {
   const sa = assertMatrix(a, "A");

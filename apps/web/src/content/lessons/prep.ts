@@ -107,6 +107,7 @@ export const prep: Lesson = {
       blocks: [
         { kind: "p", text: "在 Tensor Playground 里故意制造一次“内维不匹配”，读懂错误信息；再试试 $(3, 1) + (1, 4)$ 的广播。" },
         { kind: "lab", id: "tensor" },
+        { kind: "item", id: "p0-broadcast-pee" },
       ],
     },
     {

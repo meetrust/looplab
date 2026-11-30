@@ -1,5 +1,5 @@
 import { type ExperimentBundle, type ExperimentRun, parseExperimentBundle, VARIANT_LABEL, type VariantId } from "@looplab/core/schema";
-import { formatCount } from "@looplab/core";
+import { formatCount, meanStd } from "@looplab/core";
 import { FileUp, FlaskConical, Trash2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { EmptyState, Note } from "@/components/ts/primitives";
@@ -13,12 +13,6 @@ import { LinePlot } from "./plot";
 const VC: Record<VariantId, "l1" | "l4" | "l2" | "l7"> = { A_dense: "l1", B_moe: "l4", C_loop_dense: "l2", D_loop_moe: "l7" };
 const ORDER: VariantId[] = ["A_dense", "B_moe", "C_loop_dense", "D_loop_moe"];
 const nf = (v: number | null | undefined, d = 3) => (v === null || v === undefined ? "未测" : fmt(v, d));
-
-function meanStd(xs: number[]) {
-  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const s = xs.length > 1 ? Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (xs.length - 1)) : 0;
-  return { m, s };
-}
 
 export function AblationLab() {
   const [bundle, setBundle] = useState<ExperimentBundle | null>(null);

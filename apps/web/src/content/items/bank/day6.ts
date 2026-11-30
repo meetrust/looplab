@@ -1,5 +1,5 @@
-import { countParams, REFERENCE_CONFIG } from "@looplab/core";
-import type { BugItem, ChoiceItem, Item, NumericItem, OrderItem, ShapeItem } from "../types";
+import { countParams, loopExpertUsage, REFERENCE_CONFIG } from "@looplab/core";
+import type { BugItem, ChoiceItem, Item, NumericItem, OrderItem, PeeItem, ShapeItem } from "../types";
 import { fmt, params, pick, tex, tuple } from "./util";
 
 /** Day 6 · Loop-MoE 组装、训练与生成。L1 ×2、L2 ×3、L3 ×2、L4 ×1。 */
@@ -238,4 +238,57 @@ const transfer: NumericItem = {
   },
 };
 
-export const DAY6: Item[] = [ceFlatten, routes, tied, blockParams, generateOrder, initialLoss, paramBug, transfer];
+const expertsPee: PeeItem = {
+  kind: "pee",
+  id: "d6-experts-pee",
+  lesson: "day6",
+  level: 3,
+  topic: "共享核心里用到的不同专家",
+  hints: [
+    "每一轮 Top-k 选 k 个专家；路由概率 $\\operatorname{softmax}(W_r h)$ 里的 $h$ 是这一轮进入核心的状态。",
+    "每轮都选与之前不同的专家时，T 轮一共选了多少次？会不会超过专家总数？",
+  ],
+  variant(seed) {
+    const [E, k, T] = params(
+      seed,
+      [8, 2, 3],
+      (r) => [pick(r, [6, 8]), pick(r, [1, 2]), pick(r, [2, 3])],
+      ([E, k, T]) => T * k < E,
+    );
+    const answer = loopExpertUsage(E, k, T, "rotate").distinct;
+    return {
+      question: `Loop-MoE 的共享核心里有一层 MoE：E = ${E} 个专家、Top-${k} 路由，核心循环 T = ${T} 轮。如果每一轮的路由都选与之前不同的专家，一个 token 在这一层一共用到多少个不同专家？先预测并锁定，再到实验里验证，最后选出解释。`,
+      predict: { label: `${T} 轮里用到的不同专家`, answer, abs: 0, unit: "个" },
+      experiment: { kind: "loop-experts", E, k, Ts: [1, 2, 3, 4, 5], target: { T, routing: "rotate" } },
+      task: `把轮数调到 T = ${T}，路由切换成“每轮轮换”。`,
+      explanations: [
+        {
+          text: `共享核心每轮用同一组权重，所以每轮选的专家也一样，始终是 ${k} 个`,
+          wrong: {
+            tag: "loop-same-experts",
+            why: "router 的 $W_r$ 共享，但每轮进入核心的状态 $h$ 不同，路由概率跟着变，选中的专家可以不同。",
+          },
+        },
+        {
+          text: "只要循环起来，所有专家都会被算一遍",
+          wrong: { tag: "loop-all-experts", why: `每轮只算 ${k} 个；${T} 轮最多 ${T * k} 个，还有 ${E - T * k} 个这次一次也没算。` },
+        },
+        {
+          text: `路由分数取决于每轮的状态，选中的专家可以变；每轮 ${k} 个，${T} 轮最多 ${T}×${k} 个，且不超过 E`,
+        },
+        {
+          text: "循环 T 轮，存储的专家参数也变成 T 份",
+          wrong: { tag: "loop-params-times-t", why: "存储的仍是同一份 E 个专家；T 只改变执行次数。" },
+        },
+      ],
+      correct: 2,
+      traps: [
+        { value: k, tag: "loop-same-experts", why: `每轮相同时才是 ${k} 个；题目是每轮都换。` },
+        { value: E, tag: "loop-all-experts", why: `${T} 轮只做了 ${T * k} 次选择，到不了全部 ${E} 个。` },
+      ],
+      explain: `每轮 Top-${k} 选 ${k} 个；路由概率 $\\operatorname{softmax}(W_r h)$ 随每轮进入核心的状态 $h$ 变化，每轮都换的上界是 $\\min(Tk, E) = \\min(${T * k}, ${E}) = ${answer}$。存储的始终是 ${E} 个专家，每轮执行的只有 ${k} 个：这就是参数计数里“唯一激活参数上界”的来源。把 T 继续调大，用到的专家数会停在 ${E}。`,
+    };
+  },
+};
+
+export const DAY6: Item[] = [ceFlatten, routes, tied, blockParams, generateOrder, initialLoss, paramBug, expertsPee, transfer];

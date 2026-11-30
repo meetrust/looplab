@@ -159,10 +159,11 @@ function NumericArea({ item, seed, answer, onChange, checked, verdict, uid }: P<
           <span className="num-input">
             <Input
               id={`${uid}-${f.id}`}
-              inputMode="decimal"
+              inputMode={f.signed ? "text" : "decimal"}
               autoComplete="off"
+              autoCapitalize="off"
               spellCheck={false}
-              placeholder={f.integer ? "如 1,048,576" : "如 0.98"}
+              placeholder={f.signed ? (f.integer ? "如 -12" : "如 -0.5") : f.integer ? "如 1,048,576" : "如 0.98"}
               value={values[i] ?? ""}
               readOnly={checked}
               onChange={(e) => {
@@ -382,8 +383,9 @@ function EstimateArea({ item, seed, answer, onChange, checked, verdict, uid }: P
         <span className="num-input">
           <Input
             id={`${uid}-est`}
-            inputMode="decimal"
+            inputMode="text"
             autoComplete="off"
+            autoCapitalize="off"
             spellCheck={false}
             placeholder="如 2.1e9"
             value={value}
@@ -487,10 +489,11 @@ function PeeArea({ item, seed, answer, onChange, checked, verdict, uid }: P<"pee
           <span className="num-input">
             <Input
               id={`${uid}-pred`}
-              inputMode="decimal"
+              inputMode={v.predict.signed ? "text" : "decimal"}
               autoComplete="off"
+              autoCapitalize="off"
               spellCheck={false}
-              placeholder={v.predict.abs === 0 ? "如 3" : "如 0.5"}
+              placeholder={v.predict.signed ? (v.predict.abs === 0 ? "如 -12" : "如 -0.5") : v.predict.abs === 0 ? "如 3" : "如 0.5"}
               value={a.predict}
               readOnly={checked || a.locked}
               onChange={(e) => onChange({ ...a, predict: e.target.value })}

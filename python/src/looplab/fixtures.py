@@ -153,7 +153,7 @@ def loop_case() -> dict:
         "s0": [0.5, -0.4],
         "gates": [{"w": w_, "b": b_} for w_, b_ in gates],
         "steps": steps,
-        "chain": {"w": 1.3, "x": 0.7, "T": 3, "value": float(y), "grad": float(w.grad)},
+        "chain": {"w": 1.3, "x": 0.7, "T": 3, "value": float(y.detach()), "grad": float(w.grad)},
         "rmsnormCheck": {"x": [3.0, -4.0, 12.0], "y": _l(rmsnorm(_t([3.0, -4.0, 12.0])))},
     }
 
@@ -171,7 +171,7 @@ def gradient_case() -> dict:
                 "x": x,
                 "y": y,
                 "lr": lr,
-                "loss": float(loss),
+                "loss": float(loss.detach()),
                 "dw": float(tw.grad),
                 "db": float(tb.grad),
                 "nextW": w - lr * float(tw.grad),

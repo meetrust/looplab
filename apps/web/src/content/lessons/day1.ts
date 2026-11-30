@@ -119,6 +119,7 @@ export const day1: Lesson = {
         },
         { kind: "lab", id: "tensor" },
         { kind: "lab", id: "gradient" },
+        { kind: "item", id: "d1-accum-pee" },
       ],
     },
     {

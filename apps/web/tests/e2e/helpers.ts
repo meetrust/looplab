@@ -74,7 +74,7 @@ export async function answerCurrent(card: Locator) {
       for (const step of await card.locator(".step").all()) await step.locator(".choice").first().click();
       break;
     case "预测–实验–解释": {
-      await card.locator('.pee input[inputmode="decimal"]').fill("1");
+      await card.locator(".pee .num-field input").fill("1");
       await card.getByRole("button", { name: "锁定预测" }).click();
       // 把实验里属于目标状态的按钮都按下（因果实验的掩码开关默认打开）
       for (const goal of await card.locator(".xp [data-goal]").all()) {
@@ -129,4 +129,14 @@ export async function expectPrevNextAlike(page: Page, scope: Locator) {
   expect(first.prev).toContain(" dashed ");
   // 回到第一题，不改变调用方的位置
   while (!(await prev.isDisabled())) await prev.click();
+}
+
+/**
+ * 等所有有限次的动画播完（判定、误区卡等的入场从 enter-opacity 淡入，约 0.28s），
+ * 再做对比度一类的检查；无限循环的“进行中”动画不等。
+ */
+export async function settleAnimations(page: Page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== "running"),
+  );
 }

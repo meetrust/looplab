@@ -2,7 +2,8 @@ import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/r
 import { LucideProvider } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
-import { EmptyState } from "@/components/ts/primitives";
+import { Atlas } from "@/components/shell/atlas";
+import { Eyebrow } from "@/components/ts/primitives";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { THEME_BOOT } from "@/lib/theme";
 import appCss from "../styles/app.css?url";
@@ -34,14 +35,19 @@ function RootComponent() {
   return <Outlet />;
 }
 
+/** 未知地址：用与其他页面相同的骨架（导航、跳到正文、页脚），并给出唯一的 h1 与回到总览的链接 */
 function NotFound() {
   return (
-    <main id="main" className="page">
-      <EmptyState title="这个地址没有对应的页面。" action="从学习总览重新进入课程或实验室。" />
+    <Atlas>
+      <section className="page-head">
+        <Eyebrow>NOT FOUND · 404</Eyebrow>
+        <h1>这个地址没有对应的页面</h1>
+        <p className="lede">可能是链接写错了，或者课程、实验的编号变了。从学习总览重新进入课程或实验室。</p>
+      </section>
       <p className="blk-p">
         <Link to="/">返回学习总览</Link>
       </p>
-    </main>
+    </Atlas>
   );
 }
 

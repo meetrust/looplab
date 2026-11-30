@@ -84,7 +84,7 @@ const gateStep: NumericItem = {
     );
     return {
       question: `把状态看成一个标量。本轮 $S_r = ${s}$，核心给出的候选 $\\hat S_{r+1} = ${c}$，门控 $\\beta = ${b}$。$S_{r+1}$ 是多少？`,
-      fields: [{ id: "s", label: "S_{r+1}", answer: s + b * (c - s), abs: 1e-9 }],
+      fields: [{ id: "s", label: "S_{r+1}", answer: s + b * (c - s), abs: 1e-9, signed: true }],
       traps: [
         { field: "s", value: b * c, tag: "gate-interp", why: "丢掉了残差：$\\beta$ 乘候选之外，还要保留 $(1-\\beta)S_r$。" },
         { field: "s", value: b * s + (1 - b) * c, tag: "gate-interp", why: "系数放反了：β 乘的是本轮候选 $\\hat S_{r+1}$。" },
@@ -132,7 +132,7 @@ const sharedGrad: NumericItem = {
     );
     return {
       question: `$f_w(x) = wx$，同一个 $w$ 连续作用 $T$ 次：$y = f_w(f_w(\\cdots f_w(x)))$。$w = ${w}$、$x = ${x}$、$T = ${T}$ 时，Autograd 算出的 $dy/dw$ 是多少？`,
-      fields: [{ id: "g", label: "dy/dw", answer: T * w ** (T - 1) * x, integer: true }],
+      fields: [{ id: "g", label: "dy/dw", answer: T * w ** (T - 1) * x, integer: true, signed: true }],
       traps: [
         {
           field: "g",
