@@ -1,29 +1,27 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": {
     "repository": "meetrust/tight-surface",
-    "commit": "ab5b4a80e4828572920c2c598c014f7a0bf517b3",
+    "commit": "46c13b42af98112a97bf7713cae24600879336fd",
     "path": "tools/surface",
     "status": "candidate",
-    "pullRequest": 3
+    "npmVersion": "2.8.0-candidate.0",
+    "strictEnvelopeSchemaVersion": 1
   },
-  "manifest": {
-    "engineVersion": "1.0.0",
-    "files": {
-      "README.md": "65bc2c83cf1fe2e538677ae79467737974822b4621defb483318c992760e59ba",
-      "engine.js": "48c5a109fc079499dcd3805ce0ea8a99bc787fed69825f9023efc91d263f2611",
-      "fixtures.json": "3785b8f7d61fc370d2f1afdd136c6b409df88ca20ebc348ce05a039b4272ded1",
-      "golden.json": "e7ce30ddfb2d09ece2981e4a722f645864fa09963acc3c1e0a4c97bd419e97e1"
-    },
-    "fixtureSetVersion": "1",
-    "ruleSetVersion": "1",
-    "schemaVersion": 1
+  "versions": {
+    "engineVersion": "1.1.0",
+    "ruleSetVersion": "3",
+    "fixtureSetVersion": "3",
+    "schemaVersion": 2
   },
+  "manifestSha256": "015f8bea521bb234be4ab663a19520de845e7af9683485a4320d4a6d10fa6f4b",
+  "engineSha256": "e33549abc5567a251d1117d08e431ac22d37a2013178ec6ce873a4177b156d57",
   "blobs": {
-    "README.md": "06cdef9d99cc2b58c91536c725b2710a988b6938",
-    "engine.js": "e64eba6cc8bed94bc776c0bd6c6a6400faf08146",
-    "fixtures.json": "d7f1b22229fc32921f66ed7f86c3410361ec7d98",
-    "golden.json": "a99bf517da7bde9f70082c0b2950ede9125929fa",
-    "manifest.json": "144f071db2483f4c284815cbc4c6aa1efbbb39eb"
+    "CANDIDATE.md": "47fa5cec67006bdd41f2a383218bd62cce8a3a75",
+    "README.md": "5ebd2c32c162c210d488d2b8a3e45e9bd7839b73",
+    "engine.js": "6bcd4b1d63e37c60dffd03507a090d96946356b4",
+    "fixtures.json": "db2c43cc0d289747747029fa8846e50dcdca2aa5",
+    "golden.json": "3541e3755b91d23775adf55ddf70387be9a806da",
+    "manifest.json": "7af1b334a33011a5326322b05cdfd937005bc22b"
   }
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { answerCurrent, expectPrevNextAlike, open } from "./helpers";
-import { expectSurfaceGaps } from "./surface-gap";
+import { assertSurfaceGaps } from "./surface-gap";
 
 /** 一份 v2 学习记录：两道题今天到期（一道是有把握却答错的误区），一道明天到期 */
 function seededProgress() {
@@ -46,6 +46,11 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await page.reload({ waitUntil: "networkidle" });
   const cue = page.locator(".review-cue");
   await expect(cue).toContainText("今天要复习 2 题，其中 1 题是有把握却答错的误区");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "home-review-due-reminder", soft: true, proof: "首页显示 2 道到期题及 1 道误区提醒。", required: [".review-cue"] },
+    test.info(),
+  );
   await cue.getByRole("link", { name: "开始复习" }).click();
   await expect(page).toHaveURL(/\/review$/);
   await expect(page.locator(".review-stats")).toContainText("今天到期");
@@ -57,12 +62,26 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await expect(pane).toContainText("误区 · 优先");
   await expect(pane.locator(".qcard")).toContainText("R01 · 稀疏分发");
   await expect(pane.locator(".qcard")).toContainText("第 2 次作答 · 不计分");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "review-due-myth-first",
+      soft: true,
+      proof: "点击首页开始复习，实际首题是误区优先的稀疏分发变式。",
+      required: [".step-pane .qcard"],
+    },
+    test.info(),
+  );
   await pane.getByRole("radio", { name: "10", exact: true }).click();
   await pane.getByRole("radio", { name: "有把握" }).click();
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(pane.getByRole("status")).toContainText("回答正确");
   await expect(pane.locator(".qmeta")).toContainText("下次复习：3 天后");
-  await expectSurfaceGaps(page, "复习队列：判定后");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "review-graded", soft: true, proof: "优先复习误区题后显示回答正确与下次复习日期。", required: [".step-pane .qfeedback"] },
+    test.info(),
+  );
 
   await page.getByRole("button", { name: "下一题" }).click();
   // 形状题换了一组数字：题面不再是正文里的 (2, 5, 256) 配 h = 4。
@@ -73,21 +92,39 @@ test("首页提醒今天要复习的题；复习页先出误区，每题换新�
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(pane.locator(".qmeta")).toContainText("下次复习：明天");
   await expect(page.locator(".diag-side")).toContainText("/ 2 题已复习 · 答对 1 题");
+  await expect(pane.getByRole("status")).toContainText("回答不对");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "review-graded-wrong", soft: true, proof: "第二题答错后，判定可见并安排明天复习。", required: [".step-pane .qfeedback"] },
+    test.info(),
+  );
 
   // 今天的清单做完以后：没有到期的题，提示下一次复习的日子
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator(".empty")).toContainText("今天没有到期的题。");
   await expect(page.locator(".empty")).toContainText("下一次复习是明天，共 2 题");
-  await expectSurfaceGaps(page, "复习：今天没有到期的题");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "review-none-due", soft: true, proof: "答完两题并刷新后，无到期题并提示明天复习。", required: [".empty"] },
+    test.info(),
+  );
   await open(page, "/");
   await expect(page.locator(".review-cue")).toContainText("今天没有到期的复习，下一次是明天（2 题）");
-  await expectSurfaceGaps(page, "首页：复习提醒");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "home-review-reminder", soft: true, proof: "今天的清单完成之后，首页提示明天有 2 题。", required: [".review-cue"] },
+    test.info(),
+  );
 });
 
 test("没有作答记录时复习页给出空状态，首页不显示复习提醒", async ({ page }) => {
   await open(page, "/review");
   await expect(page.locator(".empty")).toContainText("还没有需要复习的题。");
-  await expectSurfaceGaps(page, "复习：空状态");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "review-no-records", soft: true, proof: "无作答记录时显示还没有需要复习的题。", required: [".empty"] },
+    test.info(),
+  );
   await open(page, "/");
   await expect(page.locator(".review-cue")).toHaveCount(0);
 });
@@ -111,7 +148,16 @@ test("期末测验 16 题走通；评估页总分 = 期末测验折算 + 自评�
   const scaled = String(Math.round((points / 56) * 30 * 10) / 10);
   await expect(sec.locator(".cp-scaled")).toHaveText(`折算为评估页的 ${scaled} / 30 分`);
   await expect(sec.locator(".cp-levels tbody tr")).toHaveCount(8);
-  await expectSurfaceGaps(page, "评估页：期末测验结果");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "assessment-final-result",
+      soft: true,
+      proof: "提交 16 题后显示第 1 次期末测验结果、56 分范围、折算与 8 行分项。",
+      required: [".cp-score"],
+    },
+    test.info(),
+  );
 
   // 自评拉到 40 / 100（第一项满分 20 + 第二项 20）：总分 = 期末测验折算 + 40 × 0.7
   const status = page.locator(".badge-self").locator("xpath=ancestor::div[contains(@class,'card')][1]");

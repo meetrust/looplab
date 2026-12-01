@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { open } from "./helpers";
-import { expectSurfaceGaps } from "./surface-gap";
+import { assertSurfaceGaps } from "./surface-gap";
 
 test("题卡：未选信心不能核对；只有第一次作答计分，再答一次标为不计分", async ({ page }) => {
   await open(page, "/learn/day4");
@@ -15,14 +15,35 @@ test("题卡：未选信心不能核对；只有第一次作答计分，再答�
   await expect(card.getByRole("status")).toContainText("侥幸");
   await expect(card.locator(".qmeta")).toContainText("本题得分 100%");
   await expect(card.locator(".qmeta")).toContainText("下次复习：3 天后");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "day4-question-correct", soft: true, proof: "课内题首次答对，实际显示 100% 与复习日期。", required: [".qcard .qfeedback"] },
+    test.info(),
+  );
   await card.getByRole("button", { name: "再答一次" }).click();
   await expect(card).toContainText("第 2 次作答 · 不计分");
+  await expect(card.locator(".qfeedback")).toHaveCount(0);
+  await assertSurfaceGaps(
+    page,
+    { stateId: "day4-question-retry", soft: true, proof: "点击再答一次后，判定区移除，页面标明第 2 次不计分。" },
+    test.info(),
+  );
   await card.getByRole("radio").nth(2).click();
   await card.getByRole("radio", { name: "有把握" }).click();
   await card.getByRole("button", { name: "核对答案" }).click();
   await expect(card.getByRole("status")).toContainText("回答不对");
   await expect(card.locator(".myth-card")).toContainText("负载统计 f 按 token 数 N 归一化");
   await expect(card.locator(".qmeta")).toContainText("第 2 次作答，不计分");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "day4-question-wrong-retry",
+      soft: true,
+      proof: "再次答错后，显示误区说明及不计分反馈。",
+      required: [".qcard .qfeedback", ".qcard .myth-card"],
+    },
+    test.info(),
+  );
 });
 
 test("题卡键盘操作：数字键选项、Enter 核对、H 展开提示，焦点移到判定", async ({ page }) => {
@@ -97,7 +118,11 @@ test("展开提示与判定后，题卡里的正文行长仍不超过 75ch", asy
   await card.getByRole("radio", { name: "有把握" }).click();
   await card.getByRole("button", { name: "核对答案" }).click();
   await expect(card.locator(".myth-card")).toBeVisible();
-  await expectSurfaceGaps(page, "Day 3 题卡：提示与误区卡展开");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "day3-question-hint-and-myth", soft: true, proof: "展开形状题提示并答错后，误区卡实际可见。", required: [".myth-card"] },
+    test.info(),
+  );
   const over = await card.evaluate((root) => {
     const out: string[] = [];
     for (const p of root.querySelectorAll("p, li")) {
@@ -175,6 +200,11 @@ test("排序：上移后焦点留在同一张卡片上并播报新位置；估�
   await expect(est.getByRole("status")).toContainText("部分正确");
   await expect(est.getByRole("status")).toContainText("偏大约 4.7 倍");
   await expect(est.locator(".qmeta")).toContainText("本题得分 50%");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "prep-estimate-partial", soft: true, proof: "实际提交估算后显示部分正确与 50% 得分。", required: [".qcard .qfeedback"] },
+    test.info(),
+  );
 });
 
 test("MoE 负载实验：均匀时损失为 1，全部路由到专家 1 时等于 E × p；预测与解释都对才算全对", async ({ page }) => {

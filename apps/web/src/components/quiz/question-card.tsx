@@ -315,7 +315,13 @@ export function QuestionCard({
         {!checked && (
           <div className="qcard-actions">
             <ConfidenceGroup uid={uid} value={conf} onChange={setConf} />
-            <Button type="button" size="sm" disabled={rec.hints >= item.hints.length} onClick={hint}>
+            <Button
+              type="button"
+              size="sm"
+              disabled={rec.hints >= item.hints.length}
+              data-surface-expand={`question-hint-${rec.hints + 1}`}
+              onClick={hint}
+            >
               <Lightbulb aria-hidden="true" />
               {rec.hints >= item.hints.length
                 ? "提示已全部展开"

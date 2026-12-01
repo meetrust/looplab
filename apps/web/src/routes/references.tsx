@@ -25,9 +25,9 @@ function References() {
       </section>
       <section aria-labelledby="ref-h">
         <SectionHead idx="01" title="论文、官方文档与来源状态" meta="REFERENCES" id="ref-h" />
-        <div className="stack lg">
+        <div className="stack lg" data-ts-gap="sp-5">
           {REFERENCES.map((r) => (
-            <article key={r.id} className="card" aria-labelledby={`ref-${r.id}`}>
+            <article key={r.id} className="card" data-ts-surface="card" aria-labelledby={`ref-${r.id}`}>
               <div className="row between">
                 <span className="row">
                   <span className="tk" style={{ "--c": "var(--l1)" } as React.CSSProperties}>

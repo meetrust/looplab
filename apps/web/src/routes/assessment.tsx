@@ -111,41 +111,43 @@ function Assessment() {
           meta="RUBRIC"
           id="as-rubric-h"
         />
-        <div className="stack">
-          {RUBRIC.map((r) => (
-            <div key={r.id} className="card" style={{ padding: "var(--sp-4)" }}>
-              <div className="rubric-row">
-                <div className="stack" style={{ gap: 4 }}>
-                  <h3 id={`rb-${r.id}`}>
-                    {r.title} <span className="faint num">· {r.points} 分</span>
-                  </h3>
-                  <p>
-                    <Inline text={r.evidence} />
-                  </p>
+        <div className="stack lg" data-ts-gap="sp-5">
+          <div className="stack" data-ts-repeat-group="assessment-rubric" data-ts-gap="sp-3">
+            {RUBRIC.map((r) => (
+              <div key={r.id} className="card" data-ts-surface="card" style={{ padding: "var(--sp-4)" }}>
+                <div className="rubric-row">
+                  <div className="stack" style={{ gap: 4 }}>
+                    <h3 id={`rb-${r.id}`}>
+                      {r.title} <span className="faint num">· {r.points} 分</span>
+                    </h3>
+                    <p>
+                      <Inline text={r.evidence} />
+                    </p>
+                  </div>
+                  <Slider
+                    labelledBy={`rb-${r.id}`}
+                    min={0}
+                    max={r.points}
+                    step={1}
+                    value={scores[r.id] ?? 0}
+                    onValueChange={(v) =>
+                      update((d) => {
+                        d.assessment.scores[r.id] = Array.isArray(v) ? v[0]! : (v as number);
+                      })
+                    }
+                  />
+                  <output
+                    className="num"
+                    style={{ fontSize: "var(--fs-lg)", textAlign: "right" }}
+                    aria-label={`${r.title}自评 ${scores[r.id] ?? 0} 分`}
+                  >
+                    {scores[r.id] ?? 0}
+                  </output>
                 </div>
-                <Slider
-                  labelledBy={`rb-${r.id}`}
-                  min={0}
-                  max={r.points}
-                  step={1}
-                  value={scores[r.id] ?? 0}
-                  onValueChange={(v) =>
-                    update((d) => {
-                      d.assessment.scores[r.id] = Array.isArray(v) ? v[0]! : (v as number);
-                    })
-                  }
-                />
-                <output
-                  className="num"
-                  style={{ fontSize: "var(--fs-lg)", textAlign: "right" }}
-                  aria-label={`${r.title}自评 ${scores[r.id] ?? 0} 分`}
-                >
-                  {scores[r.id] ?? 0}
-                </output>
               </div>
-            </div>
-          ))}
-          <div className="card" role="status">
+            ))}
+          </div>
+          <div className="card" role="status" data-ts-surface="card">
             <div className="row between">
               <div className="stack" style={{ gap: 4 }}>
                 <span className="badge-self">自评 + 自动判分 · 非教师验证成绩</span>
@@ -206,10 +208,10 @@ function Assessment() {
       <section aria-labelledby="as-defense-h">
         <SectionHead idx="06" title="结业答辩题" sub="每题先口述两分钟，再展开要点对照。" meta="DEFENSE" id="as-defense-h" />
         {/* 外层 .stack.lg 管题组与提醒之间的 sp-5；题组内部仍是紧凑的 .stack（sp-3） */}
-        <div className="stack lg">
-          <div className="stack">
+        <div className="stack lg" data-ts-gap="sp-5">
+          <div className="stack" data-ts-repeat-group="defense-questions" data-ts-gap="sp-3">
             {DEFENSE.map((d, i) => (
-              <details key={i} className="drill">
+              <details key={i} className="drill" data-ts-surface="drill">
                 <summary style={{ cursor: "pointer", fontWeight: 700, lineHeight: 1.6 }}>
                   <span className="amber num">Q{i + 1}</span> <Inline text={d.q} />
                 </summary>

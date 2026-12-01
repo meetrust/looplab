@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { open } from "./helpers";
-import { expectSurfaceGaps } from "./surface-gap";
+import { assertSurfaceGaps } from "./surface-gap";
 
 test("浏览进度与能力自评分开记录，刷新后保留，可清除", async ({ page }) => {
   await open(page, "/learn/day3");
@@ -28,8 +28,17 @@ test("损坏的本地记录被备份并重置", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("looplab:progress", "{broken"));
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText("旧记录无法读取，已重新开始")).toBeVisible();
-  await expectSurfaceGaps(page, "首页：记录损坏后恢复");
   expect(await page.evaluate(() => localStorage.getItem("looplab:progress:backup"))).toBe("{broken");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "home-progress-recovered",
+      soft: true,
+      proof: "载入损坏记录后，首页显示已重新开始的警告，原数据已备份。",
+      required: ['[aria-labelledby="admin-h"] .note.warn'],
+    },
+    test.info(),
+  );
 });
 
 test("预备诊断：主题题答错后追问基础题，两题都错判为基础没学过，并持久化", async ({ page }) => {
@@ -40,25 +49,58 @@ test("预备诊断：主题题答错后追问基础题，两题都错判为基�
   await expect(q).toContainText("Q01 · 形状与广播");
   await q.getByRole("button", { name: /看第 1 级提示（本题最高 70%）/ }).click();
   await expect(q.getByLabel("提示")).toContainText("HINT 1");
+  await assertSurfaceGaps(
+    page,
+    { stateId: "diagnostic-first-hint", soft: true, proof: "首道诊断题显示用户点击展开的 HINT 1。", required: [".step-pane .qcard"] },
+    test.info(),
+  );
   await q.getByRole("radio", { name: "报错" }).click();
   await expect(q.getByRole("button", { name: "核对答案" })).toBeDisabled();
   await q.getByRole("radio", { name: "有把握" }).click();
   await q.getByRole("button", { name: "核对答案" }).click();
   await expect(q.getByRole("status")).toContainText("回答不对");
   await expect(q.locator(".myth-card")).toContainText("形状不同就不能逐元素运算");
-  await expectSurfaceGaps(page, "首页诊断：判定与误区卡");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "diagnostic-wrong-with-myth",
+      soft: true,
+      proof: "错误作答后，判定以及形状广播误区卡可见。",
+      required: [".step-pane .qfeedback, .step-pane .myth-card"],
+    },
+    test.info(),
+  );
   await expect(q.locator(".qmeta")).toContainText("本题得分 0%");
   // 答错后插入一道追问
   await expect(page.locator(".diag-rail li")).toHaveCount(7);
   await expect(page.locator(".diag-topics li").first()).toContainText("待追问");
   await page.getByRole("button", { name: "下一题" }).click();
   await expect(pane.locator(".qcard")).toContainText("Q02 · 追问 · 矩阵维度");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "diagnostic-followup-open",
+      soft: true,
+      proof: "前一题答错后打开补问，题干为 Q02 · 追问 · 矩阵维度。",
+      required: [".step-pane .qcard"],
+    },
+    test.info(),
+  );
   await pane.getByRole("radio", { name: "(3, 3)", exact: true }).click();
   await pane.getByRole("radio", { name: "不确定" }).click();
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(page.locator(".diag-topics li").first()).toContainText("基础没学过");
   await expect(page.getByRole("link", { name: "先复习：预备模块" })).toBeVisible();
-  await expectSurfaceGaps(page, "首页诊断：追问判定与复习建议");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "diagnostic-followup-wrong",
+      soft: true,
+      proof: "追问题答错后提示基础没学过，并显示预备模块链接。",
+      required: [".step-pane .qfeedback"],
+    },
+    test.info(),
+  );
   await page.reload({ waitUntil: "networkidle" });
   // 重新打开时停在第一道未答的题（Q03），已答的题可从题号回看
   await expect(pane).toContainText("Q03 · 求导与链式法则");
@@ -75,6 +117,17 @@ test("预备诊断：主题题答对就不追问，追问题答对判为细节�
   await pane.getByRole("button", { name: "核对答案" }).click();
   await expect(page.locator(".diag-rail li")).toHaveCount(6);
   await expect(page.locator(".diag-topics li").first()).toContainText("掌握");
+  await expect(pane.getByRole("status")).toContainText("回答正确");
+  await assertSurfaceGaps(
+    page,
+    {
+      stateId: "diagnostic-correct-without-followup",
+      soft: true,
+      proof: "首题答对，判定可见，题数保持 6，主题标为掌握。",
+      required: [".step-pane .qfeedback"],
+    },
+    test.info(),
+  );
   await page.getByRole("button", { name: "下一题" }).click();
   await pane.getByRole("radio").first().click();
   await pane.getByRole("radio", { name: "猜的" }).click();

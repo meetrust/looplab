@@ -247,9 +247,9 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
 
           <section className="lesson-sec" id="s-mistakes" aria-labelledby="s-mistakes-h">
             <SectionHead idx={pad(lesson.sections.length + 1)} title="常见误区" meta="PITFALLS" id="s-mistakes-h" />
-            <div className="myths">
+            <div className="myths" data-ts-repeat-group="lesson-myths" data-ts-gap="sp-3">
               {lesson.mistakes.map((m, i) => (
-                <div key={i} className="calib-card">
+                <div key={i} className="calib-card" data-ts-surface="card">
                   <span className="tag">MYTH {pad(i + 1)}</span>
                   <p className="myth">
                     <span className="sr-only">误区：</span>

@@ -56,12 +56,8 @@ function BlockView({ block: b, lessonId }: { block: Block; lessonId: string }) {
     case "pair":
       return (
         <div className="pair">
-          <div>
-            <Blocks blocks={b.left} lessonId={lessonId} />
-          </div>
-          <div>
-            <Blocks blocks={b.right} lessonId={lessonId} />
-          </div>
+          <PairColumn blocks={b.left} lessonId={lessonId} />
+          <PairColumn blocks={b.right} lessonId={lessonId} />
         </div>
       );
     case "shapes":
@@ -144,6 +140,15 @@ function BlockView({ block: b, lessonId }: { block: Block; lessonId: string }) {
   }
 }
 
+function PairColumn({ blocks, lessonId }: { blocks: Block[]; lessonId: string }) {
+  const isCodeGroup = blocks.length > 1 && blocks.every(({ kind }) => kind === "code");
+  return (
+    <div data-ts-repeat-group={isCodeGroup ? "reference-code" : undefined} data-ts-gap={isCodeGroup ? "sp-4" : undefined}>
+      <Blocks blocks={blocks} lessonId={lessonId} />
+    </div>
+  );
+}
+
 const DRILL_LABEL = { derive: "手写推导", implement: "独立实现", explain: "概念解释" } as const;
 
 /** 推导 / 实现任务：提示逐级展开，答案默认折叠；记录用了几级提示、是否看了答案。 */
@@ -201,6 +206,7 @@ function Drill({ block: b, lessonId }: { block: Extract<Block, { kind: "drill" }
         <Button
           size="sm"
           disabled={shown >= b.hints.length}
+          data-surface-expand={`lesson-hint-${shown + 1}`}
           onClick={() => {
             setShown((n) => n + 1);
             mark("hinted");
@@ -213,6 +219,7 @@ function Drill({ block: b, lessonId }: { block: Extract<Block, { kind: "drill" }
           size="sm"
           aria-expanded={open}
           aria-controls={answerId}
+          data-surface-expand={open ? undefined : "lesson-answer"}
           onClick={() => {
             setOpen((o) => !o);
             if (!open) mark("revealed");

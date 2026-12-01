@@ -340,7 +340,7 @@ export function KV({ items }: { items: { k: string; v: ReactNode; unit?: string 
 
 export function ErrorBox({ error }: { error: string }) {
   return (
-    <div className="err" role="alert">
+    <div className="err" role="alert" data-ts-surface="note">
       <b>无法计算：</b>
       {error}
     </div>

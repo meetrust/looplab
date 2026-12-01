@@ -49,9 +49,9 @@ test("从首页进入课程与实验，前后课程导航可用", async ({ page,
   }
 });
 
-test("键盘可以到达跳转链接，焦点环可见", async ({ page }) => {
+test("键盘可以到达跳转链接，焦点环可见", async ({ page, browserName }) => {
   await open(page, "/");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   const focused = page.locator(":focus");
   await expect(focused).toHaveText("跳到正文");
   const outline = await focused.evaluate((el) => getComputedStyle(el).outlineStyle);

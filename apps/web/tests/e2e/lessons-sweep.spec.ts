@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { answerCurrent, open, settleAnimations } from "./helpers";
-import { expandAll, expectSurfaceGaps } from "./surface-gap";
+import { expandAll, assertSurfaceGaps } from "./surface-gap";
 
 /** 逐课把每张课内题卡作答、核对一遍：所有判定、误区卡和解释同时展开时，整页仍然零违规。 */
 
@@ -51,9 +51,17 @@ for (const theme of ["night", "day"] as const) {
         .analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target.join(" ")).join(", ")}`)).toEqual([]);
       // 全部判定、误区卡与解释展开后，再把练习的提示与答案全部打开：相邻独立表面仍不相接、不过近
-      await expectSurfaceGaps(page, `${lesson} 全部题卡判定后`);
-      await expandAll(page);
-      await expectSurfaceGaps(page, `${lesson} 判定后再全部展开`);
+      await assertSurfaceGaps(
+        page,
+        { stateId: `${lesson}-questions-all-graded`, soft: true, proof: "逐题提交可直接核对的题卡，实际判定出现并执行 axe。" },
+        test.info(),
+      );
+      const expansion = await expandAll(page);
+      await assertSurfaceGaps(
+        page,
+        { stateId: `${lesson}-graded-all-expanded`, soft: true, proof: "逐题提交后，已完成所有可展开项，并保存展开统计。", expansion },
+        test.info(),
+      );
       expect(errors).toEqual([]);
     });
   }

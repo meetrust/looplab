@@ -49,15 +49,15 @@ function NotFound() {
       <p className="blk-p">
         <Link to="/">返回学习总览</Link>
       </p>
-      <div className="nf-grid">
+      <div className="nf-grid" data-ts-gap="sp-5">
         <section className="card" aria-labelledby="nf-lessons">
           <h2 className="card-title" id="nf-lessons">
             课程
           </h2>
-          <ol className="nf-links">
+          <ol className="nf-links" data-ts-role="control-list">
             {LESSONS.map((l) => (
               <li key={l.id}>
-                <Link to="/learn/$lessonId" params={{ lessonId: l.id }}>
+                <Link to="/learn/$lessonId" params={{ lessonId: l.id }} data-ts-role="control">
                   <span className="n">{String(l.day).padStart(2, "0")}</span>
                   {l.short}
                 </Link>
@@ -69,10 +69,10 @@ function NotFound() {
           <h2 className="card-title" id="nf-labs">
             实验室
           </h2>
-          <ol className="nf-links">
+          <ol className="nf-links" data-ts-role="control-list">
             {LABS.map((l) => (
               <li key={l.id}>
-                <Link to="/lab/$experimentId" params={{ experimentId: l.id }}>
+                <Link to="/lab/$experimentId" params={{ experimentId: l.id }} data-ts-role="control">
                   <span className="n">{String(l.no).padStart(2, "0")}</span>
                   {l.title}
                 </Link>

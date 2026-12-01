@@ -86,7 +86,7 @@ export function Figure({
   labelledBy?: string;
 }) {
   return (
-    <figure className={`fig ${className ?? ""}`} aria-labelledby={labelledBy}>
+    <figure className={`fig ${className ?? ""}`} aria-labelledby={labelledBy} data-ts-surface="figure">
       <figcaption>
         <b id={labelledBy}>
           {fig} · {title}
@@ -134,7 +134,7 @@ export function StatusChip({ tone, children }: { tone: "ok" | "bad" | "v" | "no"
 
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="stat">
+    <div className="stat" data-ts-surface="stat">
       <b>{value}</b>
       <span>{label}</span>
     </div>
@@ -144,7 +144,7 @@ export function Stat({ value, label }: { value: ReactNode; label: string }) {
 export function Note({ tone = "info", title, children }: { tone?: "info" | "warn" | "bad" | "good"; title: string; children: ReactNode }) {
   const Icon = tone === "warn" ? TriangleAlert : tone === "bad" ? CircleAlert : tone === "good" ? Check : Info;
   return (
-    <div className={`note ${tone === "info" ? "" : tone}`} role={tone === "bad" ? "alert" : undefined}>
+    <div className={`note ${tone === "info" ? "" : tone}`} role={tone === "bad" ? "alert" : undefined} data-ts-surface="note">
       <span className="note-head">
         <Icon className="i" aria-hidden="true" />
         <b className="t">{title}</b>

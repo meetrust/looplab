@@ -1,12 +1,13 @@
 {
- "engineVersion": "1.0.0",
+ "engineVersion": "1.1.0",
  "files": {
-  "README.md": "65bc2c83cf1fe2e538677ae79467737974822b4621defb483318c992760e59ba",
-  "engine.js": "48c5a109fc079499dcd3805ce0ea8a99bc787fed69825f9023efc91d263f2611",
-  "fixtures.json": "3785b8f7d61fc370d2f1afdd136c6b409df88ca20ebc348ce05a039b4272ded1",
-  "golden.json": "e7ce30ddfb2d09ece2981e4a722f645864fa09963acc3c1e0a4c97bd419e97e1"
+  "CANDIDATE.md": "31dc9dce8bf394eed8b3f840ed0fa784fd845445d0ebdf716d2a4c15c1f6ce82",
+  "README.md": "492521faba556be89fed964fd81899a7e8dd0175624bb0ab294225ab09e97f72",
+  "engine.js": "e33549abc5567a251d1117d08e431ac22d37a2013178ec6ce873a4177b156d57",
+  "fixtures.json": "1953c9714ebe7b3d9f4a31bf77c46b97ffe6f287d53b04c03299b7be4532170a",
+  "golden.json": "a74236ee98744732e7f46d58196d77ac73111a4cdd56966a9c79a694d3e81032"
  },
- "fixtureSetVersion": "1",
- "ruleSetVersion": "1",
- "schemaVersion": 1
+ "fixtureSetVersion": "3",
+ "ruleSetVersion": "3",
+ "schemaVersion": 2
 }

@@ -1,12 +1,14 @@
 {
- "schemaVersion": 1,
- "fixtureSetVersion": "1",
+ "schemaVersion": 2,
+ "fixtureSetVersion": "3",
  "contract": "tools/surface/README.md",
  "sources": {
   "zip": "LoopLab_Surface_Gap_Independent_Fixtures.zip run.py (sha256 9f2cae358811a9ce5d28f84b3ea8612dd2dfd81b3d8a120ac131a2ec11560470)",
   "ts-v2.7.0": "tools/page_check_test.py at 36bda3a",
   "ll-9276888": "LoopLab apps/web/tests/e2e/surface-gap-detector.spec.ts at 9276888",
-  "new": "task §7.3 boundary list"
+  "new": "task §7.3 boundary list",
+  "p1": "Surface Gap Engine Hardening review of ab5b4a8",
+  "p2": "Contract Finalization and Release Gates D-01–D-14, R-01–R-06"
  },
  "styles": {
   "base": "\n  :root { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --h-tag: 20px; --h-pill: 26px; --h-copy: 28px; --h-filter: 36px;\n          --h-nav-link: 40px; --h-totop: 44px; --h-btn: 48px; --rule: #243049; --panel: #111723; --void: #0a0d14; }\n  [data-theme=\"day\"] { --rule: #dfe4ec; --panel: #ffffff; --void: #f4f6f9; }\n  * { box-sizing: border-box; }\n  body { margin: 0; background: var(--void); color: #888; font: 14px/1.6 sans-serif; }\n  main { width: 640px; padding: 16px; }\n  a.card { display: block; }\n  .card, .note, .fig { border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); padding: 16px; min-height: 64px; }\n  .stack { display: flex; flex-direction: column; gap: 12px; }\n  .stack.lg { gap: 24px; }\n  ul { list-style: none; margin: 0; padding: 0; }\n",
@@ -2001,8 +2003,10 @@
    },
    "html": "<div class=\"stack\" data-ts-gap=\"sp-5\" style=\"gap:23px\"><div class=\"card\">A</div><div class=\"note\">B</div></div>",
    "expect": {
-    "status": "pass",
-    "issues": []
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
    },
    "qa": [
     "QA-06"
@@ -2122,7 +2126,7 @@
    },
    "html": "<ol data-ts-role=\"control-list\" style=\"list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px\"><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第1步<button>上移</button></li><li style=\"border:1px solid var(--rule);padding:8px;display:flex;justify-content:space-between\">第2步<button>上移</button></li></ol>",
    "expect": {
-    "status": "not-applicable",
+    "status": "pass",
     "issues": []
    },
    "note": "控件行之间 6px 合法（导航、排序等控件，不是内容表面）",
@@ -2980,6 +2984,1729 @@
    "qa": [
     "QA-14"
    ]
+  },
+  {
+   "id": "p1-repeat-wrapped-members",
+   "source": "p1:takeover-review",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" style=\"gap:8px\" data-ts-repeat-group=\"g\"><section><div class=\"card\" data-ts-surface=\"card\">A</div></section><section><div class=\"card selected\" data-ts-surface=\"card\">B</div></section></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-01",
+    "QA-03"
+   ]
+  },
+  {
+   "id": "p1-repeat-direct-selected",
+   "source": "p1:takeover-review",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" style=\"gap:8px\" data-ts-repeat-group=\"g\"><div class=\"card\" data-ts-surface=\"card\">A</div><div class=\"card selected\" data-ts-surface=\"card\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-01",
+    "QA-03"
+   ]
+  },
+  {
+   "id": "new-portal-native-modal",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">Main A</div><div class=\"note\">Main B</div></div><dialog id=\"portal\" aria-label=\"测试对话框\" style=\"width:320px\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></dialog><script>const portal = document.getElementById('portal'); document.body.append(portal); portal.showModal()</script>",
+   "expect": {
+    "status": "fail",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": [
+     {
+      "status": "fail",
+      "issues": [
+       "surface-gap:touching:Portal A->Portal B"
+      ],
+      "surfaces": [
+       "Portal A",
+       "Portal B"
+      ]
+     }
+    ]
+   },
+   "note": "默认 main 之外经 showModal() 打开的原生 dialog 单独扫描，不与页面表面配对。",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-portal-aria-alertdialog",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">Main A</div><div class=\"note\">Main B</div></div><div id=\"portal\" role=\"alertdialog\" aria-label=\"测试警告\" style=\"position:fixed;inset:16px auto auto 16px;width:320px\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></div><script>document.body.append(document.getElementById('portal'))</script>",
+   "expect": {
+    "status": "fail",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": [
+     {
+      "status": "fail",
+      "issues": [
+       "surface-gap:touching:Portal A->Portal B"
+      ],
+      "surfaces": [
+       "Portal A",
+       "Portal B"
+      ]
+     }
+    ]
+   },
+   "note": "默认 main 之外可见的 ARIA alertdialog 是独立作用域。",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-native-dialog-inside-main",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">Main A</div><div class=\"note\">Main B</div></div><dialog id=\"portal\" open aria-label=\"测试对话框\" style=\"width:320px\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></dialog>",
+   "expect": {
+    "status": "fail",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": [
+     {
+      "status": "fail",
+      "issues": [
+       "surface-gap:touching:Portal A->Portal B"
+      ],
+      "surfaces": [
+       "Portal A",
+       "Portal B"
+      ]
+     }
+    ]
+   },
+   "note": "main 内原生 dialog 无需额外 role 即可作为独立作用域。",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-portal-closed-and-ordinary-sibling",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card\">Main A</div><div class=\"note\">Main B</div></div><dialog id=\"portal\" aria-label=\"测试对话框\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></dialog><script>document.body.append(document.getElementById('portal'))</script><section id=\"outside\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></section><script>document.body.append(document.getElementById(\"outside\"))</script>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": []
+   },
+   "note": "关闭的原生 dialog 和 main 之外的普通内容不参与默认扫描。",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-custom-root-excludes-external-dialog",
+   "source": "new:layer",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "#explicit"
+   },
+   "html": "<section id=\"explicit\"><div class=\"stack lg\"><div class=\"card\">Main A</div><div class=\"note\">Main B</div></div></section><div id=\"portal\" role=\"alertdialog\" aria-label=\"测试警告\" style=\"position:fixed;inset:16px auto auto 16px;width:320px\"><div class=\"card\">Portal A</div><div class=\"note\">Portal B</div></div><script>document.body.append(document.getElementById('portal'))</script>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": []
+   },
+   "note": "明确指定组件扫描根时不把页面上的其他叠层自动纳入组件覆盖。",
+   "qa": [
+    "QA-08"
+   ]
+  },
+  {
+   "id": "new-required-all-visible-matches",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main",
+    "required": [
+     ".must"
+    ]
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card must\"><span>Main A</span></div><div class=\"note\">Main B</div></div><div class=\"card must\" hidden>Hidden match</div><div class=\"card must\" data-ts-surface=\"none\">Explicitly excluded match</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:required-missing:-->-",
+     "surface-contract:required-missing:-->-"
+    ],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ]
+   },
+   "note": "两个被排除的 Required 匹配分别报告，已纳入的匹配不能代表其他匹配。",
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-required-across-nested-scope",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main",
+    "required": [
+     ".must",
+     ".only-nested"
+    ]
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card must\"><span>Main A</span></div><div class=\"note\">Main B</div></div><section data-ts-scope><div class=\"stack lg\"><div class=\"card must only-nested\">Scope A</div><div class=\"note\">Scope B</div></div></section>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": [
+     {
+      "status": "pass",
+      "issues": [],
+      "surfaces": [
+       "Scope A",
+       "Scope B"
+      ]
+     }
+    ]
+   },
+   "note": "Required 选择器在顶层与子作用域的实际检测结果上统一验证，子域不要求重现父域匹配。",
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "new-required-portal-member",
+   "source": "new:contract",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main",
+    "required": [
+     ".must",
+     ".only-nested"
+    ]
+   },
+   "html": "<div class=\"stack lg\"><div class=\"card must\"><span>Main A</span></div><div class=\"note\">Main B</div></div><div id=\"portal\" role=\"alertdialog\" aria-label=\"测试警告\" style=\"position:fixed;inset:16px auto auto 16px;width:320px\"><div class=\"stack lg\"><div class=\"card must only-nested\">Scope A</div><div class=\"note\">Scope B</div></div></div><script>document.body.append(document.getElementById('portal'))</script>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "Main A",
+     "Main B"
+    ],
+    "scopes": [
+     {
+      "status": "pass",
+      "issues": [],
+      "surfaces": [
+       "Scope A",
+       "Scope B"
+      ]
+     }
+    ]
+   },
+   "note": "默认扫描纳入的 Portal 中，参与检测的表面可以满足 Required 选择器。",
+   "qa": [
+    "QA-14"
+   ]
+  },
+  {
+   "id": "review-declared-wrapper-surface-4",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack lg\" data-ts-gap=\"sp-5\"><div style=\"position:relative;height:64px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"position:absolute;top:20px;inset-inline:0\">A</div></div><div><div class=\"note\" data-ts-surface=\"note\" data-ts-label=\"B\">B</div></div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "布局包装盒相距 24px，两个可见表面仅相距 4px，几何仍须核验。",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "review-declared-display-contents-touch",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\"><div style=\"display:contents\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div></div><div style=\"display:contents\"><div class=\"note\" data-ts-surface=\"note\" data-ts-label=\"B\">B</div></div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "display: contents 元素没有布局盒，但其可见内容表面存在 0px 接缝。",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "review-declared-nested-8",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section class=\"card\" data-ts-surface=\"panel\" data-ts-label=\"Panel\"><div class=\"stack\" data-ts-gap=\"sp-2\" style=\"gap:8px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"note\" data-ts-surface=\"note\" data-ts-label=\"B\">B</div></div></section>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B",
+     "Panel"
+    ]
+   },
+   "note": "同一外层表面的内部下限是 sp-2，8px 合法。",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "review-declared-inline-8",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5 sp-2\" style=\"display:flex;column-gap:8px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"note\" data-ts-surface=\"note\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "独立表面的 8px 列距与声明的列 Token 一致；纵向下限不适用。",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "review-declared-mixed-repeat-types",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"group\" data-ts-gap=\"sp-2\" style=\"gap:8px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"note\" data-ts-surface=\"note\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:declared-below-floor:-->-"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "声明同属一个容器的 card 和 note 不是同类型重复项；纵向 sp-2 声明低于 sp-5。",
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "review-declared-unused-column-floor",
+   "source": "independent candidate review: D-13/D-14",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"stack\" data-ts-repeat-group=\"group\" data-ts-gap=\"sp-2 sp-1\" style=\"gap:8px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"note\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "note": "垂直单列只存在行间距，未参与分隔的 sp-1 列声明不触发行下限。",
+   "qa": [
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-attached-block-wrong-axis",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:-4px;border-left-width:8px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-02",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-attached-block-facing-edge",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:-2px;border-top-width:2px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-02",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-attached-inline-wrong-axis",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Right\" style=\"width:160px;border-top-width:8px\">Right</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Left\" style=\"width:160px;position:relative;left:4px\">Left</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:Left->Right"
+    ],
+    "surfaces": [
+     "Left",
+     "Right"
+    ]
+   },
+   "qa": [
+    "QA-02",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-attached-inline-facing-edge",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Right\" style=\"width:160px;border-left-width:2px\">Right</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Left\" style=\"width:160px;position:relative;left:2px\">Left</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "Left",
+     "Right"
+    ]
+   },
+   "qa": [
+    "QA-02",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-control-row-only",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-role=\"control-list\"><section data-ts-label=\"Row\" style=\"border:1px solid #444\"><button type=\"button\" style=\"border:1px solid #444\">Action</button><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></section></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ],
+    "excluded": {
+     "Row": "control-row",
+     "Action": "control"
+    },
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-05"
+   ]
+  },
+  {
+   "id": "takeover-control-list-root-five",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "#root-list"
+   },
+   "html": "<div id=\"root-list\" data-ts-role=\"control-list\" style=\"display:flex;flex-direction:column;gap:5px\"><button type=\"button\">One</button><button type=\"button\">Two</button></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-focus:focus-unsafe:One->Two"
+    ]
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "takeover-control-list-root-above-five",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "#root-list"
+   },
+   "html": "<div id=\"root-list\" data-ts-role=\"control-list\" style=\"display:flex;flex-direction:column;gap:5.05px\"><button type=\"button\">One</button><button type=\"button\">Two</button></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   },
+   "qa": [
+    "QA-06"
+   ]
+  },
+  {
+   "id": "takeover-fixed-clipped-by-transform",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div style=\"transform:translateX(0px);overflow:hidden;height:0\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"position:fixed;top:-64px;left:0\">B</div></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": [],
+    "excluded": {
+     "B": "clipped"
+    },
+    "surfaces": [
+     "A"
+    ]
+   },
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "takeover-fixed-escapes-ordinary-overflow",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div style=\"position:relative;overflow:hidden;height:0\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"position:fixed;top:16px;left:16px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-09"
+   ]
+  },
+  {
+   "id": "takeover-hidden-text-is-not-separator",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div style=\"overflow:hidden;height:0\"><span>Clipped separator</span></div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:8px\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-09",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-visible-text-remains-separator",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div style=\"height:0\"><span>Visible separator</span></div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:8px\">B</div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-09",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-hidden-replaced-is-not-separator",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div style=\"overflow:hidden;height:0\"><svg width=\"48\" height=\"8\" style=\"display:block\"><rect width=\"48\" height=\"8\" fill=\"red\"/></svg></div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:8px\">B</div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-09",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "takeover-visible-replaced-remains-separator",
+   "source": "takeover-independent",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 600
+   },
+   "options": {
+    "root": "main"
+   },
+   "html": "<div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><svg width=\"48\" height=\"8\" style=\"display:block\"><rect width=\"48\" height=\"8\" fill=\"red\"/></svg><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div>",
+   "expect": {
+    "status": "pass",
+    "issues": [],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-09",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "p1-nested-scope-once",
+   "source": "p1:takeover-review",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section data-ts-scope><section data-ts-scope><section data-ts-scope><section data-ts-scope><section data-ts-scope><div class=\"card\">A</div><div class=\"note\">B</div></section></section></section></section></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [],
+    "surfaces": [],
+    "scopes": [
+     {
+      "status": "fail",
+      "issues": [],
+      "surfaces": [],
+      "scopes": [
+       {
+        "status": "fail",
+        "issues": [],
+        "surfaces": [],
+        "scopes": [
+         {
+          "status": "fail",
+          "issues": [],
+          "surfaces": [],
+          "scopes": [
+           {
+            "status": "fail",
+            "issues": [],
+            "surfaces": [],
+            "scopes": [
+             {
+              "status": "fail",
+              "issues": [
+               "surface-gap:touching:A->B"
+              ],
+              "surfaces": [
+               "A",
+               "B"
+              ],
+              "scopes": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "qa": [
+    "QA-08",
+    "QA-14"
+   ]
+  },
+  {
+   "id": "p1-declared-inline-focus-unsafe",
+   "source": "p1:takeover-review",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5 sp-1\" style=\"display:flex;column-gap:4px\"><a class=\"card\" data-ts-surface=\"card\" href=\"#b\">A</a><div class=\"note\" data-ts-surface=\"note\" id=\"b\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-focus:focus-unsafe:A->B"
+    ],
+    "surfaces": [
+     "A",
+     "B"
+    ]
+   },
+   "qa": [
+    "QA-06",
+    "QA-10"
+   ]
+  },
+  {
+   "id": "p2-independent-23-unmarked",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"display:flex;flex-direction:column;gap:23px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-independent-23-declared",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:23px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-independent-below-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:23.875px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-independent-near-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:23.9375px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-independent-at-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:24px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-independent-at-upper-target",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:25px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-independent-above-upper-target",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\" style=\"display:flex;flex-direction:column;gap:25.0625px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:gap-mismatch:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-repeat-7-declared",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:7px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-repeat-below-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:7.875px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-repeat-near-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:7.9375px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-repeat-at-floor-unused-inline",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2 sp-1\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:8px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-repeat-at-upper-target",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:9px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-repeat-above-upper-target",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:9.0625px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-contract:gap-mismatch:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-repeat-inline-below-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-1 sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:row;gap:7px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-inline-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-repeat-inline-near-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-1 sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:row;gap:7.9375px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-nested-block-below-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section class=\"card\" data-ts-surface=\"panel\" data-ts-label=\"Outer\"><div data-ts-gap=\"sp-2\" style=\"display:flex;flex-direction:column;gap:7px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div></section>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-nested-inline-near-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<section class=\"card\" data-ts-surface=\"panel\" data-ts-label=\"Outer\"><div data-ts-gap=\"sp-1 sp-2\" style=\"display:flex;flex-direction:row;gap:7.9375px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px\">B</div></div></section>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-independent-inline-no-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5 sp-1\" style=\"display:flex;flex-direction:row;gap:3px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-declared-focus-at-five",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5 sp-1\" style=\"display:flex;flex-direction:row;gap:5px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><a class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px\" href=\"#target\">B</a></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-focus:focus-unsafe:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-declared-wrapper-retains-independent-floor",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-2\" data-ts-repeat-group=\"group\" style=\"display:flex;flex-direction:column;gap:7px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:too-close:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-declared-collision-retained",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-5\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:-2px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B",
+     "surface-contract:gap-mismatch:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-transparent-overlap",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"border-bottom:2px solid transparent\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"border-top:2px solid rgb(0 0 0 / 0);margin-top:-2px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-transparent-touch",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"border-bottom-color:transparent\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"border-top-color:transparent\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-gap:touching:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-visible-semi-transparent",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"border-bottom:2px solid rgb(80 20 30 / .35)\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"border-top:2px solid transparent;margin-top:-2px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-attached-visible-perceptual-color",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"display:flex\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px;border-right:2px solid oklch(50% .2 30 / .5)\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px;border-left:2px solid transparent;margin-left:-2px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-attached-visible-wide-gamut",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"border-bottom:2px solid color(display-p3 1 0 0 / .5)\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"border-top:2px solid transparent;margin-top:-2px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-attached-insufficient-visible-width",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"border-bottom:2px solid #444\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"border-top:4px solid transparent;margin-top:-3px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-corner-collision",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px;border-right:2px solid #444;border-bottom:2px solid #444\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px;margin-top:-2px;margin-left:158px;border-top:2px solid #444;border-left:2px solid #444\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-projection-at-half",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px;border-bottom-width:2px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px;margin-left:80px;margin-top:-2px;border-top-width:2px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-attached-projection-under-half",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px;border-bottom-width:2px\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px;margin-left:81px;margin-top:-2px;border-top-width:2px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-non-adjacent-member",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"display:flex\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\" style=\"width:160px;border-right-width:4px\">A</div><div style=\"width:8px;height:64px\"></div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"width:160px;border-left-width:4px;margin-left:-12px\">B</div></div>",
+   "expect": {
+    "status": "fail",
+    "issues": [
+     "surface-overlap:overlap:A->B"
+    ]
+   }
+  },
+  {
+   "id": "p2-attached-inline-reverse",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"display:flex;flex-direction:row-reverse\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Right\" style=\"width:160px;border-left:2px solid #444\">Right</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"Left\" style=\"width:160px;margin-right:-2px\">Left</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-attached-block-positive-one",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-surface-attached style=\"\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\" style=\"margin-top:1px\">B</div></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-ambiguous-native-li",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<ul><li data-ts-label=\"Item\" style=\"display:flex;flex-direction:column;gap:24px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"A\">A</div><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"B\">B</div></li><li style=\"margin-top:24px\"><div class=\"card\" data-ts-surface=\"card\" data-ts-label=\"C\">C</div></li></ul>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "diagnostics": [
+     "surface-contract:ambiguous-list-member:Item"
+    ]
+   }
+  },
+  {
+   "id": "p2-control-zero",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-role=\"control-list\"></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-control-one",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-role=\"control-list\"><button>Action</button></div>",
+   "expect": {
+    "status": "not-applicable",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-control-inline-duplicate-labels",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-role=\"control-list\" style=\"display:flex;gap:6px\"><button id=\"first\">Action</button><button id=\"second\">Action</button></div>",
+   "expect": {
+    "status": "pass",
+    "issues": []
+   }
+  },
+  {
+   "id": "p2-control-geometry-and-review",
+   "source": "Tight Surface P2 decisions",
+   "style": "base",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div style=\"background:#444;min-height:64px\">Unclassified</div><div data-ts-role=\"control-list\" style=\"display:flex;gap:6px\"><button>First</button><button>Second</button></div>",
+   "expect": {
+    "status": "review",
+    "issues": [],
+    "diagnostics": [
+     "surface-classification:unclassified:Unclassified"
+    ]
+   }
+  },
+  {
+   "id": "p2-strict-used-optional-token-missing",
+   "source": "Tight Surface P2 D-06",
+   "style": "zip-raw",
+   "viewport": {
+    "width": 800,
+    "height": 900
+   },
+   "dpr": 1,
+   "theme": null,
+   "options": {
+    "root": "main"
+   },
+   "html": "<div data-ts-gap=\"sp-3\" style=\"display:flex;gap:12px\"><button>One</button><button>Two</button></div>",
+   "expect": {
+    "status": "blocked",
+    "statusReason": "tokens-missing"
+   }
   }
  ],
  "judge": [
@@ -3388,6 +5115,140 @@
    "axis": "block",
    "focusable": true,
    "verdict": "ok"
+  }
+ ],
+ "declaredJudge": [
+  {
+   "gap": 6.99,
+   "target": 8,
+   "floor": 8,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 7,
+   "target": 8,
+   "floor": 8,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7.89,
+   "target": 8,
+   "floor": 8,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 7.9,
+   "target": 8,
+   "floor": 8,
+   "verdict": "ok"
+  },
+  {
+   "gap": 7.91,
+   "target": 8,
+   "floor": 8,
+   "verdict": "ok"
+  },
+  {
+   "gap": 8,
+   "target": 8,
+   "floor": 8,
+   "verdict": "ok"
+  },
+  {
+   "gap": 9,
+   "target": 8,
+   "floor": 8,
+   "verdict": "ok"
+  },
+  {
+   "gap": 9.01,
+   "target": 8,
+   "floor": 8,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 22.99,
+   "target": 24,
+   "floor": 24,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 23,
+   "target": 24,
+   "floor": 24,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 23.89,
+   "target": 24,
+   "floor": 24,
+   "verdict": "too-close"
+  },
+  {
+   "gap": 23.9,
+   "target": 24,
+   "floor": 24,
+   "verdict": "ok"
+  },
+  {
+   "gap": 23.91,
+   "target": 24,
+   "floor": 24,
+   "verdict": "ok"
+  },
+  {
+   "gap": 24,
+   "target": 24,
+   "floor": 24,
+   "verdict": "ok"
+  },
+  {
+   "gap": 25,
+   "target": 24,
+   "floor": 24,
+   "verdict": "ok"
+  },
+  {
+   "gap": 25.01,
+   "target": 24,
+   "floor": 24,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 7.9,
+   "target": 8,
+   "floor": 24,
+   "verdict": "declared-below-floor"
+  },
+  {
+   "gap": 8.99,
+   "target": 10,
+   "floor": 8,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 9,
+   "target": 10,
+   "floor": 8,
+   "verdict": "ok"
+  },
+  {
+   "gap": 3,
+   "target": 4,
+   "floor": null,
+   "verdict": "ok"
+  },
+  {
+   "gap": 2.999,
+   "target": 4,
+   "floor": null,
+   "verdict": "gap-mismatch"
+  },
+  {
+   "gap": 4,
+   "target": 0,
+   "floor": null,
+   "verdict": "illegal-target"
   }
  ],
  "colors": [
