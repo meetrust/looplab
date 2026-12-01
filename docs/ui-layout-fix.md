@@ -152,7 +152,7 @@ Day 主题和手机 390px 的对照：[SG-01 Day 前](evidence/ui-layout-fix/scr
 
 ## 7. Tight Surface 上游（v2.7.0，已发布）
 
-**状态更新**：维护者同意后，下面的建议已实现并发布为 Tight Surface v2.7.0：[PR #2](https://github.com/meetrust/tight-surface/pull/2)（提交 `1944f8e`）已合并为 [`36bda3a`](https://github.com/meetrust/tight-surface/commit/36bda3aff99758fa5a70d9b6990b66586c2061db)，标签 `v2.7.0` 指向它；claude.ai 上的 Tight Surface 设计系统页面与技能已同步。实际落地的内容：
+**状态更新**：维护者同意后，下面的建议已实现并发布为 Tight Surface v2.7.0：[PR #2](https://github.com/meetrust/tight-surface/pull/2)（提交 `1944f8e`）已合并为 [`36bda3a`](https://github.com/meetrust/tight-surface/commit/36bda3aff99758fa5a70d9b6990b66586c2061db)，标签 `v2.7.0` 指向它。第一轮研发记录将 claude.ai 上的页面和技能标记为已同步；PHASE 02-B 的复验范围是仓库源文件与 Git 版本。实际落地的内容：
 
 - 设计说明、原则 2、验收清单与技能写入间距归属规则；
 - `page_check.py` 新增 `surface-gap`（FAIL），29 个组件预览同样检查；
@@ -185,7 +185,7 @@ Day 主题和手机 390px 的对照：[SG-01 Day 前](evidence/ui-layout-fix/scr
 
 **必要性**：v2.6.4 的 `page_check.py` 在修复前的三个缺陷页面上是 0 FAIL、0 WARN（第 8 节）。`row-align`、`blank`、`section-gap` 都量不到同一章节内上下两块表面之间的净间距。
 
-**版本**：若采纳，按 Tight Surface 既有流程发布（预计为 v2.7.0，新增检查）。LoopLab 的修复不依赖这次升级。
+**当时的版本建议**为将新增检查纳入 v2.7.0。现已随 v2.7.0 发布，见第 7 节。LoopLab 的共享候选迁移另见 [PHASE 02-B 研发记录](ui-layout-hardening.md)。
 
 ## 8. 工程检查
 

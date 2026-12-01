@@ -41,3 +41,9 @@ python3 tools/surface-product-evidence.py --out /tmp/looplab-coverage /tmp/loopl
 ```
 
 `PW_BASE_URL` 可指向预先启动的本机生产预览。`EVIDENCE=after` 启用可独立执行的 SG 原 108 点测量。`SURFACE_SCREENSHOTS=1` 包含失败的页面截图。独立交验包保存逐测试日志、覆盖矩阵、结构化诊断、历史前后几何、焦点和 Portal 图像。
+
+## 浏览器回归中的章节深链接
+
+在历史 PR #1 生产快照与本轮首次集成快照，WebKit 冷启动打开 `/learn/day4#s-lab` 后曾停在页首。目标节点已存在，故障属于应用初始化。LoopLab 在首次文档导航的渲染帧补做有效片段定位，并保留路由的滚动恢复。新增回归覆盖普通及编码片段、无效或未知片段，以及无片段课程在前进和返回时恢复滚动位置。Chromium 和 WebKit 的桌面及移动项目均复验该行为。
+
+[消费方语义决定](evidence/ui-layout-hardening/contract-decisions.md)
