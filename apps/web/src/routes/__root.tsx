@@ -1,12 +1,13 @@
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { LucideProvider } from "lucide-react";
 import { MotionConfig } from "motion/react";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { Atlas } from "@/components/shell/atlas";
 import { Eyebrow } from "@/components/ts/primitives";
 import { LABS } from "@/content/labs";
 import { LESSONS } from "@/content/lessons";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { FRAGMENT_BOOT } from "@/lib/fragment-navigation";
 import { THEME_BOOT } from "@/lib/theme";
 import appCss from "../styles/app.css?url";
 
@@ -26,7 +27,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
-    scripts: [{ children: THEME_BOOT }],
+    scripts: [{ children: THEME_BOOT }, { children: FRAGMENT_BOOT }],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,
@@ -86,27 +87,6 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  useEffect(() => {
-    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-    if (navigation?.type !== "navigate" || !location.hash) return;
-
-    let id: string;
-    try {
-      id = decodeURIComponent(location.hash.slice(1));
-    } catch {
-      return;
-    }
-
-    const initialUrl = location.href;
-    // WebKit can leave a cold fragment load at the top after router hydration.
-    const frame = requestAnimationFrame(() => {
-      if (location.href !== initialUrl || scrollY !== 0) return;
-      const target = document.getElementById(id);
-      if (target?.getClientRects().length) target.scrollIntoView({ behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
   return (
     <html lang="zh-CN" data-mode="dark" suppressHydrationWarning>
       <head>

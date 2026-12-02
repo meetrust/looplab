@@ -17,6 +17,18 @@ LoopLab 固定 Tight Surface 正式版 `v2.8.0`，标签解析为 `498c6c44cbc69
 
 交验包 `looplab-surface-gap-integration-acceptance.zip` 保留运行命令、日志、Raw、覆盖矩阵、初次与最终候选源码和图像。仓库保留第一轮历史证据、原始验收条文及本轮契约决定。 [历史几何、日志和截图](evidence/ui-layout-fix/) · [验收条文](evidence/ui-layout-hardening/acceptance-criteria.md) · [消费方契约决定](evidence/ui-layout-hardening/contract-decisions.md)
 
+### 冷启动深链接稳定性
+
+固定基准 `2047aa934b53819661ca22428935c446087b4e2c` 的 main CI 中，Chromium 621 项通过，WebKit 620 项通过、1 项失败，两端均按项目条件跳过 297 项。失败 Trace 中，移动 WebKit 的普通 `#s-lab` 到达 6893px，编码 `#%73-lab` 在 hydration 后规范化为 `#s-lab` 并停在 3642px。SSR 已包含目标章节，课程视口为 390×844，10 秒结束时目标仍在视口外。 [固定 main CI](https://github.com/meetrust/looplab/actions/runs/46792738061) · [失败 Job](https://github.com/meetrust/looplab/actions/runs/46792738061/job/143159001296) · [Trace 与 Error Context](https://github.com/meetrust/looplab/actions/runs/46792738061/artifacts/15563304116)
+
+固定基准下，原专项用 2 个 worker 重复 40 次全部通过。用 8 个 worker 重复 64 次，62 次通过，桌面编码片段与移动普通片段各失败一次，分别停在 167px 和 5361px。探针记录到浏览器先执行原生滚动，Router 在 hydration 后发起另一轮继承根元素 `smooth` 的定位。旧单帧补偿在任何非零位置退出，即便目标还在视口外。延迟字体请求的对照下，原样式的普通片段 4/8 失败，根滚动临时设为 `auto` 后两个片段合计 16/16 通过。原始 Trace 未记录 WebKit 内部停止动画的具体调用。
+
+最终源码为 `d2c32ff68e2c89915711ade7c36784c35b867744`。新文档中的合法片段在首轮客户端路由渲染期间即时定位，用户提前交互时保留其滚动位置，首轮渲染后恢复课程内平滑滚动。早期滚动守卫按初始路由路径和解码后的目标匹配，覆盖路径、查询和片段同时编码后被规范化的场景。六个契约 Git Blob 与正式来源一致，来源锁为 `released`。 [启动脚本](../apps/web/src/lib/fragment-navigation.ts) · [专项回归](../apps/web/tests/e2e/navigation.spec.ts) · [PR #3 源码差异](https://github.com/meetrust/looplab/pull/3/files)
+
+最终源码用 8 个 worker 复跑原 WebKit 专项 64/64 通过。双浏览器桌面、移动各项目再重复三轮，共 Chromium 30/30、WebKit 30/30 通过，覆盖首次定位、普通及编码片段、未知及畸形片段、用户早期滚动、课程目录跳转及前进返回。两端共享契约各 187/187，80 条阈值与 10 条颜色检查均通过。
+
+合并提交和实际 main 的完整云端运行，以及两浏览器的 E2E 和共享契约结果，随专项 PR 的合并后验证记录归档。阶段关闭由主对话确认。 [PR #3 合并后验证](https://github.com/meetrust/looplab/pull/3#合并后-main-验证) · [main 的 CI](https://github.com/meetrust/looplab/actions/workflows/ci.yml?query=branch%3Amain)
+
 ### H-01 至 H-14 复核
 
 | 项目 | 判定 | 研发证据与剩余范围 |
@@ -32,8 +44,8 @@ LoopLab 固定 Tight Surface 正式版 `v2.8.0`，标签解析为 `498c6c44cbc69
 | H-09 | 满足 | 双浏览器的 23 页 × 6 宽 × 2 主题 × 2 状态矩阵完整，原 70 个动态定义及新增状态均有进入证明。 |
 | H-10 | 满足 | 展开记录包含待处理、已处理、剩余与排除项，失效控件反例会阻断。未分类和空结果保留诊断。 |
 | H-11 | 满足声明范围 | 声明范围内的横向、背景及定位有夹具，真实 Portal 与文本及操作组有定点验证。任意形状裁剪、未声明的文字边界、Shadow DOM 与 iframe 内部仍属契约限制。 |
-| H-12 | 部分满足 | 归档具备双浏览器全量、工程、axe、有限 Firefox 产品及原生 macOS Safari、Chromium 真实缩放证据。iOS Safari 真机与物理触屏待核，列为 PHASE 02-C 公网发布前的必要门禁。 |
-| H-13 | 满足现有证据范围 | 原件指纹、Bundle、哈希、命令、结果、ADR 和图像保留。Claude 私有工作区原始日志未取得，现有判断采用已归档固定源码及复跑结果。上游 Skill 源状态与 GitHub Release 可追溯。 |
+| H-12 | 部分满足 | 原交验及深链接专项涵盖双浏览器桌面和移动全量、工程与 axe，另有有限 Firefox 产品、原生 macOS Safari 与 Chromium 真实缩放证据。iOS Safari 真机与物理触屏待核，列为 PHASE 02-C 公网发布前的必要门禁。 |
+| H-13 | 满足现有证据范围 | 原件指纹、Bundle、哈希、命令、结果、ADR 和图像保留。深链接失败 Trace、固定源码、重复运行及实际 main CI 通过本节和 PR 可追溯。Claude 私有工作区原始日志未取得。上游 Skill 源状态与 GitHub Release 可追溯。 |
 | H-14 | 满足工程交付范围 | 正式来源、基础 Token 和原 SG 布局均有差异核对及回归证据，现有 N/A 附理由及实际覆盖。原八项定义逐项记录如下。 |
 
 ### 原八项完成定义
