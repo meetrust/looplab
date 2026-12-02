@@ -36,6 +36,6 @@ NLL 为所有实际监督位置的交叉熵之和。验证 loss = NLL 总和 ÷ 
 
 ## 交换与来源
 
-结构由 Core 的 Zod 定义，导出冻结 JSON Schema，Python 与 TS 分别执行语义验证并共用正负例。V2 同时保留实际运行状态、配置来源、计数、计划与实际匹配误差、训练曲线、生成分子和分母及路由门控统计。支撑轨迹、manifest、恢复对照和原始计时以文件保存。外部导入保留为未验证来源，即使文件声明 `synthetic=false`。满足精确 reference 需核对实际 ModelConfig 与 N=512，CLI preset 名称只表明来源。V1 保留独立读取及历史文件。Workbench 的 V2 产品呈现属于 PHASE 03-D。
+结构由 Core 的 Zod 定义，导出冻结 JSON Schema，Python 与 TS 分别执行语义验证并共用正负例。V2 同时保留实际运行状态、配置来源、计数、计划与实际匹配误差、训练曲线、生成分子和分母及路由门控统计。支撑轨迹、manifest、恢复对照和原始计时以文件保存。外部导入保留为未验证来源，即使文件声明 `synthetic=false`。精确 reference 需核对实际 ModelConfig 与 N=512，单组单 seed 命令使用 `--preset reference --match standalone`。四架构对照在出现混合 scale 时预先拒绝。V1 保留独立读取及历史文件。Workbench 的 V2 产品呈现属于 PHASE 03-D。
 
 科学任务书、Oracle、Claude 原任务书与技术栈手册的哈希记录见 [03-B 来源](../evidence/scientific-rigor/phase-03b/sources.md)。原件与独立重放命令随交验包保存。03-C 可复制[预注册模板](../phase-03c-preregistration.md)，在获得授权后另立实验。

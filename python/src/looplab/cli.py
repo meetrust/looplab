@@ -248,7 +248,12 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--task", choices=list(TASKS), default="parens")
     s.add_argument("--preset", choices=["smoke", *PRESETS], default="smoke")
     s.add_argument("--context", type=int, default=None)
-    s.add_argument("--match", choices=["data", "params", "flops"], default="data")
+    s.add_argument(
+        "--match",
+        choices=["data", "params", "flops", "standalone"],
+        default="data",
+        help="standalone 运行一个 Loop-MoE seed，可用于精确 reference 配置",
+    )
     s.add_argument("--seeds", type=int, nargs="+", default=[3])
     s.add_argument("--steps", type=int, default=12)
     s.add_argument("--batch-size", type=int, default=4)

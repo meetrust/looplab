@@ -1,8 +1,9 @@
 import json
 
+import pytest
 import torch
 
-from looplab.config import TINY
+from looplab.config import REFERENCE, TINY
 from looplab.exchange import load_bundle
 from looplab.runner import run_experiment
 from looplab.train import TrainConfig
@@ -44,3 +45,23 @@ def test_runner_unavailable_device_writes_explicit_blocked(tmp_path, monkeypatch
         assert row["final"] is None
         assert row["runtime"]["trainDurationSec"] is None
         assert row["budget"]["totals"]["optimizerUpdates"] == 0
+
+
+def test_reference_mixed_scale_rejected_before_training(tmp_path):
+    with pytest.raises(ValueError, match="mixes model scales"):
+        run_experiment(
+            tmp_path, "mixed", "parens", REFERENCE, TrainConfig(steps=1, warmup=0, device="cpu"), [3], "data", "pytest"
+        )
+    assert not list(tmp_path.iterdir())
+
+
+def test_runner_standalone_keeps_unmodified_reference_identity_without_training(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    plan = TrainConfig(steps=1, warmup=0, eval_every=1, batch_size=1, device="cuda")
+    bundle = run_experiment(tmp_path, "reference", "parens", REFERENCE, plan, [3], "standalone", "pytest")
+    (run,) = bundle["runs"]
+    assert bundle["comparison"]["mode"] == "standalone"
+    assert run["variant"] == "D_loop_moe"
+    assert run["config"]["vocab"] == 4096 and run["plan"]["actualN"] == 512
+    assert run["params"]["total"] == 8_396_034 and run["scale"] == "reference"
+    assert run["status"] == "blocked" and run["final"] is None

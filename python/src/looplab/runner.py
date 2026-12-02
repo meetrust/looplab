@@ -355,9 +355,12 @@ def run_experiment(
     *,
     interrupt_after: int | None = None,
 ) -> dict:
+    standalone = match == "standalone"
+    variant_order = ["D_loop_moe"] if standalone else VARIANT_ORDER
     if (
         not seeds
-        or len(seeds) * len(VARIANT_ORDER) > MAX_RUNS
+        or (standalone and len(seeds) != 1)
+        or len(seeds) * len(variant_order) > MAX_RUNS
         or any(type(seed) is not int or not 0 <= seed < 2**32 for seed in seeds)
         or len(set(seeds)) != len(seeds)
     ):
@@ -375,7 +378,14 @@ def run_experiment(
     if base.vocab < data.tok.vocab_size:
         raise ValueError("model vocabulary does not cover the frozen tokenizer")
     t = replace(t, eval_batches=(len(data.samples("validation")) + t.batch_size - 1) // t.batch_size)
-    matches = match_variants(base, match)
+    if standalone:
+        if base.ffn != "moe" or base.gate != "learned":
+            raise ValueError("standalone requires a learned-gate Loop-MoE configuration")
+        configs = {"D_loop_moe": base}
+    else:
+        configs = {name: config for name, (config, _) in match_variants(base, match).items()}
+        if len({scale_for(config, config.context) for config in configs.values()}) != 1:
+            raise ValueError("comparison mixes model scales; use standalone for an exact reference run")
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError("V2 experiment output directory must be empty")
@@ -394,11 +404,9 @@ def run_experiment(
         },
     )
     runs = [
-        _record_run(
-            out / f"{name}-s{seed}", matches[name][0], data, replace(t, seed=seed), name, command, interrupt_after
-        )
+        _record_run(out / f"{name}-s{seed}", configs[name], data, replace(t, seed=seed), name, command, interrupt_after)
         for seed in seeds
-        for name in VARIANT_ORDER
+        for name in variant_order
     ]
     bundle = {
         "schemaVersion": 2,
@@ -411,7 +419,7 @@ def run_experiment(
         "versions": version_record(data.protocol, PROMPT_EVALUATION_PROTOCOL),
         "comparison": {
             "mode": match,
-            "variants": VARIANT_ORDER,
+            "variants": variant_order,
             "seeds": seeds,
             "threshold": 0.01,
             "status": "partial",

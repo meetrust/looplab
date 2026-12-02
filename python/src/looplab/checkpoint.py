@@ -359,6 +359,8 @@ def _validate_envelope(state: dict) -> ModelConfig:
         if type(value) is not str or re.fullmatch(r"[a-f0-9]{64}", value) is None:
             raise CheckpointError(f"invalid checkpoint {field}")
     metrics = state["metrics"]
+    if metrics is None and state["step"] == plan["steps"]:
+        raise CheckpointError("checkpoint terminal metrics are required at the schedule horizon")
     if metrics is not None:
         _require_fields(
             metrics, "terminal metrics", {"nllTotal", "supervisedPositions", "loss", "perplexity", "batchIds"}
@@ -538,7 +540,14 @@ def _validate_model(state: dict, model: LoopLM) -> None:
         raise CheckpointError("checkpoint tied embedding and output weights disagree")
 
 
-def _validate_optimizer(state: dict, optimizer: torch.optim.Optimizer, step: int, plan: dict, history: dict) -> None:
+def _validate_optimizer(
+    state: dict,
+    model: LoopLM,
+    optimizer: torch.optim.Optimizer,
+    step: int,
+    plan: dict,
+    history: dict,
+) -> None:
     if not isinstance(optimizer, torch.optim.AdamW):
         raise CheckpointError("unsupported checkpoint optimizer")
     expected = optimizer.state_dict()
@@ -573,7 +582,21 @@ def _validate_optimizer(state: dict, optimizer: torch.optim.Optimizer, step: int
         raise CheckpointError("invalid checkpoint optimizer state keys")
     if bool(entries) != (step > 0):
         raise CheckpointError("checkpoint optimizer state disagrees with global step")
-    for key, entry in entries.items():
+    names = {param: name for name, param in model.named_parameters() if param.requires_grad}
+    if set(params.values()) != names.keys() or len(params) != len(names):
+        raise CheckpointError("checkpoint AdamW parameters disagree with the model")
+    expert_steps: dict[str, set[int]] = {}
+    for key, param in params.items():
+        name = names[param]
+        block, separator, expert_param = name.partition(".experts.")
+        group = f"{block}.experts.{expert_param.split('.', 1)[0]}" if separator else None
+        if key not in entries:
+            if group is not None:
+                expert_steps.setdefault(group, set()).add(0)
+            elif step:
+                raise CheckpointError(f"checkpoint AdamW missing state for {name}")
+            continue
+        entry = entries[key]
         _require_fields(entry, "AdamW state", {"step", "exp_avg", "exp_avg_sq"})
         count = entry["step"]
         if (
@@ -584,12 +607,19 @@ def _validate_optimizer(state: dict, optimizer: torch.optim.Optimizer, step: int
             or not 1 <= int(count) <= step
         ):
             raise CheckpointError("invalid checkpoint AdamW step")
+        if group is not None:
+            expert_steps.setdefault(group, set()).add(int(count))
+        elif int(count) != step:
+            raise CheckpointError(f"checkpoint AdamW step does not match the global step for {name}")
         for field in ("exp_avg", "exp_avg_sq"):
             value = entry[field]
-            if type(value) is not Tensor or value.dtype != params[key].dtype or value.shape != params[key].shape:
+            if type(value) is not Tensor or value.dtype != param.dtype or value.shape != param.shape:
                 raise CheckpointError(f"invalid checkpoint AdamW {field}")
         if bool((entry["exp_avg_sq"] < 0).any()):
             raise CheckpointError("invalid checkpoint AdamW second moment")
+    for group, counts in expert_steps.items():
+        if len(counts) != 1:
+            raise CheckpointError(f"checkpoint AdamW incomplete or inconsistent state for {group}")
 
 
 def write_checkpoint(
@@ -621,7 +651,7 @@ def write_checkpoint(
     }
     _restricted(state, reading=False)
     _validate_envelope(state)
-    _validate_optimizer(state["optimizer"], optimizer, step, plan, state["history"])
+    _validate_optimizer(state["optimizer"], model, optimizer, step, plan, state["history"])
     path.parent.mkdir(parents=True, exist_ok=True)
     pending = None
     try:
@@ -663,7 +693,7 @@ def restore_checkpoint(
         raise CheckpointError("checkpoint runtime mismatch")
     step = state["step"]
     _validate_model(state["model"], model)
-    _validate_optimizer(state["optimizer"], optimizer, step, plan, state["history"])
+    _validate_optimizer(state["optimizer"], model, optimizer, step, plan, state["history"])
     if validate_history is not None:
         validate_history(step, state["history"])
     device = next(model.parameters()).device

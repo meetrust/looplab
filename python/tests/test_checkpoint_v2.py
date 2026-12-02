@@ -25,8 +25,10 @@ from looplab.checkpoint import (
     write_checkpoint,
 )
 from looplab.config import TINY
+from looplab.data import TaskData
 from looplab.model import LoopLM
-from looplab.train import TrainConfig, make_optimizer
+from looplab.router import TopKRouter
+from looplab.train import TrainConfig, make_optimizer, train
 
 CONFIG = TINY.with_(context=16, d=8, heads=2, prelude=0, core=1, coda=0, T=1, f=16, gate="fixed", ffn="dense")
 TRAIN = TrainConfig(steps=12, batch_size=2, warmup=2, eval_every=3, device="cpu")
@@ -150,6 +152,11 @@ def _change(state, key):
             state["optimizer"]["param_groups"][0]["eps"] = 0.1
         case "optimizer_count":
             next(iter(state["optimizer"]["state"].values()))["step"] = torch.tensor(5.0)
+        case "optimizer_missing":
+            embedding_id = state["optimizer"]["param_groups"][0]["params"][0]
+            del state["optimizer"]["state"][embedding_id]
+        case "optimizer_lagging":
+            state["step"] = 2
         case "optimizer_shape":
             next(iter(state["optimizer"]["state"].values()))["exp_avg"] = torch.zeros((1, 1))
         case "unapproved_pickle":
@@ -175,6 +182,8 @@ def _change(state, key):
         ("rng", "invalid checkpoint RNG"),
         ("optimizer_options", "optimizer group"),
         ("optimizer_count", "AdamW step"),
+        ("optimizer_missing", "AdamW missing state for embed.weight"),
+        ("optimizer_lagging", "AdamW step does not match the global step for embed.weight"),
         ("optimizer_shape", "AdamW exp_avg"),
         ("unapproved_pickle", "unsupported pickle type"),
         ("storage_extent", "Tensor extent"),
@@ -225,6 +234,52 @@ def test_safe_loader_error_is_not_retried(saved):
     assert loader.call_args.kwargs == {"weights_only": True, "map_location": "cpu"}
 
 
+def test_sparse_adamw_allows_unused_experts_and_rejects_partially_missing_expert(tmp_path):
+    config = CONFIG.with_(ffn="moe", E=2, k=1)
+    model = LoopLM(config)
+    optimizer = make_optimizer(model, TRAIN)
+    with torch.no_grad():
+        for module in model.modules():
+            if isinstance(module, TopKRouter):
+                module.proj.weight.zero_()
+    batch = torch.tensor([[2, 4], [3, 5]])
+    model(batch, batch).loss.backward()
+    optimizer.step()
+    path = tmp_path / "sparse.pt"
+    streams = dict(train_rng=torch.Generator(), validation_rng=torch.Generator())
+    identity = dict(plan=TRAIN.checkpoint_plan(), data_identity=DATA)
+    write_checkpoint(path, model, optimizer, step=1, history={"step": [1]}, **identity, **streams)
+    state = read_checkpoint(path)
+    restored = LoopLM(config)
+    opt = make_optimizer(restored, TRAIN)
+    assert restore_checkpoint(path, restored, opt, **identity, **streams)[0] == 1
+    names = {param: name for name, param in model.named_parameters()}
+    expert_ids = {
+        index: names[param]
+        for group, live in zip(state["optimizer"]["param_groups"], optimizer.param_groups, strict=True)
+        for index, param in zip(group["params"], live["params"], strict=True)
+        if ".experts." in names[param]
+    }
+    active = [index for index in expert_ids if index in state["optimizer"]["state"]]
+    inactive = [index for index in expert_ids if index not in state["optimizer"]["state"]]
+    assert len(active) == len(inactive) == 3
+    del state["optimizer"]["state"][active[0]]
+    torch.save(state, path)
+    with pytest.raises(CheckpointError, match="AdamW incomplete or inconsistent state"):
+        restore_checkpoint(path, restored, opt, **identity, **streams)
+
+
+def test_zero_step_training_preserves_measured_terminal_nll(tmp_path):
+    config = CONFIG.with_(context=48)
+    plan = TrainConfig(steps=0, batch_size=2, warmup=2, eval_batches=1, device="cpu")
+    path = tmp_path / "untrained.pt"
+    result = train(config, TaskData("parens", 48), plan, checkpoint=path)
+    state = read_checkpoint(path)
+    assert state["step"] == 0
+    assert state["optimizer"]["state"] == {}
+    assert state["metrics"] == {**result.final_validation.record(), "batchIds": []}
+
+
 def test_terminal_metrics_are_nullable_and_math_validated(saved):
     path, model, optimizer, identity, streams = saved
     assert read_checkpoint(path)["metrics"] is None
@@ -241,6 +296,9 @@ def test_terminal_metrics_are_nullable_and_math_validated(saved):
     write_checkpoint(path, model, optimizer, step=1, history={"step": [1]}, metrics=metrics, **identity, **streams)
     state = read_checkpoint(path)
     assert state["metrics"] == metrics
+    torch.save({**state, "metrics": None}, path)
+    with pytest.raises(CheckpointError, match="terminal metrics are required"):
+        read_checkpoint(path)
     for changes, diagnostic in (
         ({"supervisedPositions": 0}, "supervised positions"),
         ({"loss": 1.5}, "NLL and perplexity"),
