@@ -52,7 +52,7 @@
 - 交验包 `evidence/clipping-audit/` 的 320px 记录覆盖 Day 1–4、Night / Day。Chromium 八个状态均由 ArrowRight 横滚。WebKit 历史脚本以 `focus()` 设焦，八个状态均记录焦点在表格容器，两个状态观测到单次 ArrowRight 横滚，其余六个以横向滚轮移动后验证内容。归档中的设焦结果证明容器收到焦点，真实 Tab 路径和完整键盘滚动由本轮专项验证。
 - Chromium 145 和 WebKit 27.2 的 320px 键盘专项各通过 16 项、完成 20 次表格遍历，覆盖 Day 1–4、Night / Day、桌面与移动仿真。真实 Tab 能进入和离开四张形状表及 Day 2 内嵌 Softmax 表，连续 ArrowRight / ArrowLeft 能显示全部横向内容，页面本身保持横向位置。WebKit 的方向键事件送达已聚焦的容器且未被取消，首个短按有时无位移，后续按键可推进。专项未发现实际键盘访问障碍。将形状表的 `tabIndex` 临时改为 `-1` 的隔离构建，在两端均触发预期的 Day 1 焦点失败。 [键盘专项回归](../apps/web/tests/e2e/lesson-table-keyboard.spec.ts)
 - iOS Safari 真机、物理触屏均缺可用环境与实测证据。现有移动项目的点按来自仿真。Firefox 产品证据和浏览器缩放证据限于上述实测范围。
-- 收尾阶段在本地复跑共享契约，Chromium 和 WebKit 各通过 187 个夹具、80 条阈值、10 条颜色和 8 项可见性兼容路径检查。CI 矩阵为两个浏览器分别运行共享契约与真实产品 E2E，另有来源变异、工程、生产构建、README 和 Python 门禁。云端结果以独立 Draft PR 的对应 SHA 为准，`56f07cb` 的 CI 属于 PR #1 接管历史。发布审批及残余风险处置仍由主对话决定。 [CI 工作流](../.github/workflows/ci.yml)
+- 收尾阶段在本地复跑共享契约，Chromium 和 WebKit 各通过 187 个夹具、80 条阈值、10 条颜色和 8 项可见性兼容路径检查。CI 矩阵在 Ubuntu 运行 Chromium，在 macOS 27 运行 WebKit，各执行共享契约与真实产品 E2E。首次云端 Ubuntu WebKit 作业有一处严格 Golden 几何差异（固定定位夹具间距 −43.6px，期望 −43.3px），随后将 WebKit 作业配置到与本地验收同代的 macOS，继续执行原始 Golden 的精确比较。另有来源变异、工程、生产构建、README 和 Python 门禁。云端交付证据以独立 Draft PR 的对应 SHA 为准，`56f07cb` 的 CI 属于 PR #1 接管历史。发布审批及残余风险处置仍由主对话决定。 [CI 工作流](../.github/workflows/ci.yml) · [首次云端 WebKit 作业](https://github.com/meetrust/looplab/actions/runs/46778438850/job/143109952082)
 
 ### 正式上游版本同步
 

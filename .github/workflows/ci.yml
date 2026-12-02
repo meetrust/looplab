@@ -43,11 +43,16 @@ jobs:
 
   browser:
     name: ${{ matrix.browser }} browser checks
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - browser: chromium
+            runner: ubuntu-latest
+          - browser: webkit
+            # Match the macOS 27 environment used to verify the strict Golden geometry.
+            runner: xcode-27
     env:
       PW_BROWSER: ${{ matrix.browser }}
     steps:
