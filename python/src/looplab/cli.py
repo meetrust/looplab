@@ -5,6 +5,7 @@ train      训练一个模型（tiny 语料或合成任务），保存 checkpoin
 generate   从 checkpoint 自回归采样
 ablate     运行 2×2 消融，导出 Workbench 过渡 JSON 及独立训练预算账本
 experiment-v2 以固定数据协议运行四组并导出 V2 与证据
+experiment-plan-v1 冻结清单、分段验证运行、查看进度与归档证据
 fixtures   重新生成跨语言数值样例
 """
 
@@ -193,6 +194,39 @@ def cmd_experiment_v2(a: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
+def cmd_experiment_plan(a: argparse.Namespace) -> None:
+    from . import experiment_plan as plan
+
+    root = Path(a.out)
+    if a.operation in {"freeze", "run"} and torch.get_num_interop_threads() != 1:
+        torch.set_num_interop_threads(1)
+    if a.operation == "freeze":
+        result = {"manifestSha256": plan.freeze(root, plan.read_json(Path(a.plan)))}
+    elif a.operation == "status":
+        result = plan.status(root, a.manifest_sha256)
+    elif a.operation == "archive":
+        plan.archive(root, a.manifest_sha256, Path(a.archive))
+        result = {"archive": a.archive, "manifestSha256": a.manifest_sha256}
+    else:
+        try:
+            with plan.invocation_deadline(a.deadline_seconds):
+                result = plan.advance(
+                    root,
+                    a.manifest_sha256,
+                    a.run_id,
+                    max_segments=a.max_segments,
+                    min_free_bytes=a.min_free_bytes,
+                    retry_reason=a.retry_reason,
+                    command=shlex.join(["looplab", *a.invocation]),
+                )
+        except KeyboardInterrupt:
+            raise SystemExit(130) from None
+        if any(row["status"] in {"failed", "blocked"} for row in result.values()):
+            print(json.dumps(result, ensure_ascii=False))
+            raise SystemExit(1)
+    print(json.dumps(result, ensure_ascii=False))
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="looplab", description="LoopLab Python 参考实现")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -264,6 +298,23 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--threads", type=int, default=1)
     s.add_argument("--interrupt-after", type=int, default=None, help="运行同计划的 CPU 恢复对照")
     s.set_defaults(fn=cmd_experiment_v2)
+
+    s = sub.add_parser("experiment-plan-v1", help="有界分段运行与 validation 证据归档")
+    operations = s.add_subparsers(dest="operation", required=True)
+    for operation in ("freeze", "run", "status", "archive"):
+        action = operations.add_parser(operation)
+        action.add_argument("--out", required=True, help="独立的实验输出目录")
+        action.set_defaults(fn=cmd_experiment_plan)
+        if operation != "freeze":
+            action.add_argument("--manifest-sha256", required=True)
+    operations.choices["freeze"].add_argument("--plan", required=True)
+    action = operations.choices["run"]
+    action.add_argument("--run-id", action="append", required=True, help="可重复指定，最多四个 run")
+    action.add_argument("--max-segments", type=int, default=1)
+    action.add_argument("--min-free-bytes", type=int, default=1024**3)
+    action.add_argument("--deadline-seconds", type=int, default=1800)
+    action.add_argument("--retry-reason", help="记录失败或受阻后的独立技术复跑")
+    operations.choices["archive"].add_argument("--archive", required=True)
 
     s = sub.add_parser("fixtures")
     s.add_argument("--out", default=None)
