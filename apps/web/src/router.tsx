@@ -9,6 +9,7 @@ export function getRouter() {
     defaultPreload: "intent",
   });
   if (typeof window !== "undefined" && window.looplabColdFragment) {
+    window.looplabColdFragment.pathname = router.state.location.pathname;
     // The router registers its own restoration listener during creation.
     const unsubscribe = router.subscribe("onRendered", ({ toLocation }) => {
       unsubscribe();

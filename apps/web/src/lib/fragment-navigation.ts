@@ -1,7 +1,7 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 
 type ColdFragment = {
-  pathAndSearch: string;
+  pathname: string;
   id: string;
   input: AbortController;
 };
@@ -18,7 +18,7 @@ export const FRAGMENT_BOOT = `(() => {
   let id;
   try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
   const input = new AbortController();
-  window.looplabColdFragment = { pathAndSearch: location.pathname + location.search, id, input };
+  window.looplabColdFragment = { pathname: location.pathname, id, input };
   document.documentElement.setAttribute("data-cold-fragment", "");
   const takeControl = (event) => { if (event.isTrusted) input.abort(); };
   for (const event of ["pointerdown", "touchmove", "wheel", "keydown"]) {
@@ -27,7 +27,8 @@ export const FRAGMENT_BOOT = `(() => {
 })();`;
 
 function isInitialFragment(fragment: ColdFragment, location: ParsedLocation) {
-  return fragment.pathAndSearch === location.pathname + location.searchStr && fragment.id === location.hash;
+  // Hydration can canonicalize the query without changing the document or fragment target.
+  return fragment.pathname === location.pathname && fragment.id === location.hash;
 }
 
 export function preserveColdFragmentScroll(location: ParsedLocation) {

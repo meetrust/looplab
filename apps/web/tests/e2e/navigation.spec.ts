@@ -64,7 +64,7 @@ test("深链接 hydration 保留用户已改变的滚动位置", async ({ page, 
   const target = page.locator("#s-lab");
   const releaseHydration = await holdClientEntry(page);
   try {
-    await page.goto("/learn/day4#%73-lab", { waitUntil: "domcontentloaded" });
+    await page.goto("/learn/%64ay4?ref=course%20notes#%73-lab", { waitUntil: "domcontentloaded" });
     await expect(target).toBeInViewport();
     await page.keyboard.press("PageUp");
     // Use the same user-selected offset across the emulated keyboard scroll implementations.
@@ -73,7 +73,7 @@ test("深链接 hydration 保留用户已改变的滚动位置", async ({ page, 
   } finally {
     releaseHydration();
   }
-  await expect(page).toHaveURL(/#s-lab$/);
+  await expect(page).toHaveURL(/\/learn\/day4\?ref=course\+notes#s-lab$/);
   await expect(page.locator(".theme-btn")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
   await expect(target).not.toBeInViewport();
