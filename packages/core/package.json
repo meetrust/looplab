@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./schema-v2": "./src/schema-v2.ts"
   },
   "scripts": {
     "test": "vitest run",

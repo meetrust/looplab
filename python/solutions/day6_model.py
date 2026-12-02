@@ -26,7 +26,7 @@ def save(model: LoopLM, opt: torch.optim.Optimizer, step: int, path: Path) -> No
 
 
 def load(path: Path) -> tuple[LoopLM, dict]:
-    ck = torch.load(path, weights_only=False)
+    ck = torch.load(path, map_location="cpu", weights_only=True)
     model = LoopLM(ModelConfig.from_dict(ck["config"]))
     model.load_state_dict(ck["model"])
     return model, ck

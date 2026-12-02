@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 2,
+  "bundleId": "o14-positive",
+  "experimentId": "semantic-fixture",
+  "createdAt": "2026-12-02T00:00:00+00:00",
+  "generator": "handwritten O-14 regression fixture",
+  "synthetic": true,
+  "source": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "versions": {
+    "scienceContract": "science-contract-v2",
+    "denseEstimator": "dense-matmul-v2",
+    "idealCausalEstimator": "causal-triangular-v2",
+    "dataProtocol": "task-data-v2",
+    "evaluationProtocol": "prompt-only-greedy-v2",
+    "experimentProtocol": "looplab-experiment-v2",
+    "checkpointProtocol": "looplab-checkpoint-v2"
+  },
+  "comparison": {
+    "mode": "data",
+    "status": "complete",
+    "variants": [
+      "A_dense",
+      "D_loop_moe"
+    ],
+    "seeds": [
+      3
+    ],
+    "threshold": 0.01
+  },
+  "runs": [
+    {
+      "id": "A-3",
+      "variant": "A_dense",
+      "seed": 3,
+      "task": "parens",
+      "scale": "smoke",
+      "status": "completed",
+      "reason": null,
+      "config": {
+        "d": 4,
+        "heads": 1,
+        "vocab": 16,
+        "context": 8,
+        "prelude": 0,
+        "core": 1,
+        "coda": 0,
+        "T": 1,
+        "ffn": "dense",
+        "E": 2,
+        "k": 1,
+        "f": 8,
+        "gate": "fixed",
+        "fixedBeta": 1,
+        "routeMode": "renorm",
+        "tieEmbeddings": true,
+        "balanceCoef": 0.01,
+        "ropeBase": 10000
+      },
+      "plan": {
+        "steps": 2,
+        "batchSize": 2,
+        "actualN": 8,
+        "warmup": 1,
+        "evalEvery": 2,
+        "evalBatches": 1,
+        "lr": 0.003,
+        "minLrRatio": 0.1,
+        "weightDecay": 0.01,
+        "gradClip": 1,
+        "optimizer": "adamw",
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "epsilon": 1e-08
+      },
+      "data": {
+        "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+        "manifestFingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tokenizerFingerprint": "2222222222222222222222222222222222222222222222222222222222222222",
+        "trainFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "validationFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "testFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "evalFingerprint": "6666666666666666666666666666666666666666666666666666666666666666",
+        "trainLevels": [
+          3
+        ],
+        "validationLevels": [
+          3
+        ],
+        "testLevels": [
+          3,
+          5
+        ]
+      },
+      "runtime": {
+        "command": "fixture only",
+        "device": "cpu",
+        "deviceName": "test CPU",
+        "dtype": "float32",
+        "torchVersion": "test version",
+        "pythonVersion": "test version",
+        "platform": "fixture",
+        "threads": 1,
+        "trainDurationScope": "training",
+        "runWallScope": "full run",
+        "trainDurationSec": 2,
+        "runWallSec": 3,
+        "processedPositionsPerSec": 16,
+        "supervisedPositionsPerSec": 4
+      },
+      "params": {
+        "total": 236,
+        "executedPerToken": 236
+      },
+      "matching": {
+        "referenceRunId": "D-3",
+        "plannedRelativeError": {
+          "processedPositions": 0,
+          "parameters": -0.3407821229050279,
+          "denseFlops": -0.4626865671641791
+        },
+        "actualRelativeError": {
+          "processedPositions": 0,
+          "parameters": -0.3407821229050279,
+          "denseFlops": -0.4626865671641791
+        },
+        "status": "matched"
+      },
+      "final": {
+        "validation": {
+          "nllTotal": 10,
+          "supervisedPositions": 8,
+          "loss": 1.25,
+          "perplexity": 3.4903429574618414
+        },
+        "evaluation": [
+          {
+            "split": "test",
+            "level": 3,
+            "difficulty": "easy",
+            "inDistribution": true,
+            "sampleCount": 8,
+            "successCount": 2,
+            "teacherForcedSuccessCount": 2
+          },
+          {
+            "split": "test",
+            "level": 5,
+            "difficulty": "hard",
+            "inDistribution": false,
+            "sampleCount": 5,
+            "successCount": 1,
+            "teacherForcedSuccessCount": 1
+          },
+          {
+            "split": "validation",
+            "level": 3,
+            "difficulty": "easy",
+            "inDistribution": true,
+            "sampleCount": 6,
+            "successCount": 2,
+            "teacherForcedSuccessCount": 2
+          }
+        ],
+        "traceFingerprint": "9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "routing": null,
+      "gates": null,
+      "notes": "Handwritten O-08/O-14 structural and semantic fixture.",
+      "budget": {
+        "steps": [
+          {
+            "processedPositions": 16,
+            "nonPadPositions": 12,
+            "supervisedPositions": 4,
+            "paddingPositions": 4,
+            "examples": 2,
+            "optimizerUpdates": 1,
+            "trainDenseMatmulEstimate": 27648,
+            "trainIdealCausalMatmulEstimate": 24960,
+            "B": 2,
+            "N": 8,
+            "step": 1,
+            "batchFingerprint": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "processedPositions": 16,
+            "nonPadPositions": 12,
+            "supervisedPositions": 4,
+            "paddingPositions": 4,
+            "examples": 2,
+            "optimizerUpdates": 1,
+            "trainDenseMatmulEstimate": 27648,
+            "trainIdealCausalMatmulEstimate": 24960,
+            "B": 2,
+            "N": 8,
+            "step": 2,
+            "batchFingerprint": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ],
+        "totals": {
+          "processedPositions": 32,
+          "nonPadPositions": 24,
+          "supervisedPositions": 8,
+          "paddingPositions": 8,
+          "examples": 4,
+          "optimizerUpdates": 2,
+          "trainDenseMatmulEstimate": 55296,
+          "trainIdealCausalMatmulEstimate": 49920
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "lmLoss": 1.5,
+          "auxLoss": 0,
+          "objective": 1.5,
+          "gradNorm": 0.7,
+          "lr": 0.003,
+          "valLoss": null
+        },
+        {
+          "step": 2,
+          "lmLoss": 1.5,
+          "auxLoss": 0,
+          "objective": 1.5,
+          "gradNorm": 0.7,
+          "lr": 0.003,
+          "valLoss": 1.25
+        }
+      ]
+    },
+    {
+      "id": "D-3",
+      "variant": "D_loop_moe",
+      "seed": 3,
+      "task": "parens",
+      "scale": "smoke",
+      "status": "completed",
+      "reason": null,
+      "config": {
+        "d": 4,
+        "heads": 1,
+        "vocab": 16,
+        "context": 8,
+        "prelude": 0,
+        "core": 1,
+        "coda": 0,
+        "T": 2,
+        "ffn": "moe",
+        "E": 2,
+        "k": 1,
+        "f": 8,
+        "gate": "learned",
+        "fixedBeta": 1,
+        "routeMode": "renorm",
+        "tieEmbeddings": true,
+        "balanceCoef": 0.01,
+        "ropeBase": 10000
+      },
+      "plan": {
+        "steps": 2,
+        "batchSize": 2,
+        "actualN": 8,
+        "warmup": 1,
+        "evalEvery": 2,
+        "evalBatches": 1,
+        "lr": 0.003,
+        "minLrRatio": 0.1,
+        "weightDecay": 0.01,
+        "gradClip": 1,
+        "optimizer": "adamw",
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "epsilon": 1e-08
+      },
+      "data": {
+        "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+        "manifestFingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tokenizerFingerprint": "2222222222222222222222222222222222222222222222222222222222222222",
+        "trainFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "validationFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "testFingerprint": "5555555555555555555555555555555555555555555555555555555555555555",
+        "evalFingerprint": "6666666666666666666666666666666666666666666666666666666666666666",
+        "trainLevels": [
+          3
+        ],
+        "validationLevels": [
+          3
+        ],
+        "testLevels": [
+          3,
+          5
+        ]
+      },
+      "runtime": {
+        "command": "fixture only",
+        "device": "cpu",
+        "deviceName": "test CPU",
+        "dtype": "float32",
+        "torchVersion": "test version",
+        "pythonVersion": "test version",
+        "platform": "fixture",
+        "threads": 1,
+        "trainDurationScope": "training",
+        "runWallScope": "full run",
+        "trainDurationSec": 2,
+        "runWallSec": 3,
+        "processedPositionsPerSec": 16,
+        "supervisedPositionsPerSec": 4
+      },
+      "params": {
+        "total": 358,
+        "executedPerToken": 438
+      },
+      "matching": {
+        "referenceRunId": "D-3",
+        "plannedRelativeError": {
+          "processedPositions": 0,
+          "parameters": 0.0,
+          "denseFlops": 0.0
+        },
+        "actualRelativeError": {
+          "processedPositions": 0,
+          "parameters": 0.0,
+          "denseFlops": 0.0
+        },
+        "status": "matched"
+      },
+      "final": {
+        "validation": {
+          "nllTotal": 10,
+          "supervisedPositions": 8,
+          "loss": 1.25,
+          "perplexity": 3.4903429574618414
+        },
+        "evaluation": [
+          {
+            "split": "test",
+            "level": 3,
+            "difficulty": "easy",
+            "inDistribution": true,
+            "sampleCount": 8,
+            "successCount": 2,
+            "teacherForcedSuccessCount": 2
+          },
+          {
+            "split": "test",
+            "level": 5,
+            "difficulty": "hard",
+            "inDistribution": false,
+            "sampleCount": 5,
+            "successCount": 1,
+            "teacherForcedSuccessCount": 1
+          },
+          {
+            "split": "validation",
+            "level": 3,
+            "difficulty": "easy",
+            "inDistribution": true,
+            "sampleCount": 6,
+            "successCount": 2,
+            "teacherForcedSuccessCount": 2
+          }
+        ],
+        "traceFingerprint": "8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "routing": {
+        "processedPositions": 16,
+        "validPositions": 12,
+        "rows": [
+          {
+            "layer": "core.0@0",
+            "processedCounts": [
+              10,
+              6
+            ],
+            "validCounts": [
+              7,
+              5
+            ],
+            "validMeanProbability": [
+              0.6,
+              0.4
+            ],
+            "validBalanceLoss": 1.0333333333333334
+          },
+          {
+            "layer": "core.0@1",
+            "processedCounts": [
+              10,
+              6
+            ],
+            "validCounts": [
+              7,
+              5
+            ],
+            "validMeanProbability": [
+              0.6,
+              0.4
+            ],
+            "validBalanceLoss": 1.0333333333333334
+          }
+        ]
+      },
+      "gates": {
+        "validPositions": 12,
+        "meanBeta": [
+          0.55,
+          0.45
+        ],
+        "histogram": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "notes": "Handwritten O-08/O-14 structural and semantic fixture.",
+      "budget": {
+        "steps": [
+          {
+            "processedPositions": 16,
+            "nonPadPositions": 12,
+            "supervisedPositions": 4,
+            "paddingPositions": 4,
+            "examples": 2,
+            "optimizerUpdates": 1,
+            "trainDenseMatmulEstimate": 51456,
+            "trainIdealCausalMatmulEstimate": 46080,
+            "B": 2,
+            "N": 8,
+            "step": 1,
+            "batchFingerprint": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          {
+            "processedPositions": 16,
+            "nonPadPositions": 12,
+            "supervisedPositions": 4,
+            "paddingPositions": 4,
+            "examples": 2,
+            "optimizerUpdates": 1,
+            "trainDenseMatmulEstimate": 51456,
+            "trainIdealCausalMatmulEstimate": 46080,
+            "B": 2,
+            "N": 8,
+            "step": 2,
+            "batchFingerprint": "8888888888888888888888888888888888888888888888888888888888888888"
+          }
+        ],
+        "totals": {
+          "processedPositions": 32,
+          "nonPadPositions": 24,
+          "supervisedPositions": 8,
+          "paddingPositions": 8,
+          "examples": 4,
+          "optimizerUpdates": 2,
+          "trainDenseMatmulEstimate": 102912,
+          "trainIdealCausalMatmulEstimate": 92160
+        }
+      },
+      "curve": [
+        {
+          "step": 1,
+          "lmLoss": 1.5,
+          "auxLoss": 1,
+          "objective": 1.51,
+          "gradNorm": 0.7,
+          "lr": 0.003,
+          "valLoss": null
+        },
+        {
+          "step": 2,
+          "lmLoss": 1.5,
+          "auxLoss": 1,
+          "objective": 1.51,
+          "gradNorm": 0.7,
+          "lr": 0.003,
+          "valLoss": 1.25
+        }
+      ]
+    }
+  ]
+}

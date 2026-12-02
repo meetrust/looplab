@@ -27,6 +27,17 @@ class RouterOutput:
     counts: Tensor  # (E,)，每个专家收到的 (token, 槽位) 数
     balance_loss: Tensor  # 标量 L_balance = E Σ f_e p̄_e
 
+    def valid_statistics(self, keep: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+        """统计有效输入上的分发数、平均概率和辅助损失，保留原始执行计数。"""
+        probs = self.probs[keep.reshape(-1)]
+        if not probs.shape[0]:
+            raise ValueError("路由统计至少需要一个有效位置")
+        indices = self.indices[keep.reshape(-1)]
+        counts = torch.bincount(indices.reshape(-1), minlength=probs.shape[1])
+        mean = probs.mean(dim=0)
+        balance = probs.shape[1] * (counts.to(probs.dtype) * mean).sum() / indices.numel()
+        return counts, mean, balance
+
 
 # region router
 class TopKRouter(nn.Module):

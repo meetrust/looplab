@@ -1,5 +1,9 @@
 # 实验方法与已完成的运行
 
+## PHASE 03-B V2 运行入口
+
+`looplab experiment-v2` 写出四架构 V2 数据、manifest、生成轨迹与训练证据。见[协议与指标定义](decisions/0008-experiment-protocol-v2.md)及[预注册模板](phase-03c-preregistration.md)。`looplab ablate` 是 V1 历史过渡入口。
+
 ## 2×2 消融设计及当前预算
 
 | 组 | FFN | 结构 | 门控 |
@@ -12,8 +16,8 @@
 - 三种预算匹配（`looplab ablate --match data|params|flops`）：以 D 为参照，只调整其余各组的中间维度 f（步长 8）。当前 FLOPs 匹配基于 `dense-matmul-v2` 和本合成数据入口的实际固定张量长度，报告相对误差 $(x-x_{ref})/x_{ref}$。同参数、同 FLOPs、同数据不能同时严格相等。
 - 门控是额外变量：A、B 没有门控而 C、D 有。若要单独研究门控，再加一组固定 β = 1 的循环模型（`ModelConfig(gate="fixed", fixed_beta=1.0)`）。
 - 合成任务（`python/src/looplab/tasks.py`）：parens（括号平衡，Y / N）、vartrack（变量链追踪，含干扰赋值）、add（加法）。每个任务有训练难度集合与评估难度集合，评估集合包含训练中没出现的难度。
-- 评估：teacher-forced exact match——答案与结束符每个位置的 argmax 都正确才算对；单字符答案下等价于贪心解码。
-- 当前的计算契约见 [ADR 0007](decisions/0007-science-contract-v2.md)。实际训练计数按成功更新聚合。完整矩阵与理想因果三角的矩阵乘法估算各自按实际处理位置累计。评估和生成单独于训练，数据划分、评估与调度协议见待审的 PHASE 03-B。
+- V1 只记录 teacher-forced exact match。V2 主指标是实际 prompt-only greedy strict EM，teacher-forced strict EM 作为独立诊断。
+- 当前的计算契约见 [ADR 0007](decisions/0007-science-contract-v2.md)。实际训练计数按成功更新聚合。完整矩阵与理想因果三角的矩阵乘法估算各自按实际处理位置累计。评估和生成单独于训练，数据划分、评估与调度协议见 ADR 0008。
 
 ## PHASE 03-A 训练预算账本
 
@@ -28,7 +32,7 @@
 | `runWallSec` | 从进入 `train()` 到最终验证及选用的 checkpoint 写入完成。外层模型报告、导出与门控/路由分析使用各自的范围。 |
 | `processedPositionsPerSec`、`supervisedPositionsPerSec` | 对应计数除以同一统计范围的训练时间。无正的实测时间或无成功更新时为 null，并记录原因。 |
 
-未来交换 schema 需将学习目的的 V1 投影与预算账本对应起来。建议在运行级保留架构、任务、seed、估算器、绝对步号、实际张量 shape、累计起点及计时边界，在记录级验证形状和计数恒等式、估算器版本、成功 step 唯一性及缺失字段的原因。跨组可比性、部分数据合并和完整交换验证留到后续阶段。
+V2 的语义验证核对实际形状、计数恒等式、估算器、成功步号、缺项与可比性。V1 继续按其原有结构读取。
 
 ## 已完成的真实运行（仓库内置，V1 legacy）
 

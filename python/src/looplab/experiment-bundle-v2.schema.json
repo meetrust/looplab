@@ -1,0 +1,1219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 2
+    },
+    "bundleId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "experimentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "generator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "commit",
+        "dirty"
+      ],
+      "additionalProperties": false
+    },
+    "versions": {
+      "type": "object",
+      "properties": {
+        "scienceContract": {
+          "type": "string",
+          "const": "science-contract-v2"
+        },
+        "denseEstimator": {
+          "type": "string",
+          "const": "dense-matmul-v2"
+        },
+        "idealCausalEstimator": {
+          "type": "string",
+          "const": "causal-triangular-v2"
+        },
+        "dataProtocol": {
+          "type": "string",
+          "enum": [
+            "task-data-v2",
+            "corpus-data-v2"
+          ]
+        },
+        "evaluationProtocol": {
+          "type": "string",
+          "enum": [
+            "prompt-only-greedy-v2",
+            "corpus-nll-v2"
+          ]
+        },
+        "experimentProtocol": {
+          "type": "string",
+          "const": "looplab-experiment-v2"
+        },
+        "checkpointProtocol": {
+          "type": "string",
+          "const": "looplab-checkpoint-v2"
+        }
+      },
+      "required": [
+        "scienceContract",
+        "denseEstimator",
+        "idealCausalEstimator",
+        "dataProtocol",
+        "evaluationProtocol",
+        "experimentProtocol",
+        "checkpointProtocol"
+      ],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "standalone",
+            "data",
+            "params",
+            "flops"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "variants": {
+          "minItems": 1,
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "A_dense",
+              "B_moe",
+              "C_loop_dense",
+              "D_loop_moe",
+              "D_fixed",
+              "depth_matched_moe"
+            ]
+          }
+        },
+        "seeds": {
+          "minItems": 1,
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "mode",
+        "status",
+        "variants",
+        "seeds",
+        "threshold"
+      ],
+      "additionalProperties": false
+    },
+    "runs": {
+      "minItems": 1,
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "A_dense",
+              "B_moe",
+              "C_loop_dense",
+              "D_loop_moe",
+              "D_fixed",
+              "depth_matched_moe"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "add",
+              "parens",
+              "vartrack",
+              "corpus"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "smoke",
+              "small",
+              "reference",
+              "custom"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed",
+              "blocked"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "d": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "heads": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "vocab": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 9007199254740991
+              },
+              "context": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "prelude": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "core": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "coda": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "T": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "ffn": {
+                "type": "string",
+                "enum": [
+                  "dense",
+                  "moe"
+                ]
+              },
+              "E": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "f": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "gate": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "learned"
+                ]
+              },
+              "fixedBeta": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "routeMode": {
+                "type": "string",
+                "enum": [
+                  "raw",
+                  "renorm"
+                ]
+              },
+              "tieEmbeddings": {
+                "type": "boolean"
+              },
+              "balanceCoef": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ropeBase": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "d",
+              "heads",
+              "vocab",
+              "context",
+              "prelude",
+              "core",
+              "coda",
+              "T",
+              "ffn",
+              "E",
+              "k",
+              "f",
+              "gate",
+              "fixedBeta",
+              "routeMode",
+              "tieEmbeddings",
+              "balanceCoef",
+              "ropeBase"
+            ],
+            "additionalProperties": false
+          },
+          "plan": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "batchSize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "actualN": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "warmup": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evalEvery": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "evalBatches": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "lr": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minLrRatio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "weightDecay": {
+                "type": "number",
+                "minimum": 0
+              },
+              "gradClip": {
+                "type": "number",
+                "minimum": 0
+              },
+              "optimizer": {
+                "type": "string",
+                "const": "adamw"
+              },
+              "betas": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "const": 0.9
+                  },
+                  {
+                    "type": "number",
+                    "const": 0.95
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "epsilon": {
+                "type": "number",
+                "const": 1e-8
+              }
+            },
+            "required": [
+              "steps",
+              "batchSize",
+              "actualN",
+              "warmup",
+              "evalEvery",
+              "evalBatches",
+              "lr",
+              "minLrRatio",
+              "weightDecay",
+              "gradClip",
+              "optimizer",
+              "betas",
+              "epsilon"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "manifestFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "tokenizerFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "trainFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "validationFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "testFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "evalFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "trainLevels": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "validationLevels": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "testLevels": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "required": [
+              "fingerprint",
+              "manifestFingerprint",
+              "tokenizerFingerprint",
+              "trainFingerprint",
+              "validationFingerprint",
+              "testFingerprint",
+              "evalFingerprint",
+              "trainLevels",
+              "validationLevels",
+              "testLevels"
+            ],
+            "additionalProperties": false
+          },
+          "runtime": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "device": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "deviceName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "dtype": {
+                "type": "string",
+                "enum": [
+                  "float32",
+                  "float64",
+                  "float16",
+                  "bfloat16"
+                ]
+              },
+              "torchVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "pythonVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "platform": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "threads": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "trainDurationScope": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "runWallScope": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "trainDurationSec": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "runWallSec": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "processedPositionsPerSec": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "supervisedPositionsPerSec": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "command",
+              "device",
+              "deviceName",
+              "dtype",
+              "torchVersion",
+              "pythonVersion",
+              "platform",
+              "threads",
+              "trainDurationScope",
+              "runWallScope",
+              "trainDurationSec",
+              "runWallSec",
+              "processedPositionsPerSec",
+              "supervisedPositionsPerSec"
+            ],
+            "additionalProperties": false
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "executedPerToken": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "total",
+              "executedPerToken"
+            ],
+            "additionalProperties": false
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "maxItems": 10000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "processedPositions": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "nonPadPositions": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "supervisedPositions": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "paddingPositions": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "examples": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "optimizerUpdates": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "trainDenseMatmulEstimate": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "trainIdealCausalMatmulEstimate": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "B": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "N": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "batchFingerprint": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "processedPositions",
+                    "nonPadPositions",
+                    "supervisedPositions",
+                    "paddingPositions",
+                    "examples",
+                    "optimizerUpdates",
+                    "trainDenseMatmulEstimate",
+                    "trainIdealCausalMatmulEstimate",
+                    "step",
+                    "B",
+                    "N",
+                    "batchFingerprint"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "processedPositions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "nonPadPositions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "supervisedPositions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "paddingPositions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "examples": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "optimizerUpdates": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "trainDenseMatmulEstimate": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "trainIdealCausalMatmulEstimate": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "processedPositions",
+                  "nonPadPositions",
+                  "supervisedPositions",
+                  "paddingPositions",
+                  "examples",
+                  "optimizerUpdates",
+                  "trainDenseMatmulEstimate",
+                  "trainIdealCausalMatmulEstimate"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "steps",
+              "totals"
+            ],
+            "additionalProperties": false
+          },
+          "matching": {
+            "type": "object",
+            "properties": {
+              "referenceRunId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plannedRelativeError": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "processedPositions": {
+                        "type": "number"
+                      },
+                      "parameters": {
+                        "type": "number"
+                      },
+                      "denseFlops": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "processedPositions",
+                      "parameters",
+                      "denseFlops"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actualRelativeError": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "processedPositions": {
+                        "type": "number"
+                      },
+                      "parameters": {
+                        "type": "number"
+                      },
+                      "denseFlops": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "processedPositions",
+                      "parameters",
+                      "denseFlops"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "unmeasured",
+                  "matched",
+                  "unmatched"
+                ]
+              }
+            },
+            "required": [
+              "referenceRunId",
+              "plannedRelativeError",
+              "actualRelativeError",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "curve": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "lmLoss": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "auxLoss": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "objective": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "gradNorm": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "lr": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "valLoss": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "step",
+                "lmLoss",
+                "auxLoss",
+                "objective",
+                "gradNorm",
+                "lr",
+                "valLoss"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "final": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "validation": {
+                    "type": "object",
+                    "properties": {
+                      "nllTotal": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "supervisedPositions": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "loss": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "perplexity": {
+                        "type": "number",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "nllTotal",
+                      "supervisedPositions",
+                      "loss",
+                      "perplexity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "evaluation": {
+                    "maxItems": 1024,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "split": {
+                          "type": "string",
+                          "enum": [
+                            "validation",
+                            "test"
+                          ]
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "difficulty": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "inDistribution": {
+                          "type": "boolean"
+                        },
+                        "sampleCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "successCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "teacherForcedSuccessCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "split",
+                        "level",
+                        "difficulty",
+                        "inDistribution",
+                        "sampleCount",
+                        "successCount",
+                        "teacherForcedSuccessCount"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "traceFingerprint": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "validation",
+                  "evaluation",
+                  "traceFingerprint"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "processedPositions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "validPositions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "rows": {
+                    "maxItems": 1024,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "layer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "processedCounts": {
+                          "maxItems": 1024,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "validCounts": {
+                          "maxItems": 1024,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "validMeanProbability": {
+                          "maxItems": 1024,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "validBalanceLoss": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "layer",
+                        "processedCounts",
+                        "validCounts",
+                        "validMeanProbability",
+                        "validBalanceLoss"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "processedPositions",
+                  "validPositions",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gates": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "validPositions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "meanBeta": {
+                    "maxItems": 1024,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "histogram": {
+                    "maxItems": 1024,
+                    "type": "array",
+                    "items": {
+                      "minItems": 10,
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "validPositions",
+                  "meanBeta",
+                  "histogram"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "id",
+          "variant",
+          "seed",
+          "task",
+          "scale",
+          "status",
+          "reason",
+          "config",
+          "plan",
+          "data",
+          "runtime",
+          "params",
+          "budget",
+          "matching",
+          "curve",
+          "final",
+          "routing",
+          "gates",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "bundleId",
+    "experimentId",
+    "createdAt",
+    "generator",
+    "synthetic",
+    "source",
+    "versions",
+    "comparison",
+    "runs"
+  ],
+  "additionalProperties": false
+}

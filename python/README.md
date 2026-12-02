@@ -24,3 +24,15 @@ uv run looplab params --preset reference          # formula = actual = 8,396,034
 
 练习模板在 `exercises/`，参考答案在 `solutions/`，说明见 `exercises/README.md`。
 `data/tiny_corpus.txt` 为本项目原创文本（CC BY 4.0），只用于离线 smoke test。
+
+## PHASE 03-B V2 可复现实验
+
+在仓库 checkout 的 `python/` 下执行。输出目录需为空，每个运行保存实际批次、预算、验证/测试轨迹和安全 checkpoint。
+
+```bash
+uv run looplab experiment-v2 --experiment-id phase-03b-cpu-smoke \
+  --task parens --context 26 --steps 12 --warmup 2 --eval-every 3 \
+  --batch-size 4 --seeds 3 --interrupt-after 6 --device cpu --threads 1 --out /tmp/looplab-03b
+```
+
+`looplab train --steps` 固定完整计划。`--stop-after` 写 checkpoint 并暂停于绝对步，`--resume` 沿用同一计划和数据身份。`looplab ablate` 输出 V1 历史过渡记录。详见 [V2 数据与评估定义](../docs/decisions/0008-experiment-protocol-v2.md)。

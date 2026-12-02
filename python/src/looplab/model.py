@@ -47,8 +47,21 @@ class LoopLM(nn.Module):
         self._name_moe()
         self.apply(self._init)
 
-    def forward(self, idx: Tensor, targets: Tensor | None = None) -> ModelOutput:
+    def forward(
+        self, idx: Tensor, targets: Tensor | None = None, *, valid_input_mask: Tensor | None = None
+    ) -> ModelOutput:
         self._validate_tokens(idx, targets)
+        if valid_input_mask is not None:
+            if (
+                valid_input_mask.shape != idx.shape
+                or valid_input_mask.dtype != torch.bool
+                or valid_input_mask.device != idx.device
+            ):
+                raise ValueError("有效输入 mask 须为与输入对齐的布尔张量")
+            if not valid_input_mask[:, 0].all() or (~valid_input_mask[:, :-1] & valid_input_mask[:, 1:]).any():
+                raise ValueError("有效输入 mask 须描述非空输入前缀及右侧填充")
+            if targets is not None and ((targets != IGNORE_INDEX) & ~valid_input_mask).any():
+                raise ValueError("监督位置必须处于有效输入前缀内")
         log: list[tuple[str, RouterOutput]] = []
         for m in self._moe:
             m.log = log
@@ -66,7 +79,10 @@ class LoopLM(nn.Module):
         if targets is None:
             return ModelOutput(logits, None, None, None, log)
         lm = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1), ignore_index=IGNORE_INDEX)
-        bal = torch.stack([r.balance_loss for _, r in log]).mean() if log else None
+        balance = [
+            r.balance_loss if valid_input_mask is None else r.valid_statistics(valid_input_mask)[2] for _, r in log
+        ]
+        bal = torch.stack(balance).mean() if balance else None
         loss = lm + self.config.balance_coef * bal if bal is not None else lm
         return ModelOutput(logits, loss, lm, bal, log)
 

@@ -17,7 +17,7 @@ Example = tuple[str, str]
 
 
 def _dyck(rng: random.Random, pairs: int) -> str:
-    """均匀随机的平衡括号串（随机插入法，足够教学用）。"""
+    """历史随机插入法生成的平衡括号串。"""
     s: list[str] = []
     for _ in range(pairs):
         i = rng.randint(0, len(s))

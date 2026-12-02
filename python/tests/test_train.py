@@ -38,7 +38,13 @@ def test_training_reduces_loss_and_checkpoint_round_trip(tmp_path):
 def test_resume_continues_deterministically(tmp_path):
     data = TaskData("parens", SMOKE.context)
     full = train(SMOKE, data, TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3))
-    train(SMOKE, data, TrainConfig(steps=6, batch_size=8, eval_every=100, seed=3), checkpoint=tmp_path / "a.pt")
+    train(
+        SMOKE,
+        data,
+        TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3),
+        checkpoint=tmp_path / "a.pt",
+        stop_after=6,
+    )
     resumed = train(SMOKE, data, TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3), resume=tmp_path / "a.pt")
     torch.testing.assert_close(
         torch.tensor(resumed.history.train_loss), torch.tensor(full.history.train_loss), rtol=1e-4, atol=1e-4

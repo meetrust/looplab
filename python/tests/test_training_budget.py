@@ -76,18 +76,21 @@ def test_o09_resume_combines_only_measured_prefix_and_suffix(tmp_path):
     a, b = oracle_batches()
     c = oracle_config(CASES["O-03"]["inputs"]["config"])
     before, after = tmp_path / "before.pt", tmp_path / "after.pt"
+    plan = TrainConfig(steps=3, device="cpu", eval_batches=1)
     first = train(
         c,
         ShapedBatches([a]),
-        TrainConfig(steps=1, device="cpu", eval_batches=1),
+        plan,
         checkpoint=before,
+        stop_after=1,
     )
     second = train(
         c,
         ShapedBatches([b]),
-        TrainConfig(steps=2, device="cpu", eval_batches=1),
+        plan,
         resume=before,
         checkpoint=after,
+        stop_after=2,
     )
     ledger = second.training_budget
     expected = CASES["O-09"]["expected"]
@@ -100,11 +103,20 @@ def test_o09_resume_combines_only_measured_prefix_and_suffix(tmp_path):
     assert cumulative["trainDurationSec"] == first.duration_sec + second.duration_sec
     print(json.dumps({"case": "O-09 actual CPU resumed counters", "ledger": ledger}))
 
-    legacy = torch.load(before, weights_only=True)
-    legacy["history"] = {key: value for key, value in legacy["history"].items() if not key.startswith("budget_")}
+    saved = torch.load(before, weights_only=True)
+    legacy = {
+        "config": saved["config"],
+        "model": saved["model"],
+        "optimizer": saved["optimizer"],
+        "step": saved["step"],
+        "train_config": {key: getattr(plan, key) for key in TrainConfig.__dataclass_fields__},
+        "history": {key: saved["history"][key] for key in ("step", "val_loss", "train_loss", "grad_norm")},
+        "data_rng": saved["rng"]["train"],
+        "torch_rng": saved["rng"]["torchCpu"],
+    }
     torch.save(legacy, before)
     resumed_legacy = train(
-        c, ShapedBatches([b]), TrainConfig(steps=2, device="cpu", eval_batches=1), resume=before, checkpoint=after
+        c, ShapedBatches([b]), plan, resume=before, checkpoint=after, stop_after=2, allow_trusted_legacy=True
     )
     assert resumed_legacy.training_budget["priorUnknownCompletedUpdates"] == 1
     assert resumed_legacy.training_budget["cumulative"] is None

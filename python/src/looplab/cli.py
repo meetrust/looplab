@@ -4,6 +4,7 @@ params     打印参数计数（公式 vs PyTorch 实际）
 train      训练一个模型（tiny 语料或合成任务），保存 checkpoint 与指标
 generate   从 checkpoint 自回归采样
 ablate     运行 2×2 消融，导出 Workbench 过渡 JSON 及独立训练预算账本
+experiment-v2 以固定数据协议运行四组并导出 V2 与证据
 fixtures   重新生成跨语言数值样例
 """
 
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
+import sys
 from pathlib import Path
 
 import torch
@@ -26,7 +29,7 @@ from .config import (
     count_parameters,
     estimate_budget,
 )
-from .data import CorpusData, TaskData
+from .data import CorpusData, TaskDataV2
 from .model import LoopLM
 from .tasks import TASKS
 from .train import TrainConfig, load_model, train
@@ -61,16 +64,31 @@ def cmd_train(a: argparse.Namespace) -> None:
         data = CorpusData.default(context=c.context)
         c = c.with_(vocab=data.tok.vocab_size)
     else:
-        c = _preset(a.preset, vocab=64, context=context)
-        data = TaskData(a.task, c.context)
+        data = TaskDataV2(a.task, context)
+        c = _preset(a.preset, vocab=data.tok.vocab_size, context=context)
     t = TrainConfig(
         steps=a.steps, batch_size=a.batch_size, lr=a.lr, seed=a.seed, device=a.device, eval_every=max(1, a.steps // 10)
     )
     out = Path(a.out)
-    res = train(c, data, t, checkpoint=out / "model.pt", resume=Path(a.resume) if a.resume else None, log=True)
+    if a.device == "cpu":
+        torch.use_deterministic_algorithms(True)
+    res = train(
+        c,
+        data,
+        t,
+        checkpoint=out / "model.pt",
+        resume=Path(a.resume) if a.resume else None,
+        log=True,
+        stop_after=a.stop_after,
+    )
     data.tok.save(out / "tokenizer.json")
     metrics = {
         "final_val_loss": res.final_val_loss,
+        "validation": res.final_validation.record() if res.final_validation else None,
+        "status": "completed" if res.final_validation else "paused",
+        "completedUpdates": len(res.history.step),
+        "data": data.fingerprints,
+        "config": c.to_dict(),
         "trainingBudget": res.training_budget,
         "device": res.device,
         "params": res.model.num_parameters(),
@@ -91,7 +109,7 @@ def cmd_generate(a: argparse.Namespace) -> None:
     from .tokenizer import CharTokenizer
 
     ck = Path(a.checkpoint)
-    model = load_model(ck)
+    model = load_model(ck, allow_trusted_legacy=a.trusted_legacy_checkpoint)
     tok = CharTokenizer.load(ck.parent / "tokenizer.json")
     idx = torch.tensor([tok.encode(a.prompt)])
     g = torch.Generator().manual_seed(a.seed)
@@ -117,6 +135,8 @@ def cmd_ablate(a: argparse.Namespace) -> None:
     if {out.resolve(), ledger_path.resolve()} & historical:
         raise ValueError("历史消融归档为只读，请指定新结果文件")
     base = _preset(a.preset, vocab=64, context=a.context)
+    if a.scale == "reference" and base != REFERENCE:
+        raise ValueError("V1 ablate 覆盖词表或上下文后不符合精确 reference 配置")
     t = TrainConfig(steps=a.steps, batch_size=a.batch_size, lr=a.lr, device=a.device, eval_every=max(1, a.steps // 10))
     ledgers: list[dict] = []
     bundle = run_ablation(a.task, base, t, a.seeds, a.match, scale=a.scale, only=a.only, budget_ledgers=ledgers)
@@ -137,6 +157,42 @@ def cmd_fixtures(a: argparse.Namespace) -> None:
         print(f"wrote {p}")
 
 
+def cmd_experiment_v2(a: argparse.Namespace) -> None:
+    from .runner import run_experiment
+
+    if a.threads < 1:
+        raise ValueError("threads 必须是正数")
+    torch.set_num_threads(a.threads)
+    torch.use_deterministic_algorithms(True)
+    base = (
+        TINY.with_(d=16, f=32, heads=2, context=48 if a.context is None else a.context)
+        if a.preset == "smoke"
+        else _preset(a.preset, context=a.context)
+    )
+    plan = TrainConfig(
+        steps=a.steps,
+        batch_size=a.batch_size,
+        lr=a.lr,
+        warmup=a.warmup,
+        eval_every=a.eval_every,
+        device=a.device,
+    )
+    bundle = run_experiment(
+        Path(a.out),
+        a.experiment_id,
+        a.task,
+        base,
+        plan,
+        a.seeds,
+        a.match,
+        shlex.join(["looplab", *a.invocation]),
+        interrupt_after=a.interrupt_after,
+    )
+    print(json.dumps({"out": a.out, "source": bundle["source"], "comparison": bundle["comparison"]}))
+    if bundle["comparison"]["status"] != "complete":
+        raise SystemExit(1)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="looplab", description="LoopLab Python 参考实现")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -149,7 +205,7 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("train")
     s.add_argument("--preset", choices=PRESETS, default="tiny")
     s.add_argument("--task", choices=[*TASKS, "corpus"], default="corpus")
-    s.add_argument("--steps", type=int, default=300)
+    s.add_argument("--steps", type=int, default=300, help="固定的完整训练计划步数")
     s.add_argument("--batch-size", type=int, default=32)
     s.add_argument("--lr", type=float, default=3e-3)
     s.add_argument("--context", type=int, default=None)
@@ -157,6 +213,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--device", default="auto")
     s.add_argument("--out", default="runs/train")
     s.add_argument("--resume", default=None)
+    s.add_argument("--stop-after", type=int, default=None, help="保存并暂停于指定全局步，保留完整训练计划")
     s.set_defaults(fn=cmd_train)
 
     s = sub.add_parser("generate")
@@ -167,6 +224,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--top-k", type=int, default=None)
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--stop-at-eos", action="store_true")
+    s.add_argument("--trusted-legacy-checkpoint", action="store_true", help="仅用于已有授权的可信历史本地文件")
     s.set_defaults(fn=cmd_generate)
 
     s = sub.add_parser("ablate")
@@ -184,11 +242,31 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--out", default="runs/ablation.json")
     s.set_defaults(fn=cmd_ablate)
 
+    s = sub.add_parser("experiment-v2")
+    s.add_argument("--experiment-id", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--task", choices=list(TASKS), default="parens")
+    s.add_argument("--preset", choices=["smoke", *PRESETS], default="smoke")
+    s.add_argument("--context", type=int, default=None)
+    s.add_argument("--match", choices=["data", "params", "flops"], default="data")
+    s.add_argument("--seeds", type=int, nargs="+", default=[3])
+    s.add_argument("--steps", type=int, default=12)
+    s.add_argument("--batch-size", type=int, default=4)
+    s.add_argument("--lr", type=float, default=3e-3)
+    s.add_argument("--warmup", type=int, default=2)
+    s.add_argument("--eval-every", type=int, default=3)
+    s.add_argument("--device", choices=["cpu", "cuda", "mps", "auto"], default="cpu")
+    s.add_argument("--threads", type=int, default=1)
+    s.add_argument("--interrupt-after", type=int, default=None, help="运行同计划的 CPU 恢复对照")
+    s.set_defaults(fn=cmd_experiment_v2)
+
     s = sub.add_parser("fixtures")
     s.add_argument("--out", default=None)
     s.set_defaults(fn=cmd_fixtures)
 
-    a = p.parse_args(argv)
+    invocation = sys.argv[1:] if argv is None else argv
+    a = p.parse_args(invocation)
+    a.invocation = invocation
     a.fn(a)
 
 
