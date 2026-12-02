@@ -10,13 +10,15 @@
     "build": "pnpm --filter @looplab/web build",
     "preview": "pnpm --filter @looplab/web preview",
     "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm --filter @looplab/web test:e2e",
+    "test:e2e": "pnpm test:surface-contract && pnpm --filter @looplab/web test:e2e",
+    "check:surface": "node tools/surface-engine.mjs check && node --test tools/surface-engine.test.mjs",
+    "test:surface-contract": "node tools/surface-engine.mjs test",
     "lint": "oxlint --deny-warnings apps packages",
     "fmt": "oxfmt apps packages",
     "fmt:check": "oxfmt --check apps packages",
     "typecheck": "pnpm -r --if-present typecheck",
     "typecheck:fast": "pnpm -r --if-present typecheck:fast",
-    "check": "pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm check:surface && pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "oxlint": "1.95.0",

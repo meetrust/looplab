@@ -30,7 +30,7 @@ function AlertDialogDescription({ className, ...props }: React.ComponentProps<ty
 }
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="alert-dialog-footer" className={cn("cn-alert-dialog-footer", className)} {...props} />;
+  return <div data-slot="alert-dialog-footer" data-ts-role="control-list" className={cn("cn-alert-dialog-footer", className)} {...props} />;
 }
 
 export {

@@ -85,7 +85,7 @@ export function CodeBlock({
   const body = useMemo(() => (lang === "python" ? highlightPython(code) : code), [code, lang]);
   const label = title ?? (lang === "bash" ? "终端" : lang);
   return (
-    <div className="term" style={c ? ({ "--c": `var(--${c})` } as React.CSSProperties) : undefined}>
+    <div className="term" data-ts-surface="code" style={c ? ({ "--c": `var(--${c})` } as React.CSSProperties) : undefined}>
       <div className="term-bar">
         <span className="lbl">{label}</span>
         <span className="bar-tools">

@@ -318,12 +318,18 @@ function OrderArea({ item, answer, onChange, checked, verdict, uid }: P<"order">
       <p className="bug-step" id={`${uid}-order`}>
         用“上移 / 下移”把卡片排成正确顺序
       </p>
-      <ol className="order-list" ref={listRef} aria-labelledby={`${uid}-order`}>
+      <ol className="order-list" ref={listRef} aria-labelledby={`${uid}-order`} data-ts-gap="sp-2">
         {order.map((id, i) => {
           const card = byId.get(id)!;
           const ok = checked ? id === right[i] : undefined;
           return (
-            <li key={id} data-card={id} className="order-card" data-result={checked ? (ok ? "right" : "wrong") : undefined}>
+            <li
+              key={id}
+              data-card={id}
+              className="order-card"
+              data-ts-surface="card"
+              data-result={checked ? (ok ? "right" : "wrong") : undefined}
+            >
               <span className="order-n mono" aria-hidden="true">
                 {i + 1}
               </span>
@@ -333,7 +339,7 @@ function OrderArea({ item, answer, onChange, checked, verdict, uid }: P<"order">
               {checked ? (
                 <Mark ok={Boolean(ok)} text={ok ? "位置正确" : `应在第 ${right.indexOf(id) + 1} 位`} />
               ) : (
-                <span className="order-moves">
+                <span className="order-moves" data-ts-role="control-list">
                   <Button
                     type="button"
                     size="icon"

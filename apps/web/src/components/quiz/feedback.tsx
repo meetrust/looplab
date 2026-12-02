@@ -97,7 +97,7 @@ export function MisconceptionCard({ id }: { id: MisconceptionId }) {
   const lesson = lessonById(m.at.lesson);
   const stage = STAGES.find((s) => s.id === m.at.stage);
   return (
-    <div className="myth-card">
+    <div className="myth-card" data-ts-surface="card">
       <span className="myth-k">误区</span>
       <p className="myth-name">
         <Inline text={m.name} />

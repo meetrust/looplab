@@ -1,6 +1,66 @@
-# 当前实现状态（2026-11-30）
+# 当前实现状态（2026-12-02）
 
-## 已完成并验证
+## PHASE 02-B 正式来源同步
+
+LoopLab 固定 Tight Surface 正式版 `v2.8.0`，标签解析为 `498c6c44cbc69cda352ee11309e080d9dff8d898`，其文件树与已批准的发布候选一致。与验收过的 P2 对照，`engine.js`、`fixtures.json`、`golden.json` 逐字节相同，变化限于两份契约说明和 Manifest。产品 Playwright 与共享夹具由同一运行时加载该引擎。Engine / Rule Set / Fixture Set 为 `1.1.0` / `3` / `3`，Raw / Strict CLI Envelope Schema 为 `2` / `1`。 [Tight Surface 正式发布](https://github.com/meetrust/tight-surface/releases/tag/v2.8.0) · [迁移记录及六文件哈希](ui-layout-hardening.md) · [来源锁](../tools/surface/lock.json)
+
+主对话已独立复核交验提交 `3340e97d6a48de3e04c0771e839447d0e7c4b67f`。LoopLab PR #2 的迁移承接该提交、原接管 PR #1 与最后的 P2 候选 `9a83bb13cea850f66add944052906e240178508b`。该候选的历史云端 Chromium、WebKit 各通过 621 项真实产品测试，各按项目条件跳过 297 项，并各通过 187 个共享夹具、80 条阈值及 10 条颜色检查。正式同步的交付门禁以 PR #2 新候选提交、PR 合并结果及实际 `main` 提交各自的云端运行结果为准。阶段关闭由主对话确认。 [原接管 PR #1](https://github.com/meetrust/looplab/pull/1) · [交付 PR #2](https://github.com/meetrust/looplab/pull/2) · [历史候选 CI](https://github.com/meetrust/looplab/actions/runs/46779075141) · [main 的 CI](https://github.com/meetrust/looplab/actions/workflows/ci.yml?query=branch%3Amain)
+
+| 交验范围 | `3340e97` 归档结果 |
+|---|---|
+| 来源和证据完整性 | 529 项包内 SHA-256 匹配，两个 Git Bundle 对象完整。最终与初次集成源码分别有 298 和 297 个文件与 Git 对象一致，六个上游契约文件逐字节一致。离线防漂移 11 项通过。 |
+| 共享契约 | Chromium 与 WebKit 各通过 187 个夹具、80 条阈值及 10 条颜色检查，两种适配器的归档结果一致。独立 Chromium 144 复跑通过同一组断言。Firefox 也通过共享契约。 |
+| 产品与可访问性 | Chromium 159 和 WebKit 27.2 各 605 通过、297 按条件跳过，零失败、零不稳定用例，包含现有功能和 axe 回归。每个浏览器的 552 个默认和展开组合完整且无重复。1,700 条 Raw 记录与 Playwright JSON 附件对应，2,888 条 Required 声明的参与实例数一致，44,710 对间距重算的最大差异约 0.01px。 |
+| SG 定点和业务 | 两个浏览器各完成 108 项定点测量，216 个原目标边界均为 24px，原有卡间 24px、题组 12px 和标题 32px。截图、Note 样式、删除与恢复业务断言随包保留。 |
+| 原生 Safari、Firefox 产品及缩放 | 原生 macOS Safari 27.2 在 1440 / 390 CSS px、双主题有 12 项 SG 实测，另在 390px Day 用指针验证 Portal 打开和取消。Firefox 的产品证据限于定点状态及 Portal 的 24 次严格扫描。原生 Chromium 125% / 200% 缩放覆盖双主题下 SG-01/02/03 和 404 导航的 16 项定点验证。 |
+| 工程检查 | 固定源码干净安装、Oxlint、Oxfmt、tsc、tsrs、Vitest（Core 98 / Web 197）、生产构建、Python（参考 34 / 练习解答 22）、README 检查均有交验日志。 |
+
+交验包 `looplab-surface-gap-integration-acceptance.zip` 保留运行命令、日志、Raw、覆盖矩阵、初次与最终候选源码和图像。仓库保留第一轮历史证据、原始验收条文及本轮契约决定。 [历史几何、日志和截图](evidence/ui-layout-fix/) · [验收条文](evidence/ui-layout-hardening/acceptance-criteria.md) · [消费方契约决定](evidence/ui-layout-hardening/contract-decisions.md)
+
+### H-01 至 H-14 复核
+
+| 项目 | 判定 | 研发证据与剩余范围 |
+|---|---|---|
+| H-01 | 满足 | 定点矩阵、历史 G0、Note 样式及删除和恢复业务断言已验证。 |
+| H-02 | 满足 | 真实旧引擎与 P2 的分组对照覆盖状态 class、成员身份和阈值，正式版沿用该引擎。 |
+| H-03 | 满足 | 完全、部分、同顶和多表面碰撞及合法并排、嵌套均有夹具、唯一配对与双轴几何。 |
+| H-04 | 满足 | 固定高度、控件组、无边框、小尺寸与定位表面有对照夹具和产品候选处置记录。 |
+| H-05 | 满足 | G5 反例和 6px 控件正例、真实焦点、缩放与原 Token 守卫已有证据，焦点安全与几何容差分别验证。 |
+| H-06 | 满足 | 完全和部分裁剪、滚动与颜色已有共享及 Raw 证据。Day 1–4 窄窗表格的键盘可达性见下节。 |
+| H-07 | 满足，同步交付须核对新 CI | 两种适配器执行同源核心，正式标签、六文件指纹、双端 Raw / Golden 与离线变异检查均可追溯。 |
+| H-08 | 满足 | 真实历史 LoopLab 17/17、上游 v2.7.0 20/20，ZIP 20 场景的旧结果与 33 个关联 P2 输出均已归档。 |
+| H-09 | 满足 | 双浏览器的 23 页 × 6 宽 × 2 主题 × 2 状态矩阵完整，原 70 个动态定义及新增状态均有进入证明。 |
+| H-10 | 满足 | 展开记录包含待处理、已处理、剩余与排除项，失效控件反例会阻断。未分类和空结果保留诊断。 |
+| H-11 | 满足声明范围 | 声明范围内的横向、背景及定位有夹具，真实 Portal 与文本及操作组有定点验证。任意形状裁剪、未声明的文字边界、Shadow DOM 与 iframe 内部仍属契约限制。 |
+| H-12 | 部分满足 | 归档具备双浏览器全量、工程、axe、有限 Firefox 产品及原生 macOS Safari、Chromium 真实缩放证据。iOS Safari 真机与物理触屏待核，列为 PHASE 02-C 公网发布前的必要门禁。 |
+| H-13 | 满足现有证据范围 | 原件指纹、Bundle、哈希、命令、结果、ADR 和图像保留。Claude 私有工作区原始日志未取得，现有判断采用已归档固定源码及复跑结果。上游 Skill 源状态与 GitHub Release 可追溯。 |
+| H-14 | 满足工程交付范围 | 正式来源、基础 Token 和原 SG 布局均有差异核对及回归证据，现有 N/A 附理由及实际覆盖。原八项定义逐项记录如下。 |
+
+### 原八项完成定义
+
+| 项目 | 当前证据判定 |
+|---|---|
+| 1．三处边界为 24px ± 1px | 归档双浏览器各 108 项达到 24px。 |
+| 2．卡间 24px、题组 12px，热力格及记录管理行为保持 | 归档定点断言和记录管理业务回归通过。 |
+| 3．标题与 Note 外观、75ch 和语义保持 | 标题 32px，Note 样式、内容与语义有前后 computed style、截图和定点证据。 |
+| 4．三处缺陷均有跨包装层的几何 Red/Green | 第一轮前后各 108 项测量及实际历史页面重放均可查。 |
+| 5．全站、动态、主题、响应式、键盘、触屏、无障碍与跨浏览器验证 | 部分满足。双浏览器全量、真实桌面浏览器定点及触屏仿真有归档。iOS Safari 真机与物理触屏为 PHASE 02-C 公网发布前必要门禁。 |
+| 6．构建、质量和测试通过，受阻项如实记录 | 交验提交的工程与全量回归有退出码。正式同步须核验新候选 SHA、PR 合并结果及实际 main SHA 的云端门禁。 |
+| 7．上游改进可追踪，实施符合授权，基础 Token 保留 | 历史 v2.7.0、固定 P2 与 v2.8.0 正式来源均可追溯。正式同步采用与 P2 相同的检测核心和 Golden。 |
+| 8．修复提交、日志、几何和前后截图可供独立复核 | 原修复与交验包均保留，收尾提交与专项验证记录在本轮交付中。 |
+
+### 窄窗键盘和剩余验收条件
+
+- 交验包 `evidence/clipping-audit/` 的 320px 记录覆盖 Day 1–4、Night / Day。Chromium 八个状态均由 ArrowRight 横滚。WebKit 历史脚本以 `focus()` 设焦，八个状态均记录焦点在表格容器，两个状态观测到单次 ArrowRight 横滚，其余六个以横向滚轮移动后验证内容。归档中的设焦结果证明容器收到焦点，真实 Tab 路径和完整键盘滚动由本轮专项验证。
+- Chromium 145 和 WebKit 27.2 的 320px 键盘专项各通过 16 项、完成 20 次表格遍历，覆盖 Day 1–4、Night / Day、桌面与移动仿真。真实 Tab 能进入和离开四张形状表及 Day 2 内嵌 Softmax 表，连续 ArrowRight / ArrowLeft 能显示全部横向内容，页面本身保持横向位置。WebKit 的方向键事件送达已聚焦的容器且未被取消，首个短按有时无位移，后续按键可推进。专项未发现实际键盘访问障碍。将形状表的 `tabIndex` 临时改为 `-1` 的隔离构建，在两端均触发预期的 Day 1 焦点失败。 [键盘专项回归](../apps/web/tests/e2e/lesson-table-keyboard.spec.ts)
+- iOS Safari 真机与物理触屏均待实测，属于 PHASE 02-C 公网发布前的必要门禁。现有移动项目的点按来自仿真。Firefox 产品证据和浏览器缩放证据限于上述实测范围。
+- 在 Ubuntu WebKit 上观察到单个固定定位共享夹具的 Golden 间距为 −43.6px，期望 −43.3px。已知差异限于该环境的这条精确几何比对。CI 在 Ubuntu 运行 Chromium，在 macOS 27 的 `xcode-27` 环境运行 WebKit，均执行原始 Golden 的精确比对、共享契约和真实产品 E2E。 [CI 工作流](../.github/workflows/ci.yml) · [Ubuntu WebKit 历史失败作业](https://github.com/meetrust/looplab/actions/runs/46778438850/job/143109952082)
+
+### 正式上游版本同步
+
+同步使用经审查的正式标签所指完整 Git 提交。工具验证包版本、Manifest、各文件 SHA-256、Git Blob ID、夹具标识和运行时 API，再写入六个契约文件与消费锁。迁移记录保留旧候选、六文件对照及复跑命令。 [正式同步记录](ui-layout-hardening.md) · [来源定义](../tools/surface-source.mjs) · [同步工具](../tools/surface-engine.mjs) · [ADR 0006](decisions/0006-surface-spacing-ownership.md)
+
+## 已完成并验证的历史功能（截至 2026-11-30）
 
 | 范围 | 内容 | 验证 |
 |---|---|---|
@@ -29,8 +89,8 @@
 
 - **Tight Surface `tools/page_check.py`（2026-11-30，v2.6.4）**：22 个路由与 404 页 × Night / Day × 1440 / 390 / 320px 全部 0 FAIL、0 WARN（UI 布局专项修复后复跑同样如此）。它没有纵向表面间距检查，修复前的三个缺陷页面同样是 0 FAIL。Tight Surface v2.7.0（[PR #2](https://github.com/meetrust/tight-surface/pull/2)，已发布）新增 `surface-gap` 检查：LoopLab 修复后 46 次运行 0 FAIL，修复前的三个页面各报 1 个 FAIL。v2.6.3 时课程页的 section-gap WARN 是检查器把主栏旁的吸顶侧栏、以及卡片标题算进了章节间距，v2.6.4 已在检查器里修正（只量同一栏，卡片标题不算章节标题）。
 - **视觉回归基线**只在沙箱的 Chromium 与字体下生成（`apps/web/tests/e2e/tight-surface.spec.ts-snapshots/`），默认不运行；在你的机器上需要 `VISUAL=1 pnpm test:e2e -- --update-snapshots` 重新生成。
-- **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。没有拿到崩溃日志，中止的底层原因未确认；macOS 上的完整安装尚未由本环境实测。
-- **Safari / iOS 未测**：只在 Chromium 下检查过；交互状态的触屏行为由 Playwright 移动端配置覆盖，真机轻点建议手动看一次。WebKit 与 Firefox 的 Playwright 浏览器在本环境无法下载（网络策略拦截），surface-gap 的几何判定只在 Chromium 下运行过。
+- **macOS 本地运行（2026-11-29）**：用户机器（macOS arm64、Node 24.4.1）上 `pnpm install` 两次以 SIGABRT 中止（pnpm 10.0.0 与 10.34.9），中止时其余 226 个包已导入，只有 `@fontsource/noto-sans-sc`（压缩包 73.6 MB）一个文件都没写入，因此 `pnpm dev` 报 `vite: command not found`。已换成 4.6 MB 的可变字体包 `@fontsource-variable/noto-sans-sc`（见 `decisions/0001`），pnpm 锁定为 10.34.9 并开启 `verifyDepsBeforeRun: install`。崩溃日志未取得，底层原因未确认。PHASE 02-B 已在 macOS arm64 的交验源码干净目录完成锁定安装。
+- **浏览器环境（2026-11-30 历史记录）**：当时网络策略拦截 WebKit 和 Firefox 的 Playwright 下载，产品几何仅在 Chromium 执行。更新的跨浏览器、原生 Safari 和设备验证范围见上文。
 - **训练规模**：只完成了 CPU smoke 规模的训练与消融；约 8.4M 的参考配置可以实例化、计数、前向反向，但没有做长时间预训练。吞吐量是共享 CPU 上的墙钟时间，波动大；显存与实测 FLOPs 未测。
 - **GLM-5.4 官方博客**只取得标题，没有引用任何细节。
 - **进阶选修**（MLA、DSA、双 Bank KV Cache、动态停止、分布式训练）按主提示词未纳入第一版。
@@ -38,8 +98,8 @@
 - **复习只在本机**：复习队列与成绩都保存在当前浏览器的 localStorage，换设备或清除浏览器数据就会丢失；没有服务端同步，也没有提醒推送。
 - **分步推导只有 2 道**：预测–实验–解释题已做到每课一道（8 道）；分步推导仍只有预备模块与 Day 2 各一道。
 
-## 需要你决定的事项
+## 其他历史说明
 
-1. **测验改版已全部完成**：三个阶段都已上线，预测–实验–解释题做到每课一道。之后可以补分步推导题与配对题型，或给评估页加一份可导出的成绩单。
+1. **测验改版**：三个阶段已实现并通过上述回归，预测–实验–解释题每课一道。历史候选项包括分步推导题、配对题型及评估页成绩单导出。
 2. **许可证**：代码 MIT、课程文本 CC BY 4.0 是参照你其他仓库的默认选择，可改。
-3. **部署**：代码已推送到 [meetrust/looplab](https://github.com/meetrust/looplab)，GitHub Actions 的 web 与 python 两个任务均通过；尚未部署到公网。TanStack Start 当前为 SSR 输出，若要用 GitHub Pages 需先改为静态预渲染，或选择支持 Node 服务的托管方式。
+3. **部署**：历史主分支的 GitHub Actions web 与 python 两个任务通过，项目尚未部署到公网。TanStack Start 使用 SSR 输出，GitHub Pages 需要静态预渲染，Node 服务可运行 SSR。 [历史主分支运行](https://github.com/meetrust/looplab/actions/runs/46409029740)

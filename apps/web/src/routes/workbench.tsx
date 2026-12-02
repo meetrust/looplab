@@ -23,7 +23,7 @@ function Workbench() {
           把结构、参数、计算预算与真实实验结果放在一起看：先在这里确定配置和预算口径，再到 Python 工程里训练与消融，最后把导出的 JSON
           拖回来对照分析。
         </p>
-        <div className="stats">
+        <div className="stats" data-ts-repeat-group="workbench-stats" data-ts-gap="sp-3">
           <Stat value={p.total.toLocaleString("en-US")} label="参考模型总参数（去重）" />
           <Stat value={p.effectiveDepth} label="有效层执行 L_eff = 1 + 2·2 + 1" />
           <Stat value={formatCount(p.unsharedTotal)} label="同深度不共享对照的参数" />

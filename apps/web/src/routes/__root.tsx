@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { LucideProvider } from "lucide-react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Atlas } from "@/components/shell/atlas";
 import { Eyebrow } from "@/components/ts/primitives";
 import { LABS } from "@/content/labs";
@@ -49,15 +49,15 @@ function NotFound() {
       <p className="blk-p">
         <Link to="/">返回学习总览</Link>
       </p>
-      <div className="nf-grid">
+      <div className="nf-grid" data-ts-gap="sp-5">
         <section className="card" aria-labelledby="nf-lessons">
           <h2 className="card-title" id="nf-lessons">
             课程
           </h2>
-          <ol className="nf-links">
+          <ol className="nf-links" data-ts-role="control-list">
             {LESSONS.map((l) => (
               <li key={l.id}>
-                <Link to="/learn/$lessonId" params={{ lessonId: l.id }}>
+                <Link to="/learn/$lessonId" params={{ lessonId: l.id }} data-ts-role="control">
                   <span className="n">{String(l.day).padStart(2, "0")}</span>
                   {l.short}
                 </Link>
@@ -69,10 +69,10 @@ function NotFound() {
           <h2 className="card-title" id="nf-labs">
             实验室
           </h2>
-          <ol className="nf-links">
+          <ol className="nf-links" data-ts-role="control-list">
             {LABS.map((l) => (
               <li key={l.id}>
-                <Link to="/lab/$experimentId" params={{ experimentId: l.id }}>
+                <Link to="/lab/$experimentId" params={{ experimentId: l.id }} data-ts-role="control">
                   <span className="n">{String(l.no).padStart(2, "0")}</span>
                   {l.title}
                 </Link>
@@ -86,6 +86,27 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (navigation?.type !== "navigate" || !location.hash) return;
+
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+
+    const initialUrl = location.href;
+    // WebKit can leave a cold fragment load at the top after router hydration.
+    const frame = requestAnimationFrame(() => {
+      if (location.href !== initialUrl || scrollY !== 0) return;
+      const target = document.getElementById(id);
+      if (target?.getClientRects().length) target.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return (
     <html lang="zh-CN" data-mode="dark" suppressHydrationWarning>
       <head>

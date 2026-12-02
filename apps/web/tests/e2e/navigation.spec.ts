@@ -13,9 +13,44 @@ for (const route of ROUTES) {
 }
 
 test("深链接直达课程章节", async ({ page }) => {
-  await page.goto("/learn/day4#s-lab");
-  await expect(page.locator("#s-lab")).toBeInViewport();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("MoE");
+  for (const fragment of ["s-lab", "%73-lab"]) {
+    // Top-level navigations exercise cold document loads even when the path is the same.
+    await page.goto("about:blank");
+    await page.goto(`/learn/day4#${fragment}`);
+    await expect(page.locator("#s-lab")).toBeInViewport();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("MoE");
+  }
+});
+
+test("未知或无效的深链接片段保留页面起点", async ({ page }) => {
+  for (const fragment of ["no-such-section", "%E0%A4%A"]) {
+    await page.goto("about:blank");
+    expect(await open(page, `/learn/day4#${fragment}`)).toEqual([]);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+});
+
+test("没有片段的课程页面前进和返回时恢复滚动位置", async ({ page }) => {
+  await open(page, "/learn/day3");
+  const next = page.getByRole("link", { name: /下一课：MoE/ });
+  const offset = () => page.evaluate(() => scrollY);
+  await next.scrollIntoViewIfNeeded();
+  const day3Offset = await offset();
+  expect(day3Offset).toBeGreaterThan(0);
+  await next.click();
+  await expect(page).toHaveURL(/\/learn\/day4$/);
+  await expect.poll(offset).toBe(0);
+
+  await page.locator("#s-lab-h").scrollIntoViewIfNeeded();
+  const day4Offset = await offset();
+  expect(day4Offset).toBeGreaterThan(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/learn\/day3$/);
+  await expect.poll(async () => Math.abs((await offset()) - day3Offset)).toBeLessThan(3);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/learn\/day4$/);
+  await expect.poll(async () => Math.abs((await offset()) - day4Offset)).toBeLessThan(3);
 });
 
 test("不存在的地址返回 404 页面：与其他页面同一骨架，有唯一的 h1、导航与回到总览的链接，axe 零违规", async ({ page }) => {
@@ -49,9 +84,9 @@ test("从首页进入课程与实验，前后课程导航可用", async ({ page,
   }
 });
 
-test("键盘可以到达跳转链接，焦点环可见", async ({ page }) => {
+test("键盘可以到达跳转链接，焦点环可见", async ({ page, browserName }) => {
   await open(page, "/");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   const focused = page.locator(":focus");
   await expect(focused).toHaveText("跳到正文");
   const outline = await focused.evaluate((el) => getComputedStyle(el).outlineStyle);

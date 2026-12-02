@@ -495,9 +495,9 @@ function ProgressAdmin() {
         id="admin-h"
       />
       {/* 热力格与管理卡片是两块独立表面：由共同的 .stack.lg 提供 sp-5，不给图或卡片加外边距 */}
-      <div className="stack lg">
+      <div className="stack lg" data-ts-gap="sp-5">
         <MasteryHeat p={p} />
-        <div className="card">
+        <div className="card" data-ts-surface="card">
           {reset && (
             <Note tone="warn" title="旧记录无法读取，已重新开始">
               原始数据已备份到 localStorage 的 looplab:progress:backup。

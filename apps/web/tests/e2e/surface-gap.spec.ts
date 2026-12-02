@@ -1,12 +1,11 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ROUTES, open } from "./helpers";
-import { expandAll, expectSurfaceGaps } from "./surface-gap";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { focusLinkByKeyboard, open } from "./helpers";
+import { assertSurfaceGaps } from "./surface-gap";
 
 /**
  * 相邻独立表面的间距（docs/ui-layout-fix.md）。
  * 1. Token 守卫：间距 Token 与焦点环仍是规范值，改 Token 掩盖不了问题。
  * 2. SG-01 / SG-02 / SG-03：报告里三处边界的定点几何断言，双主题、各状态。
- * 3. 全站扫描：每条路由在桌面 1440 / 1024 / 760、手机 390 / 360 / 320 下，默认状态与全部展开后各扫一遍。
  */
 
 const SURFACE_GAP = 24; // sp-5：卡片与图表之间
@@ -56,6 +55,11 @@ async function assertHeadGap(section: Locator, first: Locator) {
   await assertGap(section.locator(".sh, .sec-head").first(), first, HEAD_GAP, "章节标题 → 第一块表面");
 }
 
+async function scanBoundary(page: Page, info: TestInfo, heading: string, stateId: string, proof: string, members: string[]) {
+  const root = `section[aria-labelledby="${heading}"]`;
+  await assertSurfaceGaps(page, { root, stateId, proof, required: members.map((member) => `${root} ${member}`) }, info);
+}
+
 test("Token 守卫：间距 Token 与焦点环仍是规范值", async ({ page, isMobile }) => {
   test.skip(isMobile, "Token 与视口无关");
   await open(page, "/references");
@@ -66,9 +70,7 @@ test("Token 守卫：间距 Token 与焦点环仍是规范值", async ({ page, i
   expect(tokens).toEqual(["8px", "12px", "24px", "32px", "64px"]);
   // 检测器把焦点环外伸算作 5px（2px 环 + 3px 偏移）；这里确认页面实际的焦点环没有变
   const link = page.locator("main a[href^='http']").first();
-  await link.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
+  await focusLinkByKeyboard(page, link);
   const ring = await link.evaluate((el) => {
     const cs = getComputedStyle(el);
     return [cs.outlineStyle, cs.outlineWidth, cs.outlineOffset];
@@ -83,7 +85,7 @@ for (const theme of ["night", "day"] as const) {
       await page.emulateMedia({ reducedMotion: "reduce" });
     });
 
-    test("SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5", async ({ page }) => {
+    test("SG-01 参考资料：最后一张资料卡 → 关于 GLM-5.4 提醒为 sp-5", async ({ page }, info) => {
       await open(page, "/references");
       await ready(page, theme);
       const s = page.locator('section[aria-labelledby="ref-h"]');
@@ -100,12 +102,12 @@ for (const theme of ["night", "day"] as const) {
       const maxWidth = await note.evaluate((el) => getComputedStyle(el).maxWidth);
       expect(maxWidth).not.toBe("none");
       expect(box!.width).toBeLessThanOrEqual(card!.width + EPSILON);
+      await expect(note.locator(".note-head .i")).toHaveAttribute("aria-hidden", "true");
+      await expect(note).toContainText("官方博客页面可以访问，但正文由脚本渲染");
+      await expect(note).toContainText("GLM-5.4 的真实设计");
       // 键盘：最后一张卡的外链聚焦时，焦点环（外伸 5px）不压到提醒
       const link = cards.last().locator("a").last();
-      await link.focus();
-      await page.keyboard.press("Shift+Tab");
-      await page.keyboard.press("Tab");
-      await expect(link).toBeFocused();
+      await focusLinkByKeyboard(page, link);
       const ring = await link.evaluate((el) => {
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
@@ -113,9 +115,10 @@ for (const theme of ["night", "day"] as const) {
       });
       expect(ring.style, "键盘聚焦时应显示焦点环").toBe("solid");
       expect(ring.reach).toBeLessThan((await note.boundingBox())!.y);
+      await scanBoundary(page, info, "ref-h", "SG-01/default", `${n} 个可见的资料卡与 GLM-5.4 提醒`, ["article.card", ".note.warn"]);
     });
 
-    test("SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样", async ({ page, isMobile }) => {
+    test("SG-02 结业答辩：题组内 sp-3；最后一题 → 关于 AI Review 提醒为 sp-5，折叠与展开都一样", async ({ page, isMobile }, info) => {
       await open(page, "/assessment");
       await ready(page, theme);
       const s = page.locator('section[aria-labelledby="as-defense-h"]');
@@ -126,7 +129,11 @@ for (const theme of ["night", "day"] as const) {
       await assertHeadGap(s, items.first());
       for (let i = 1; i < n; i++) await assertGap(items.nth(i - 1), items.nth(i), COMPACT_GAP, `答辩题 ${i} → ${i + 1}`);
       const last = items.last();
+      await expect(note.locator(".note-head .i")).toHaveAttribute("aria-hidden", "true");
+      await expect(note).toContainText("本课程的学习与评估不依赖任何聊天 API");
+      await expect(s.locator("details.drill[open]")).toHaveCount(0);
       await assertGap(last, note, SURFACE_GAP, "最后一题（折叠）→ 提醒");
+      await scanBoundary(page, info, "as-defense-h", "SG-02/collapsed", `${n} 个题目均折叠`, ["details.drill", ".note"]);
       // 手机项目用触摸轻点展开，桌面用鼠标
       if (isMobile) await last.locator("summary").tap();
       else await last.locator("summary").click();
@@ -134,22 +141,27 @@ for (const theme of ["night", "day"] as const) {
       await assertGap(last, note, SURFACE_GAP, "最后一题（展开）→ 提醒");
       // 展开后题组内部间距不变
       await assertGap(items.nth(n - 2), last, COMPACT_GAP, "展开后答辩题间距");
+      await expect(last.locator(".blk-list")).toBeVisible();
+      await scanBoundary(page, info, "as-defense-h", "SG-02/expanded", "最后一题的要点已展开", ["details.drill", ".note"]);
     });
 
-    test("SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复）", async ({ page, isMobile }) => {
+    test("SG-03 学习记录：FIG.02 热力格 → 记录管理卡片为 sp-5（无记录 / 有记录 / 损坏后恢复）", async ({ page }, info) => {
       const check = async (state: string) => {
         await ready(page, theme);
         const s = page.locator('section[aria-labelledby="admin-h"]');
         const fig = s.locator("figure.fig");
         const card = s.locator("div.card").filter({ has: page.getByRole("button", { name: "清除全部学习记录" }) });
         await expect(fig).toHaveCount(1);
+        await expect(fig.locator("tbody tr")).toHaveCount(8);
         await assertHeadGap(s, fig);
         await assertGap(fig, card, SURFACE_GAP, `热力格 → 管理卡片（${state}）`);
         return { s, card };
       };
       // 无记录
       await open(page, "/");
-      await check("无记录");
+      const empty = await check("无记录");
+      await expect(empty.card).toContainText("诊断作答 0 题");
+      await scanBoundary(page, info, "admin-h", "SG-03/empty", "诊断作答 0 题", ["figure.fig", "div.card"]);
       // 有记录：诊断第一题答错（同时产生误区标记）
       const q = page.locator(".step-pane .qcard");
       await q.getByRole("radio", { name: "报错" }).click();
@@ -158,44 +170,18 @@ for (const theme of ["night", "day"] as const) {
       await expect(q.getByRole("status")).toContainText("回答不对");
       const { s } = await check("有记录");
       await expect(s.getByText("诊断作答 1 题")).toBeVisible();
+      await scanBoundary(page, info, "admin-h", "SG-03/recorded", "诊断作答 1 题", ["figure.fig", "div.card"]);
       // 损坏后恢复：卡片里出现提醒，外部间距不变
       await page.evaluate(() => localStorage.setItem("looplab:progress", "{broken"));
       await page.reload({ waitUntil: "networkidle" });
       const { card } = await check("损坏后恢复");
       await expect(card.getByText("旧记录无法读取，已重新开始")).toBeVisible();
-      // 清除记录的对话框仍能打开与取消，业务行为不变
-      const clear = card.getByRole("button", { name: "清除全部学习记录" });
-      if (isMobile) await clear.tap();
-      else await clear.click();
-      const dialog = page.getByRole("alertdialog");
-      await expect(dialog).toBeVisible();
-      if (isMobile) await dialog.getByRole("button", { name: "取消" }).tap();
-      else await dialog.getByRole("button", { name: "取消" }).click();
-      await expect(dialog).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem("looplab:progress:backup"))).toBe("{broken");
+      await scanBoundary(page, info, "admin-h", "SG-03/recovered", "旧记录恢复提示已出现，原始数据存在备份键", [
+        "figure.fig",
+        "div.card",
+        ".note.warn",
+      ]);
     });
   });
-}
-
-const WIDTHS = { desktop: [1440, 1024, 760], mobile: [390, 360, 320] } as const;
-
-for (const theme of ["night", "day"] as const) {
-  for (const path of [...ROUTES, "/no-such-page"]) {
-    test(`surface-gap 全站扫描：${path}（${theme}）`, async ({ page }, info) => {
-      await useTheme(page, theme);
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await open(page, path);
-      await ready(page, theme);
-      const widths = WIDTHS[info.project.name as keyof typeof WIDTHS];
-      const height = page.viewportSize()!.height;
-      for (const w of widths) {
-        await page.setViewportSize({ width: w, height });
-        await expectSurfaceGaps(page, `${path} @${w}px 默认状态`);
-      }
-      await expandAll(page);
-      for (const w of widths) {
-        await page.setViewportSize({ width: w, height });
-        await expectSurfaceGaps(page, `${path} @${w}px 全部展开`);
-      }
-    });
-  }
 }

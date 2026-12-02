@@ -140,3 +140,15 @@ export async function settleAnimations(page: Page) {
     document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== "running"),
   );
 }
+
+/** Use Safari's link-navigation shortcut on WebKit, where plain Tab may skip links. */
+export async function focusLinkByKeyboard(page: Page, link: Locator) {
+  const modifier = page.context().browser()?.browserType().name() === "webkit" ? "Alt+" : "";
+  const keys = [`${modifier}Shift+Tab`, `${modifier}Tab`];
+  await link.focus();
+  await page.keyboard.press(keys[0]!);
+  await expect(link).not.toBeFocused();
+  await page.keyboard.press(keys[1]!);
+  await expect(link).toBeFocused();
+  return keys;
+}

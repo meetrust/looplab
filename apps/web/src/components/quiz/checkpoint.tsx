@@ -340,7 +340,7 @@ function Results({ set, run, runs }: { set: QuizSet; run: CheckpointRun; runs: C
         )}
       </div>
       {myths.length > 0 && (
-        <div className="cp-myths">
+        <div className="cp-myths" data-ts-repeat-group="checkpoint-misconceptions" data-ts-gap="sp-2">
           <h4 className="card-title">{`这次暴露的误区（${myths.length} 个）`}</h4>
           {myths.map((m) => (
             <MisconceptionCard key={m.id} id={m.id} />

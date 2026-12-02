@@ -2,7 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      # Run the PHASE 02-B handoff candidate at its exact push SHA.
+      - codex/phase-02b-surface-integration
   pull_request:
 
 permissions:
@@ -19,6 +22,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Verify the pinned Surface Gap source and drift guards
+        run: pnpm check:surface
       - name: Lint (Oxlint) and format check (Oxfmt)
         run: pnpm lint && pnpm fmt:check
       - name: Type check (tsrs fast path + official tsc)
@@ -27,17 +32,42 @@ jobs:
         run: pnpm test
       - name: Production build
         run: pnpm build
-      - name: Install Playwright Chromium
-        run: pnpm --filter @looplab/web exec playwright install --with-deps chromium
-      - name: End-to-end, accessibility and Tight Surface checks
-        run: pnpm test:e2e
+      - name: README check (Tight Surface principle 10)
+        run: python3 tools/readme_check.py README.md
+
+  browser:
+    name: ${{ matrix.browser }} browser checks
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            runner: ubuntu-latest
+          - browser: webkit
+            # Match the macOS 27 environment used to verify the strict Golden geometry.
+            runner: xcode-27
+    env:
+      PW_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser and system dependencies
+        run: pnpm --filter @looplab/web exec playwright install --with-deps "$PW_BROWSER"
+      - name: Verify the shared Surface Gap contract
+        run: pnpm test:surface-contract --browser "$PW_BROWSER"
+      - name: Run product end-to-end, accessibility and Tight Surface checks
+        run: pnpm --filter @looplab/web test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: apps/web/playwright-report
-      - name: README check (Tight Surface principle 10)
-        run: python3 tools/readme_check.py README.md
 
   python:
     runs-on: ubuntu-latest

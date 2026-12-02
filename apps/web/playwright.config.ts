@@ -7,6 +7,16 @@ import { defineConfig, devices } from "@playwright/test";
  * 研发记录的证据采集（@evidence）只在设置 EVIDENCE（如 before / after）时运行，见 docs/ui-layout-fix.md。
  */
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+const baseURL = process.env.PW_BASE_URL ?? "http://localhost:4173";
+const useWebKit = process.env.PW_BROWSER === "webkit";
+const chromiumProjects = [
+  { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, launchOptions: { executablePath } } },
+  { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, launchOptions: { executablePath } } },
+];
+const webkitProjects = [
+  { name: "webkit-desktop", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
+  { name: "webkit-mobile", use: { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } } },
+];
 const optIn = [
   ["VISUAL", "@visual"],
   ["EVIDENCE", "@evidence"],
@@ -21,18 +31,16 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   grepInvert: optIn.length ? new RegExp(optIn.map(([, tag]) => tag).join("|")) : undefined,
   use: {
-    baseURL: "http://localhost:4173",
+    baseURL,
     trace: "retain-on-failure",
-    launchOptions: { executablePath },
   },
-  projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, launchOptions: { executablePath } } },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, launchOptions: { executablePath } } },
-  ],
-  webServer: {
-    command: "pnpm build && pnpm preview",
-    url: "http://localhost:4173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  projects: useWebKit ? webkitProjects : chromiumProjects,
+  webServer: process.env.PW_BASE_URL
+    ? undefined
+    : {
+        command: "pnpm build && pnpm preview",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+      },
 });
