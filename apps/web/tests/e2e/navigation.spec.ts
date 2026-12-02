@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { expectNoHorizontalScroll, open, ROUTES } from "./helpers";
 
 for (const route of ROUTES) {
@@ -20,6 +20,68 @@ test("深链接直达课程章节", async ({ page }) => {
     await expect(page.locator("#s-lab")).toBeInViewport();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("MoE");
   }
+});
+
+async function holdClientEntry(page: Page) {
+  let release = () => {};
+  const hydration = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/index-*.js", async (route) => {
+    await hydration;
+    await route.continue();
+  });
+  return release;
+}
+
+test("编码深链接的首次滚动就定位到目标章节", async ({ page }) => {
+  await page.addInitScript(() => {
+    function recordFirstScroll() {
+      const target = document.getElementById("s-lab");
+      if (!target || scrollY <= 0) return;
+      const { top, bottom } = target.getBoundingClientRect();
+      document.documentElement.dataset.firstFragmentScroll = String(top < innerHeight && bottom > 0);
+      removeEventListener("scroll", recordFirstScroll);
+    }
+    addEventListener("scroll", recordFirstScroll, { passive: true });
+  });
+
+  // Hold the async client entry so this observes the browser's initial SSR scroll.
+  const releaseHydration = await holdClientEntry(page);
+  try {
+    await page.goto("/learn/day4#%73-lab", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-first-fragment-scroll", "true");
+    await expect(page.locator("#s-lab")).toBeInViewport();
+  } finally {
+    releaseHydration();
+  }
+  await expect(page).toHaveURL(/#s-lab$/);
+  await expect(page.locator("#s-lab")).toBeInViewport();
+});
+
+test("深链接 hydration 保留用户已改变的滚动位置", async ({ page, isMobile }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const target = page.locator("#s-lab");
+  const releaseHydration = await holdClientEntry(page);
+  try {
+    await page.goto("/learn/day4#%73-lab", { waitUntil: "domcontentloaded" });
+    await expect(target).toBeInViewport();
+    await page.keyboard.press("PageUp");
+    // Use the same user-selected offset across the emulated keyboard scroll implementations.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(target).not.toBeInViewport();
+  } finally {
+    releaseHydration();
+  }
+  await expect(page).toHaveURL(/#s-lab$/);
+  await expect(page.locator(".theme-btn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  await expect(target).not.toBeInViewport();
+
+  if (isMobile) await page.getByRole("button", { name: "课程目录" }).click();
+  await page.getByRole("link", { name: "问题与直觉" }).click();
+  await expect(page).toHaveURL(/#s-intuition$/);
+  await expect(page.locator("#s-intuition")).toBeInViewport();
 });
 
 test("未知或无效的深链接片段保留页面起点", async ({ page }) => {

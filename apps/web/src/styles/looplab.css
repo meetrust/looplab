@@ -4,6 +4,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + var(--sp-4));
 }
+html:where([data-cold-fragment]) {
+  scroll-behavior: auto;
+}
 body {
   min-height: 100vh;
   overflow-x: hidden;
