@@ -1,5 +1,11 @@
 # 当前实现状态（2026-12-02）
 
+## PHASE 03-A 数学契约与计算预算
+
+当前为独立研发候选，待主对话验收。[science-contract-v2](decisions/0007-science-contract-v2.md) 定义存储参数、共享执行、实际形状完整矩阵估算及理论因果三角估算。训练按成功更新记录处理、非 PAD、监督、填充、样本和预算。历史 Workbench 数据依原口径显示，八条旧记录及其适用说明见 [实验方法](experiments.md)。
+
+本阶段核验范围为最小 CPU 优化更新及参考模型参数计数。03-B、03-C、03-D 与后续阶段继续冻结，生产部署与自动化运维后置至 PHASE 08。 [阶段索引](scientific-rigor.md)
+
 ## PHASE 02-B 正式来源同步
 
 LoopLab 固定 Tight Surface 正式版 `v2.8.0`，标签解析为 `498c6c44cbc69cda352ee11309e080d9dff8d898`，其文件树与已批准的发布候选一致。与验收过的 P2 对照，`engine.js`、`fixtures.json`、`golden.json` 逐字节相同，变化限于两份契约说明和 Manifest。产品 Playwright 与共享夹具由同一运行时加载该引擎。Engine / Rule Set / Fixture Set 为 `1.1.0` / `3` / `3`，Raw / Strict CLI Envelope Schema 为 `2` / `1`。 [Tight Surface 正式发布](https://github.com/meetrust/tight-surface/releases/tag/v2.8.0) · [迁移记录及六文件哈希](ui-layout-hardening.md) · [来源锁](../tools/surface/lock.json)

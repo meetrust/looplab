@@ -10,6 +10,11 @@
  *   P       = Vd(+Vd 若不共享 LM Head) + (Prelude + Core + Coda)·P_block + T(2d+1)·[可训练门控] + d
  *   L_eff   = Prelude + Core·T + Coda
  */
+import type { RouteMode } from "./moe.ts";
+
+export const SCIENCE_CONTRACT = "science-contract-v2";
+export const DENSE_MATMUL_ESTIMATOR = "dense-matmul-v2";
+export const CAUSAL_MATMUL_ESTIMATOR = "causal-triangular-v2";
 
 export type FfnKind = "moe" | "dense";
 export type GateKind = "learned" | "fixed";
@@ -29,6 +34,10 @@ export interface ArchConfig {
   /** 专家（或稠密 FFN）中间维度 */
   f: number;
   gate: GateKind;
+  fixedBeta?: number;
+  routeMode?: RouteMode;
+  balanceCoef?: number;
+  ropeBase?: number;
   tieEmbeddings: boolean;
 }
 
@@ -60,8 +69,10 @@ export interface ConfigIssue {
 export function validateConfig(c: ArchConfig): ConfigIssue[] {
   const issues: ConfigIssue[] = [];
   const posInt = (field: keyof ArchConfig, label: string, min = 1) => {
-    const v = c[field] as number;
-    if (!Number.isInteger(v) || v < min) issues.push({ field, level: "error", message: `${label}必须是 ≥ ${min} 的整数，当前为 ${v}。` });
+    const v = c[field];
+    if (typeof v !== "number" || !Number.isSafeInteger(v) || v < min) {
+      issues.push({ field, level: "error", message: `${label}必须是 ≥ ${min} 的安全整数，当前为 ${String(v)}。` });
+    }
   };
   posInt("d", "隐藏维度 d ");
   posInt("heads", "头数 ");
@@ -72,12 +83,29 @@ export function validateConfig(c: ArchConfig): ConfigIssue[] {
   posInt("coda", "Coda 层数 ", 0);
   posInt("T", "循环轮数 T ");
   posInt("f", "中间维度 f ");
+  posInt("E", "专家数 E ");
+  posInt("k", "激活专家数 k ");
+  if (c.k > c.E) issues.push({ field: "k", level: "error", message: `k = ${c.k} 大于专家数 E = ${c.E}。` });
+  if (c.ffn !== "moe" && c.ffn !== "dense") issues.push({ field: "ffn", level: "error", message: "前馈层必须为 moe 或 dense。" });
+  if (c.gate !== "learned" && c.gate !== "fixed") issues.push({ field: "gate", level: "error", message: "门控必须为 learned 或 fixed。" });
+  if (c.routeMode !== undefined && c.routeMode !== "renorm" && c.routeMode !== "raw") {
+    issues.push({ field: "routeMode", level: "error", message: "路由模式必须为 renorm 或 raw。" });
+  }
+  if (c.fixedBeta !== undefined && (!Number.isFinite(c.fixedBeta) || c.fixedBeta < 0 || c.fixedBeta > 1)) {
+    issues.push({ field: "fixedBeta", level: "error", message: "固定 β 必须在 [0, 1] 内。" });
+  }
+  if (c.balanceCoef !== undefined && (!Number.isFinite(c.balanceCoef) || c.balanceCoef < 0)) {
+    issues.push({ field: "balanceCoef", level: "error", message: "负载均衡系数必须为有限非负数。" });
+  }
+  if (c.ropeBase !== undefined && (!Number.isFinite(c.ropeBase) || c.ropeBase <= 0)) {
+    issues.push({ field: "ropeBase", level: "error", message: "RoPE 基数必须为有限正数。" });
+  }
+  if (typeof c.tieEmbeddings !== "boolean") {
+    issues.push({ field: "tieEmbeddings", level: "error", message: "Embedding 与 LM Head 是否共享权重必须为布尔值。" });
+  }
   if (c.ffn === "moe") {
-    posInt("E", "专家数 E ");
-    posInt("k", "激活专家数 k ");
-    if (c.k > c.E) issues.push({ field: "k", level: "error", message: `k = ${c.k} 大于专家数 E = ${c.E}。` });
     if (c.E === 1) issues.push({ field: "E", level: "warning", message: "E = 1 时 MoE 退化为稠密 FFN 加一个恒为 1 的路由。" });
-    if (c.k === 1) {
+    if (c.k === 1 && c.routeMode !== "raw") {
       issues.push({
         field: "k",
         level: "warning",
@@ -85,10 +113,12 @@ export function validateConfig(c: ArchConfig): ConfigIssue[] {
       });
     }
   }
-  if (Number.isInteger(c.d) && Number.isInteger(c.heads) && c.heads > 0 && c.d % c.heads !== 0) {
-    issues.push({ field: "heads", level: "error", message: `d = ${c.d} 不能被头数 ${c.heads} 整除。` });
-  } else if (c.heads > 0 && (c.d / c.heads) % 2 !== 0) {
-    issues.push({ field: "heads", level: "error", message: `每头维度 d/h = ${c.d / c.heads} 为奇数，RoPE 需要偶数维成对旋转。` });
+  if (Number.isSafeInteger(c.d) && c.d > 0 && Number.isSafeInteger(c.heads) && c.heads > 0) {
+    if (c.d % c.heads !== 0) {
+      issues.push({ field: "heads", level: "error", message: `d = ${c.d} 不能被头数 ${c.heads} 整除。` });
+    } else if ((c.d / c.heads) % 2 !== 0) {
+      issues.push({ field: "heads", level: "error", message: `每头维度 d/h = ${c.d / c.heads} 为奇数，RoPE 需要偶数维成对旋转。` });
+    }
   }
   if (c.T > 8)
     issues.push({ field: "T", level: "warning", message: "轮数越多执行量越大；增加轮数不等价于增加独立权重，也不保证质量提升。" });
@@ -124,6 +154,8 @@ export interface ParamBreakdown {
 }
 
 export function countParams(c: ArchConfig): ParamBreakdown {
+  const errors = validateConfig(c).filter((i) => i.level === "error");
+  if (errors.length) throw new RangeError(errors.map((i) => i.message).join(" "));
   const { d, E, k, f, vocab: V } = c;
   const attentionPerBlock = 4 * d * d;
   const normPerBlock = 2 * d;
@@ -153,7 +185,7 @@ export function countParams(c: ArchConfig): ParamBreakdown {
     c.core * uniqueBlock(coreExperts) +
     gates +
     finalNorm;
-  return {
+  const result = {
     embedding,
     lmHead,
     attentionPerBlock,
@@ -172,6 +204,60 @@ export function countParams(c: ArchConfig): ParamBreakdown {
     executedPerToken,
     uniqueActiveUpperBound,
   };
+  assertSafeIntegers(Object.values(result));
+  return result;
+}
+
+function assertSafeIntegers(values: number[]): void {
+  if (!values.every(Number.isSafeInteger)) throw new RangeError("参数、容量或算量超出了安全整数范围。");
+}
+
+/** 矩阵乘法估算，1 MAC = 2 FLOPs，训练估算约为前向的 3 倍。 */
+export function estimateMatmulBudget(c: ArchConfig, actualN: number, batchSize = 1) {
+  const { d, vocab: V, E, k, f } = c;
+  const p = countParams(c);
+  if (!Number.isSafeInteger(actualN) || actualN < 1 || actualN > c.context) {
+    throw new RangeError(`本次输入长度 N 必须为 [1, ${c.context}] 内的整数。`);
+  }
+  if (!Number.isSafeInteger(batchSize) || batchSize < 1) throw new RangeError("实际批大小 B 必须为正安全整数。");
+  const linearFlopsPerBlockPerPosition = 8 * d * d + (c.ffn === "moe" ? 2 * d * E + 6 * k * d * f : 6 * d * f);
+  const denseAttentionFlopsPerBlockPerPosition = 4 * d * actualN;
+  const idealCausalAttentionFlopsPerBlockPerPosition = 2 * d * (actualN + 1);
+  const learnedGateMatmulFlopsPerPosition = c.gate === "learned" ? 2 * d * c.T : 0;
+  const headMatmulFlopsPerPosition = 2 * V * d;
+  const forward = (attention: number) =>
+    p.effectiveDepth * (linearFlopsPerBlockPerPosition + attention) + learnedGateMatmulFlopsPerPosition + headMatmulFlopsPerPosition;
+  const forwardDenseMatmulFlopsPerPosition = forward(denseAttentionFlopsPerBlockPerPosition);
+  const forwardIdealCausalMatmulFlopsPerPosition = forward(idealCausalAttentionFlopsPerBlockPerPosition);
+  const trainDenseMatmulFlopsPerPositionEstimate = 3 * forwardDenseMatmulFlopsPerPosition;
+  const trainIdealCausalMatmulFlopsPerPositionEstimate = 3 * forwardIdealCausalMatmulFlopsPerPosition;
+  const processedPositions = batchSize * actualN;
+  const result = {
+    actualN,
+    batchSize,
+    processedPositions,
+    effectiveDepth: p.effectiveDepth,
+    independentBlocks: p.independentBlocks,
+    blockParams: p.block,
+    totalParams: p.total,
+    linearFlopsPerBlockPerPosition,
+    denseAttentionFlopsPerBlockPerPosition,
+    idealCausalAttentionFlopsPerBlockPerPosition,
+    learnedGateMatmulFlopsPerPosition,
+    headMatmulFlopsPerPosition,
+    forwardDenseMatmulFlopsPerPosition,
+    forwardIdealCausalMatmulFlopsPerPosition,
+    trainDenseMatmulFlopsPerPositionEstimate,
+    trainIdealCausalMatmulFlopsPerPositionEstimate,
+    trainDenseStepEstimate: trainDenseMatmulFlopsPerPositionEstimate * processedPositions,
+    trainIdealCausalStepEstimate: trainIdealCausalMatmulFlopsPerPositionEstimate * processedPositions,
+    weightBytesFp32: p.total * 4,
+    weightBytesBf16: p.total * 2,
+    trainStateBytesFp32: p.total * 16,
+    kvCacheBytesPerPositionBf16: 4 * d * p.effectiveDepth,
+  };
+  assertSafeIntegers(Object.values(result));
+  return result;
 }
 
 export interface BudgetEstimate {
@@ -190,23 +276,19 @@ export interface BudgetEstimate {
   formula: string;
 }
 
+/** 兼容旧调用：按配置最大长度返回理想因果估算。新预算传实际 N 给 estimateMatmulBudget。 */
 export function estimateBudget(c: ArchConfig, p: ParamBreakdown = countParams(c)): BudgetEstimate {
-  const { d, vocab: V, E, k, f, context: N } = c;
-  const perExec = 2 * 4 * d * d + (c.ffn === "moe" ? 2 * d * E + k * 2 * 3 * d * f : 2 * 3 * d * f);
-  // 因果注意力：平均每个查询看 (N+1)/2 个键；QKᵀ 与 AV 各 2·d FLOPs / 键
-  const attn = 2 * 2 * d * ((N + 1) / 2);
-  const gates = c.gate === "learned" ? c.T * 2 * d : 0;
-  const forward = p.effectiveDepth * (perExec + attn) + gates + 2 * V * d;
+  const b = estimateMatmulBudget(c, c.context);
   return {
-    forwardFlopsPerToken: forward,
-    attentionFlopsPerToken: p.effectiveDepth * attn,
-    trainFlopsPerToken: 3 * forward,
-    weightBytesFp32: p.total * 4,
-    weightBytesBf16: p.total * 2,
-    trainStateBytesFp32: p.total * 16,
-    kvCacheBytesPerTokenBf16: 2 * d * p.effectiveDepth * 2,
+    forwardFlopsPerToken: b.forwardIdealCausalMatmulFlopsPerPosition,
+    attentionFlopsPerToken: p.effectiveDepth * b.idealCausalAttentionFlopsPerBlockPerPosition,
+    trainFlopsPerToken: b.trainIdealCausalMatmulFlopsPerPositionEstimate,
+    weightBytesFp32: b.weightBytesFp32,
+    weightBytesBf16: b.weightBytesBf16,
+    trainStateBytesFp32: b.trainStateBytesFp32,
+    kvCacheBytesPerTokenBf16: b.kvCacheBytesPerPositionBf16,
     formula:
-      "前向 FLOPs/token ≈ L_eff·[8d² + 2dE + 6kdf + 2d(N+1)] + 2Vd（MoE）；稠密 FFN 时 6kdf + 2dE 换成 6df；训练 ≈ 3× 前向。只计矩阵乘法，不含 Softmax、归一化与逐元素运算。",
+      "理想因果估算：前向 FLOPs/处理位置 ≈ L_eff·[8d² + 2dE + 6kdf + 2d(N+1)] + 2dT·I_learned + 2Vd；稠密 FFN 用 6df 替换 2dE + 6kdf。训练估算 ≈ 3× 前向，仅计矩阵乘法。",
   };
 }
 

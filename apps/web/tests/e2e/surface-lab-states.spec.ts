@@ -167,7 +167,21 @@ for (const theme of ["night", "day"] as const) {
         );
         await architecture.getByRole("button", { name: "恢复默认值" }).click();
         await expect(architecture.getByRole("alert")).toHaveCount(0);
-        await expect(architecture.locator(".kv")).toContainText("8,396,034");
+        const budget = architecture.locator(".kv");
+        await expect(budget).toContainText("8,396,034");
+        const dense = budget.locator("div").filter({ hasText: "完整矩阵前向" });
+        const ideal = budget.locator("div").filter({ hasText: "理想因果前向" });
+        await expect(dense).toContainText("17.839M");
+        await expect(ideal).toContainText("16.269M");
+        const length = architecture.getByRole("textbox", { name: "实际输入长度 N" });
+        await length.fill("1");
+        await expect(architecture.getByRole("textbox", { name: "最大上下文长度" })).toHaveValue("512");
+        await expect(dense).toContainText("14.700M");
+        await expect(ideal).toContainText("14.700M");
+        await expectNoHorizontalScroll(page);
+        await length.fill("513");
+        await expect(architecture.getByRole("alert")).toContainText("[1, 512]");
+        await architecture.getByRole("button", { name: "恢复默认值" }).click();
 
         const paste = ablation.getByLabel("或粘贴 JSON 文本");
         const submit = ablation.getByRole("button", { name: "校验并导入粘贴的 JSON" });
@@ -208,6 +222,9 @@ for (const theme of ["night", "day"] as const) {
         });
         await expect(ablation.getByText("真实运行，但规模很小")).toBeVisible();
         await expect(ablation.getByText(/本地文件：looplab-real-ablation.json/)).toBeVisible();
+        await expect(ablation.getByText("历史预算口径（legacy）")).toBeVisible();
+        await expect(ablation.getByText(/每组实际处理 460,800 个位置/)).toBeVisible();
+        await expect(ablation.getByRole("columnheader", { name: "监督位置" })).toBeVisible();
         await expect(ablation.locator("table", { hasText: "执行参数 / token" }).locator("tbody tr")).toHaveCount(8);
         await expect(alert).toHaveCount(0);
         await assertSurfaceGaps(
@@ -215,8 +232,8 @@ for (const theme of ["night", "day"] as const) {
           {
             stateId: "workbench-ablation-file-result",
             soft: true,
-            proof: "从工作台导入本地真实数据文件，显示来源和 8 行汇总，之前的错误已消失。",
-            required: ['section[aria-labelledby="wb-abl-h"] .lab .note'],
+            proof: "从工作台导入本地真实数据文件，显示来源、历史预算口径及 8 行汇总。",
+            required: ['section[aria-labelledby="wb-abl-h"] .lab .note', 'section[aria-labelledby="wb-abl-h"] .lab .note.warn'],
           },
           test.info(),
         );

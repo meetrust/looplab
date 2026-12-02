@@ -99,7 +99,11 @@ export const day4: Lesson = {
             { name: "h", shape: "(M, d)", note: "`x.reshape(-1, d)`" },
             { name: "router.proj.weight", shape: "(E, d)", note: "参数量 $dE$" },
             { name: "probs", shape: "(M, E)", note: "每行和为 1" },
-            { name: "indices / weights", shape: "(M, k)", note: "`probs.topk(k)`；索引不可微" },
+            {
+              name: "indices / weights",
+              shape: "(M, k)",
+              note: "稳定降序 argsort 取前 k 项，再 gather 概率；精确平局先取较小专家编号，索引不可微",
+            },
             { name: "flat_expert / flat_token", shape: "(M·k,)", note: "每个槽位属于哪个专家、哪个 token" },
             { name: "slots（专家 e）", shape: "(n_e,)", note: "`(flat_expert == e).nonzero()`，$\\sum_e n_e=M\\cdot k$" },
             { name: "expert(h[tokens])", shape: "(n_e, d)", note: "只对分到的 token 计算" },

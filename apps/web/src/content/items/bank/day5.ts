@@ -1,4 +1,4 @@
-import { countParams, estimateBudget, REFERENCE_CONFIG, runLinearLoop } from "@looplab/core";
+import { estimateMatmulBudget, REFERENCE_CONFIG, runLinearLoop } from "@looplab/core";
 import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, PeeItem, ShapeItem } from "../types";
 import { dec, fmt, params, pick, tex, tuple } from "./util";
 import { sub } from "../experiments";
@@ -175,17 +175,17 @@ const kvCache: EstimateItem = {
   lesson: "day5",
   level: 4,
   topic: "循环轮数与 KV Cache",
-  hints: ["每次 Block 执行都要缓存自己的 K 与 V，每个 token 各 d 个数。", "有效层数 $L_{\\text{eff}} = 1 + 2T + 1$；bf16 每个数 2 字节。"],
+  hints: ["若使用缓存，每次 Block 执行各存 K 与 V，每个位置各 d 个数。", "有效层数 $L_{\\text{eff}} = 1 + 2T + 1$；bf16 每个数 2 字节。"],
   variant(seed) {
     const [T, N] = params(seed, [8, 512], (r) => [pick(r, [2, 4, 6]), pick(r, [512, 1024, 2048])]);
-    const c = { ...REFERENCE_CONFIG, T };
-    const perToken = estimateBudget(c, countParams(c)).kvCacheBytesPerTokenBf16;
-    const depth = countParams(c).effectiveDepth;
+    const b = estimateMatmulBudget({ ...REFERENCE_CONFIG, T, context: N }, N);
+    const perToken = b.kvCacheBytesPerPositionBf16;
+    const depth = b.effectiveDepth;
     return {
-      question: `参考配置（$d = 256$，Prelude 1、Core 2、Coda 1）把循环轮数改成 $T = ${T}$。生成时缓存 ${fmt(N)} 个 token 的 KV Cache（bf16），大约要多少字节？`,
+      question: `参考配置（$d = 256$，Prelude 1、Core 2、Coda 1）把循环轮数改成 $T = ${T}$。若为 ${fmt(N)} 个位置缓存 K 与 V（bf16），理论上需要多少字节？`,
       answer: perToken * N,
       unit: "字节",
-      explain: `$L_{\\text{eff}} = 1 + 2\\times${T} + 1 = ${depth}$。每次 Block 执行缓存 K、V 各 $d$ 个数：每 token $2\\times256\\times${depth}\\times2 = ${tex(perToken)}$ 字节，${fmt(N)} 个 token 共 ${fmt(perToken * N)} 字节（约 ${((perToken * N) / 1024 ** 2).toFixed(1)} MiB）。参数几乎不随 T 变，缓存却按 $L_{\\text{eff}}$ 线性增长。`,
+      explain: `$L_{\\text{eff}} = 1 + 2\\times${T} + 1 = ${depth}$。每次 Block 执行缓存 K、V 各 $d$ 个数：每位置 $2\\times256\\times${depth}\\times2 = ${tex(perToken)}$ 字节，${fmt(N)} 个位置共 ${fmt(perToken * N)} 字节（约 ${((perToken * N) / 1024 ** 2).toFixed(1)} MiB）。这是缓存的理论容量，当前生成不缓存。`,
     };
   },
 };

@@ -13,7 +13,7 @@ export const day6: Lesson = {
   prerequisites: ["Day 3–5 全部内容"],
   goals: [
     "写出 $P_{\\text{block}}=4d^2+3Edf+dE+2d$ 与 $P=Vd+4P_{\\text{block}}+T(2d+1)+d$，推导参考配置的 8,396,034。",
-    "区分总参数、单次激活参数、执行量、注意力开销、KV Cache、训练显存与实测 FLOPs。",
+    "区分总参数、单次激活参数、执行量、两类 FLOPs 估算与理论容量。",
     "实现训练循环：负载均衡辅助损失、梯度裁剪、学习率预热与余弦衰减、验证评估。",
     "实现 checkpoint 保存 / 恢复，并验证恢复后 logits 完全一致、训练可确定性地继续。",
     "实现温度与 Top-K 采样的自回归生成。",
@@ -58,11 +58,23 @@ export const day6: Lesson = {
             ["总参数", "去重后的可训练参数", "8,396,034"],
             ["每次 Block 执行的激活参数", "$4d^2+3kdf+dE+2d$（只算 k 个专家）", "1,050,112"],
             ["每 token 执行参数量", "6 次执行累计 + 门控 + 归一化 + LM Head", "≈ 7.35M"],
-            ["注意力开销", "$2d(N+1)$ FLOPs / 执行，随上下文增长", "Architecture Builder 实时计算"],
-            ["KV Cache / token", "每次 Block 执行一份 K、V：$2\\cdot d\\cdot L_{\\text{eff}}$ 个数", "6 KiB（bf16）"],
-            ["训练显存", "参数 + 梯度 + Adam 两个矩 ≈ 16 B/参数，**另加激活**", "≈ 128 MiB + 激活"],
-            ["实测 FLOPs", "需要 profiler 测量；本项目只给估算并写明口径", "未测"],
+            [
+              "前向注意力打分与 AV",
+              "每次 Block 执行、每个处理位置为完整矩阵 $4dN$ 或理想因果 $2d(N+1)$，取本次输入长度 $N$",
+              "262,144 / 131,328 FLOPs",
+            ],
+            [
+              "理论 KV Cache / 位置",
+              "每次 Block 执行一份 K、V，合计 $2\\cdot d\\cdot L_{\\text{eff}}$ 个数。当前生成无缓存",
+              "6 KiB（bf16）",
+            ],
+            ["理论 Adam 训练状态", "参数、梯度与两个 fp32 矩共 16 B/参数，另有激活与临时开销", "约 128 MiB"],
+            ["硬件 FLOPs 与显存", "Profiler 的部分算子 FLOPs 也由公式估算", "未测"],
           ],
+        },
+        {
+          kind: "p",
+          text: "每个处理位置的前向矩阵乘法估算为 $L_{\\text{eff}}[8d^2+2dE+6kdf+A(N)]+2dT I_{\\text{learned}}+2Vd$。稠密 FFN 用 $6df$ 替换 router 与专家项。固定门控不计投影，β = 0 时也执行核心来计算候选状态。每步训练估算约为每位置前向的 3 倍，再乘 $B\\cdot N$，包括 PAD。",
         },
         {
           kind: "drill",
@@ -74,7 +86,7 @@ export const day6: Lesson = {
           answer: [
             {
               kind: "p",
-              text: "总参数只多两组门控 $2(2d+1)=1{,}026$；$L_{\\text{eff}}$ 从 6 变成 10；每 token 的前向 / 训练 FLOPs 中与 Block 有关的部分按 10/6 增长；KV Cache 同样按 10/6 增长。同深度不共享对照则要多 4 个独立 Block（约 7.35M 参数）。",
+              text: "总参数只多两组门控 $2(2d+1)=1{,}026$。$L_{\\text{eff}}$ 从 6 变成 10，Block 算量和理论 KV Cache 容量按 10/6 增长。前向门控投影多 $4d$ FLOPs / 位置，LM Head 开销相同。同深度不共享对照要多 4 个独立 Block（约 7.35M 参数）。",
             },
           ],
         },

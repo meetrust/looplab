@@ -1,4 +1,4 @@
-import { countParams, estimateBudget, formatCount, REFERENCE_CONFIG } from "@looplab/core";
+import { countParams, estimateMatmulBudget, formatCount, REFERENCE_CONFIG } from "@looplab/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { AblationLab } from "@/components/labs/ablation-lab";
 import { ArchDiagram, ArchitectureLab } from "@/components/labs/architecture-lab";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/workbench")({
 
 function Workbench() {
   const p = countParams(REFERENCE_CONFIG);
-  const b = estimateBudget(REFERENCE_CONFIG);
+  const b = estimateMatmulBudget(REFERENCE_CONFIG, REFERENCE_CONFIG.context);
   return (
     <Atlas>
       <section className="page-head">
@@ -27,7 +27,7 @@ function Workbench() {
           <Stat value={p.total.toLocaleString("en-US")} label="参考模型总参数（去重）" />
           <Stat value={p.effectiveDepth} label="有效层执行 L_eff = 1 + 2·2 + 1" />
           <Stat value={formatCount(p.unsharedTotal)} label="同深度不共享对照的参数" />
-          <Stat value={formatCount(b.trainFlopsPerToken)} label="训练 FLOPs / token（估算，N = 512）" />
+          <Stat value={formatCount(b.trainDenseMatmulFlopsPerPositionEstimate)} label="训练 FLOPs / 位置（完整矩阵估算，N = 512）" />
         </div>
       </section>
       <section aria-labelledby="wb-arch-h">
@@ -46,7 +46,7 @@ function Workbench() {
         <SectionHead
           idx="02"
           title="参数与计算预算"
-          sub="修改任一维度，参数、执行量、存储与同深度不共享对照同步重算。"
+          sub="修改模型维度与本次输入长度，重算参数、完整矩阵与理想因果预算。"
           meta="BUDGET"
           id="wb-budget-h"
         />

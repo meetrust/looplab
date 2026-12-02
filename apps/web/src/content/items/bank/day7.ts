@@ -1,4 +1,4 @@
-import { countParams, estimateBudget, REFERENCE_CONFIG, standardError } from "@looplab/core";
+import { countParams, estimateMatmulBudget, REFERENCE_CONFIG, standardError } from "@looplab/core";
 import type { ChoiceItem, EstimateItem, Item, NumericItem, OrderItem, PeeItem } from "../types";
 import { dec, fmt, params, pick, sci, tex } from "./util";
 
@@ -152,7 +152,7 @@ const computeMost: ChoiceItem = {
   correct: 2,
   hints: ["每组模型对一个 token 要执行几层？", "MoE 每个 token 会激活全部专家吗？"],
   explain:
-    "同参数量时，循环模型的 Block 被执行更多次（$L_{\\text{eff}}=6$ 对比堆叠的 4），而 MoE 每 token 只激活 k 个专家。所以 C 的执行量最大。导入真实数据后看汇总表的“训练 FLOPs”列验证。",
+    "在内置近似同参数量配置中，C 的 Block 执行 6 次，且每次执行完整稠密 FFN。以各组相同的实际输入形状重算完整矩阵估算，C 最大。汇总表保留的是历史预算值。",
 };
 
 const conclusion: ChoiceItem = {
@@ -182,21 +182,21 @@ const flops: EstimateItem = {
   id: "d7-flops",
   lesson: "day7",
   level: 4,
-  topic: "每 token 的前向计算量",
+  topic: "每处理位置的前向矩阵乘法",
   hints: [
-    "每次 Block 执行：注意力投影 $8d^2$、router $2dE$、k 个专家 $6kdf$、注意力打分约 $2d(N+1)$；最后 LM Head $2Vd$。",
-    "乘以 $L_{\\text{eff}}$ 次 Block 执行；量级对就行。",
+    "每次 Block 执行的 QKᵀ 与 AV 用完整 $N\\times N$ 矩阵，每处理位置 $4dN$ FLOPs。加上投影、router 与专家矩阵。",
+    "乘以 $L_{\\text{eff}}$，再加 learned 门控投影 $2dT$ 和 LM Head $2Vd$。",
   ],
   variant(seed) {
     const [N, T] = params(seed, [512, 2], (r) => [pick(r, [256, 512, 1024, 2048]), pick(r, [1, 2, 3, 4])]);
-    const c = { ...REFERENCE_CONFIG, context: N, T };
+    const c = { ...REFERENCE_CONFIG, context: 2048, T };
     const p = countParams(c);
-    const answer = estimateBudget(c, p).forwardFlopsPerToken;
+    const answer = estimateMatmulBudget(c, N).forwardDenseMatmulFlopsPerPosition;
     return {
-      question: `参考配置（$d = 256$、$E = 4$、$k = 2$、$f = 512$、$V = 4096$，Prelude 1、Core 2、Coda 1）取 $T = ${T}$（$L_{\\text{eff}} = ${p.effectiveDepth}$），上下文长度 $N = ${tex(N)}$。每个 token 一次前向大约多少 FLOPs（只计矩阵乘法）？`,
+      question: `参考配置（$d = 256$、$E = 4$、$k = 2$、$f = 512$、$V = 4096$，Prelude 1、Core 2、Coda 1）用 ${T} 轮 learned 门控（$L_{\\text{eff}} = ${p.effectiveDepth}$）。本次输入长度 $N = ${tex(N)}$，按 PyTorch 当前完整注意力矩阵估算，每个处理位置前向约多少 FLOPs？`,
       answer,
       unit: "FLOPs",
-      explain: `$L_{\\text{eff}}\\cdot[8d^2 + 2dE + 6kdf + 2d(N+1)] + 2Td + 2Vd \\approx ${tex(Math.round(answer))}$，约 ${sci(answer)}；训练约为 3 倍。参数量是 ${fmt(p.total)}：计算量主要由 $L_{\\text{eff}}$ 与每次执行激活的参数决定，而不是总参数。`,
+      explain: `$L_{\\text{eff}}\\cdot[8d^2 + 2dE + 6kdf + 4dN] + 2Td + 2Vd = ${tex(answer)}$，约 ${sci(answer)}。按每个处理位置估算训练为前向的约 3 倍，每步再乘 $B\\cdot N$。`,
     };
   },
 };

@@ -39,3 +39,11 @@ def test_day4_router_weights_and_balance_at_uniform():
     _probs, _idx, w, _counts, bal = r(torch.randn(6, 4))
     torch.testing.assert_close(w.sum(-1), torch.ones(6))
     assert abs(bal.item() - 1.0) < 1e-6
+
+
+def test_day4_exact_cutoff_tie_uses_lower_expert_id():
+    r = m.TopKRouter(1, 4, 2).double()
+    with torch.no_grad():
+        r.proj.weight[:, 0] = torch.tensor([0.0, 0.0, 2.0, 0.0], dtype=torch.float64)
+    _, indices, _, _, _ = r(torch.ones((1, 1), dtype=torch.float64))
+    assert indices.tolist() == [[2, 0]]

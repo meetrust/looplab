@@ -60,7 +60,7 @@ export const CLOSED_BOOK: { id: string; task: string; check: string }[] = [
 
 export const SELF_CHECK: { id: string; text: string }[] = [
   { id: "sc1", text: "我能解释为什么 Top-1 在选择后重新归一化时 router 得不到语言模型损失的梯度。" },
-  { id: "sc2", text: "我能区分总参数、单次激活参数、执行参数量、注意力开销、KV Cache 与训练显存。" },
+  { id: "sc2", text: "我能区分总参数、单次激活参数、执行参数量、注意力开销、理论 KV Cache 与训练状态。" },
   { id: "sc3", text: "我能说明增加循环轮数为什么不等价于增加独立权重，也不保证质量提升。" },
   { id: "sc4", text: "我知道门控更新步长不是动态停止，也知道本项目的 T 是固定的。" },
   { id: "sc5", text: "我能说出本项目哪些是原始论文定义、哪些是教学简化、哪些是实现选择。" },
@@ -70,7 +70,11 @@ export const SELF_CHECK: { id: string; text: string }[] = [
 export const DEFENSE: { q: string; points: string[] }[] = [
   {
     q: "如果把 T 从 2 增加到 4，参数量、每 token FLOPs、KV Cache 分别怎么变？为什么？",
-    points: ["参数只多 2 组门控 2(2d+1)", "执行量与 FLOPs 随 L_eff 线性增加", "每次 Block 执行都要一份 KV"],
+    points: [
+      "参数只多 2 组门控 2(2d+1)",
+      "Block 算量随 L_eff 增长，learned 投影也随 T 增长",
+      "理论缓存按每次 Block 执行各存一份 K 与 V 估算",
+    ],
   },
   {
     q: "为什么稀疏 MoE 的实现不能写成“先算全部专家再乘掩码”？什么时候可以这样写？",

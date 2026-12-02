@@ -1,9 +1,9 @@
 """2×2 消融：{Dense, MoE} × {普通堆叠, 循环}，三种预算匹配方式，多随机种子。
 
 匹配方式（同一时间只能严格固定一个量，其余两个会有偏差，结果里写明误差）：
-- data：  四组使用完全相同的训练批次与 token 数（默认配置，参数量与 FLOPs 不同）。
+- data：  四组使用相同的训练批次与处理位置数（默认配置，参数量与 FLOPs 不同）。
 - params：以 D（Loop-MoE）的总参数为参照，调整其余各组的中间维度 f，使总参数接近。
-- flops： 以 D 的训练 FLOPs/token 为参照，调整 f，使计算量接近。
+- flops： 以 D 的每处理位置完整矩阵训练 FLOPs 估算为参照，调整 f，使计算量接近。
 所有组都使用相同的数据、步数与 batch，因此 data 维度始终相同。
 """
 
@@ -19,34 +19,41 @@ from typing import Literal
 import torch
 
 from . import __version__
-from .config import FLOPS_FORMULA, ModelConfig, count_parameters, executed_params_per_token, train_flops_per_token
+from .config import DENSE_MATMUL_ESTIMATOR, ModelConfig, count_parameters, estimate_budget, executed_params_per_token
 from .data import TaskData
 from .model import IGNORE_INDEX, LoopLM, variants
-from .train import TrainConfig, train
+from .train import TrainConfig, TrainingBudget, train
 
 Match = Literal["data", "params", "flops"]
 VARIANT_ORDER = ["A_dense", "B_moe", "C_loop_dense", "D_loop_moe"]
 
 
-def _metric(c: ModelConfig, match: Match) -> float:
-    return float(count_parameters(c)) if match == "params" else train_flops_per_token(c)
+def _metric(c: ModelConfig, match: Match, actual_n: int) -> int:
+    if match == "params":
+        return count_parameters(c)
+    return estimate_budget(c, actual_n).dense_train_flops_per_position
 
 
 # region budget_match
-def match_variants(base: ModelConfig, match: Match) -> dict[str, tuple[ModelConfig, float]]:
-    """返回 {变体: (配置, 相对误差)}；误差 = (x − ref) / ref，参照为 D_loop_moe。"""
+def match_variants(
+    base: ModelConfig, match: Match, *, actual_n: int | None = None
+) -> dict[str, tuple[ModelConfig, float]]:
+    """误差 = (x − ref) / ref，参照为 D_loop_moe；TaskData 的 N 等于填充后宽度。"""
+    if match not in ("data", "params", "flops"):
+        raise ValueError(f"未知预算匹配模式：{match!r}")
     vs = variants(base)
     if match == "data":
         return {k: (c, 0.0) for k, c in vs.items()}
-    ref = _metric(vs["D_loop_moe"], match)
+    n = base.context if actual_n is None else actual_n
+    ref = _metric(vs["D_loop_moe"], match, n)
     out = {}
     for name, c in vs.items():
         if name == "D_loop_moe":
             out[name] = (c, 0.0)
             continue
         candidates = [c.with_(f=f) for f in range(8, 16 * base.f + 1, 8)]
-        best = min(candidates, key=lambda cc: abs(_metric(cc, match) - ref))
-        out[name] = (best, (_metric(best, match) - ref) / ref)
+        best = min(candidates, key=lambda cc: abs(_metric(cc, match, n) - ref))
+        out[name] = (best, (_metric(best, match, n) - ref) / ref)
     return out
 
 
@@ -115,14 +122,28 @@ def routing_and_gates(
     return routing, gates
 
 
-def run_one(name: str, c: ModelConfig, match: Match, err: float, task: str, t: TrainConfig, command: str) -> dict:
+def run_one(
+    name: str,
+    c: ModelConfig,
+    match: Match,
+    err: float,
+    task: str,
+    t: TrainConfig,
+    command: str,
+    *,
+    budget_ledgers: list[dict[str, str | TrainingBudget]] | None = None,
+) -> dict:
     data = TaskData(task, c.context)
     res = train(c, data, t)
     device = next(res.model.parameters()).device
     routing, gates = routing_and_gates(res.model, data, t.seed, device)
     h = res.history
+    totals = res.training_budget["segment"]["totals"]
+    run_id = f"{name}-s{t.seed}"
+    if budget_ledgers is not None:
+        budget_ledgers.append({"id": run_id, "trainingBudget": res.training_budget})
     return {
-        "id": f"{name}-s{t.seed}",
+        "id": run_id,
         "variant": name,
         "seed": t.seed,
         "task": task,
@@ -147,8 +168,8 @@ def run_one(name: str, c: ModelConfig, match: Match, err: float, task: str, t: T
         "params": {"total": res.model.num_parameters(), "executedPerToken": executed_params_per_token(c)},
         "budget": {
             "trainTokens": res.tokens_seen,
-            "trainFlopsEstimate": train_flops_per_token(c) * res.tokens_seen,
-            "flopsFormula": FLOPS_FORMULA,
+            "trainFlopsEstimate": totals["trainDenseMatmulEstimate"],
+            "flopsFormula": f"{DENSE_MATMUL_ESTIMATOR}: 各更新的完整矩阵前向估算 × 3 × B × 实际 N",
             "matchMode": match,
             "matchError": err,
         },
@@ -156,8 +177,8 @@ def run_one(name: str, c: ModelConfig, match: Match, err: float, task: str, t: T
             "device": res.device,
             "command": command,
             "torchVersion": torch.__version__,
-            "durationSec": round(res.duration_sec, 3),
-            "tokensPerSec": round(res.tokens_per_sec, 1),
+            "durationSec": res.duration_sec,
+            "tokensPerSec": res.tokens_per_sec,
         },
         "curves": {"step": h.step, "trainLoss": h.train_loss, "valLoss": h.val_loss, "gradNorm": h.grad_norm},
         "final": {
@@ -167,7 +188,10 @@ def run_one(name: str, c: ModelConfig, match: Match, err: float, task: str, t: T
         },
         "routing": routing,
         "gates": gates,
-        "notes": f"{name}；f={c.f}；match={match}；train_flops 为估算（见 flopsFormula），时长为实测墙钟时间",
+        "notes": (
+            f"{name}；f={c.f}；match={match}；过渡 Workbench 数据。"
+            "trainTokens 是监督位置，训练时间排除评估，tokensPerSec 是同范围的每秒监督位置。"
+        ),
     }
 
 
@@ -180,11 +204,13 @@ def run_ablation(
     scale: str = "smoke",
     only: list[str] | None = None,
     log: bool = True,
+    *,
+    budget_ledgers: list[dict[str, str | TrainingBudget]] | None = None,
 ) -> dict:
     command = (
         "looplab " + " ".join(shlex.quote(a) for a in sys.argv[1:]) if sys.argv[1:] else "python -m looplab.ablation"
     )
-    matched = match_variants(base, match)
+    matched = match_variants(base, match, actual_n=base.context)
     runs = []
     for seed in seeds:
         for name in VARIANT_ORDER:
@@ -193,7 +219,8 @@ def run_ablation(
             c, err = matched[name]
             if log:
                 print(f"[ablation] {name} seed={seed} f={c.f} params={count_parameters(c):,} match_err={err:+.3%}")
-            runs.append(run_one(name, c, match, err, task, replace(t, seed=seed), command))
+            run = run_one(name, c, match, err, task, replace(t, seed=seed), command, budget_ledgers=budget_ledgers)
+            runs.append(run)
     return {
         "schemaVersion": 1,
         "generator": f"looplab-python {__version__} · torch {torch.__version__} · {platform.machine()}",

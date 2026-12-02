@@ -2,6 +2,7 @@
 
 公式：p = softmax(W_r h)，A = TopK(p, k)，g_e = p_e / Σ_{j∈A} p_j（renorm）或 g_e = p_e（raw），
 MoE(h) = Σ_{e∈A} g_e E_e(h)；f_e = 选中 e 的槽位数 / (M·k)，L_balance = E Σ f_e p̄_e。
+Top-K 按概率降序，精确平局时专家 ID 从小到大。
 """
 
 import torch

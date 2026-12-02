@@ -1,5 +1,5 @@
 import { type ExperimentBundle, type ExperimentRun, parseExperimentBundle, VARIANT_LABEL, type VariantId } from "@looplab/core/schema";
-import { formatCount, meanStd } from "@looplab/core";
+import { DENSE_MATMUL_ESTIMATOR, formatCount, meanStd } from "@looplab/core";
 import { FileUp, FlaskConical, Trash2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { EmptyState, Note } from "@/components/ts/primitives";
@@ -13,6 +13,7 @@ import { LinePlot } from "./plot";
 const VC: Record<VariantId, "l1" | "l4" | "l2" | "l7"> = { A_dense: "l1", B_moe: "l4", C_loop_dense: "l2", D_loop_moe: "l7" };
 const ORDER: VariantId[] = ["A_dense", "B_moe", "C_loop_dense", "D_loop_moe"];
 const nf = (v: number | null | undefined, d = 3) => (v === null || v === undefined ? "未测" : fmt(v, d));
+const hasCurrentBudget = (r: ExperimentRun) => r.budget.flopsFormula.startsWith(DENSE_MATMUL_ESTIMATOR);
 
 export function AblationLab() {
   const [bundle, setBundle] = useState<ExperimentBundle | null>(null);
@@ -128,6 +129,8 @@ function BundleView({ bundle, source }: { bundle: ExperimentBundle; source: stri
   );
   const lengths = [...new Set(runs.flatMap((r) => r.final.lengthEval.map((l) => l.length)))].sort((a, b) => a - b);
   const ref = runs.find((r) => r.variant === "D_loop_moe");
+  const hasLegacyBudget = runs.some((r) => !hasCurrentBudget(r));
+  const hasDenseBudget = runs.some(hasCurrentBudget);
 
   return (
     <div className="stack lg">
@@ -139,6 +142,12 @@ function BundleView({ bundle, source }: { bundle: ExperimentBundle; source: stri
         <Note title="真实运行，但规模很小">
           来源：{source}。规模 {bundle.scale}：{bundle.description}。这是检查管线与对照方法的 smoke 实验，不是性能跑分；结论只适用于这个
           tiny 设置。
+        </Note>
+      )}
+      {hasLegacyBudget && (
+        <Note tone="warn" title="历史预算口径（legacy）">
+          未标注 dense-matmul-v2 的记录保留文件中的原始估算。仓库内置的历史记录用理想因果算量乘以监督位置数， 每组实际处理 460,800
+          个位置，其中 19,200 个位置参与监督。历史时长包含周期验证，最终验证另计。
         </Note>
       )}
       <KV
@@ -160,14 +169,17 @@ function BundleView({ bundle, source }: { bundle: ExperimentBundle; source: stri
       />
       <ScrollRegion className="tbl sticky-first" label="运行汇总表">
         <table>
-          <caption>参数量为 PyTorch 实际计数；训练 FLOPs 为估算（{runs[0]!.budget.flopsFormula}）；匹配误差 = (x − D) / D。</caption>
+          <caption>
+            文件报告的参数量与训练矩阵乘法估算。匹配误差 = (x − D) / D。
+            {hasDenseBudget && " dense-matmul-v2 按实际处理位置估算，详细计数见 Python 同批导出的预算账本。"}
+          </caption>
           <thead>
             <tr>
               <th scope="col">运行</th>
               <th scope="col">总参数</th>
               <th scope="col">执行参数 / token</th>
-              <th scope="col">训练 token</th>
-              <th scope="col">训练 FLOPs</th>
+              <th scope="col">监督位置</th>
+              <th scope="col">训练 FLOPs（估算）</th>
               <th scope="col">匹配误差</th>
               <th scope="col">验证 loss</th>
               <th scope="col">困惑度</th>
@@ -183,7 +195,9 @@ function BundleView({ bundle, source }: { bundle: ExperimentBundle; source: stri
                 <td>{r.params.total.toLocaleString("en-US")}</td>
                 <td>{formatCount(r.params.executedPerToken)}</td>
                 <td>{r.budget.trainTokens.toLocaleString("en-US")}</td>
-                <td>{formatCount(r.budget.trainFlopsEstimate)}</td>
+                <td title={r.budget.flopsFormula}>
+                  {formatCount(r.budget.trainFlopsEstimate)} · {hasCurrentBudget(r) ? "完整矩阵" : "旧口径"}
+                </td>
                 <td>{r.budget.matchError === null ? "未测" : `${(r.budget.matchError * 100).toFixed(2)}%`}</td>
                 <td>{nf(r.final.valLoss, 4)}</td>
                 <td>{nf(r.final.valPerplexity, 3)}</td>
@@ -307,9 +321,8 @@ function BundleView({ bundle, source }: { bundle: ExperimentBundle; source: stri
       {ref && (
         <Note title="预算差异怎么读">
           参照组为 D（Loop-MoE，{ref.params.total.toLocaleString("en-US")} 参数，L_eff ={" "}
-          {ref.config.prelude + ref.config.core * ref.config.T + ref.config.coda}）。近似同参数量时，循环模型每个 token 的执行参数量与训练
-          FLOPs 更高；近似同 FLOPs 时，循环模型的独立参数更少。三者不可能同时严格相等，所以每组都报告匹配误差。不要求 D
-          胜出：负结果同样说明问题。
+          {ref.config.prelude + ref.config.core * ref.config.T + ref.config.coda}
+          ）。比较预算前先核对估算口径与处理位置数。循环模型复用权重， 跨轮执行次数仍计入算量。每组报告相对 D 的匹配误差；负结果也应记录。
         </Note>
       )}
     </div>

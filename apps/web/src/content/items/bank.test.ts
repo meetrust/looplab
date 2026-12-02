@@ -132,7 +132,7 @@ const FORMULAS: Record<string, (q: string) => Expect> = {
   },
   "d5-kv-cache": (q) => {
     const [T] = grab(q, /\$T = (\d+)\$。/);
-    const [N] = grab(q, /缓存 ([\d,]+) 个 token/);
+    const [N] = grab(q, /为 ([\d,]+) 个位置缓存 K 与 V/);
     return { value: 2 * 256 * (1 + 2 * T! + 1) * 2 * N! };
   },
   "d6-ce-flatten": (q) => {
@@ -164,11 +164,20 @@ const FORMULAS: Record<string, (q: string) => Expect> = {
     return { fields: [mean, sd] };
   },
   "d7-flops": (q) => {
-    const [T] = grab(q, /取 \$T = (\d+)\$/);
-    const [N] = grab(q, /上下文长度 \$N = ([\d,]+)\$/);
-    const [d, E, k, f, V] = [256, 4, 2, 512, 4096];
-    const L = 1 + 2 * T! + 1;
-    return { value: L * (8 * d * d + 2 * d * E + 6 * k * d * f + 2 * d * (N! + 1)) + 2 * T! * d + 2 * V * d };
+    const [T] = grab(q, /用 (\d+) 轮 learned 门控/) as [number];
+    const [N] = grab(q, /本次输入长度 \$N = ([\d,]+)\$/) as [number];
+    const [d, E, k, f, V] = grab(q, /\$d = (\d+)\$、\$E = (\d+)\$、\$k = (\d+)\$、\$f = (\d+)\$、\$V = (\d+)\$/) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    const blocks = 1 + 2 * T + 1;
+    const perBlockMacs = 4 * N * d * d + 2 * N * N * d + N * d * E + N * k * 3 * d * f;
+    const gateMacs = T * N * d;
+    const headMacs = N * d * V;
+    return { value: (2 * (blocks * perBlockMacs + gateMacs + headMacs)) / N };
   },
 };
 

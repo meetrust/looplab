@@ -48,13 +48,15 @@ export class RoutingError extends Error {
 }
 
 export function validateRouting(E: number, k: number): void {
-  if (!Number.isInteger(E) || E < 1) throw new RoutingError(`专家数 E 必须是正整数，当前为 ${E}。`);
-  if (!Number.isInteger(k) || k < 1) throw new RoutingError(`激活专家数 k 必须是正整数，当前为 ${k}。`);
+  if (!Number.isSafeInteger(E) || E < 1) throw new RoutingError(`专家数 E 必须是正整数且在安全范围内，当前为 ${E}。`);
+  if (!Number.isSafeInteger(k) || k < 1) throw new RoutingError(`激活专家数 k 必须是正整数且在安全范围内，当前为 ${k}。`);
   if (k > E) throw new RoutingError(`k = ${k} 大于专家总数 E = ${E}：每个 token 最多只能选 E 个专家。`);
 }
 
 /** 稳定的 Top-K：按值降序，值相等时编号小者优先。 */
 export function topK(values: number[], k: number): number[] {
+  validateRouting(values.length, k);
+  if (values.some((v) => !Number.isFinite(v))) throw new RoutingError("Top-K 输入必须为有限数。");
   return values
     .map((v, i) => [v, i] as const)
     .sort((a, b) => (b[0] !== a[0] ? b[0] - a[0] : a[1] - b[1]))
@@ -63,6 +65,7 @@ export function topK(values: number[], k: number): number[] {
 }
 
 export function route(logits: number[][], k: number, mode: RouteMode = "renorm"): RoutingResult {
+  if (mode !== "renorm" && mode !== "raw") throw new RoutingError("路由模式必须为 renorm 或 raw。");
   if (logits.length === 0) throw new RoutingError("至少需要 1 个 token。");
   const E = logits[0]!.length;
   validateRouting(E, k);
