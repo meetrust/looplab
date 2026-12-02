@@ -1,6 +1,6 @@
 # PHASE 02-B · 消费方语义决定
 
-上游规则、阈值、几何容差及 Golden 来自固定 P2 `46c13b42af98112a97bf7713cae24600879336fd`。LoopLab 记录真实组件及其布局所有者，继续由固定引擎输出判定。 [P2 契约](../../../tools/surface/CANDIDATE.md) · [ADR 0006](../../decisions/0006-surface-spacing-ownership.md)
+上游规则、阈值、几何容差及 Golden 由历史 P2 `46c13b42af98112a97bf7713cae24600879336fd` 验收，并随字节一致的引擎、夹具和 Golden 进入正式版 `v2.8.0`。LoopLab 记录真实组件及其布局所有者，继续由固定引擎输出判定。 [正式契约](../../../tools/surface/README.md) · [历史 P2 契约](https://github.com/meetrust/tight-surface/blob/46c13b42af98112a97bf7713cae24600879336fd/tools/surface/CANDIDATE.md) · [ADR 0006](../../decisions/0006-surface-spacing-ownership.md)
 
 | 区域 | 依据 | 研发处理 |
 | --- | --- | --- |
@@ -11,4 +11,4 @@
 | 条件性 Note、ErrorBox | 尺寸可能随宽度、数据和本地化文案变化。 | 声明真实组件类型，状态测试先证明用户可见分支，再要求对应实例参与检测。 |
 | 排除与复阅 | `control`、`control-group` 是实际交互点及容器；`chip` 是标签；`table-internal` 是表格内部；`folded`、`hidden` 是本次状态未绘制的节点。`layer`、`partial-border`、`too-small` 等按原结果保留 DOM、Computed Style 和范围证据。 | 在原始文件中逐候选核查。在常见布局中，Figure 和代码区的标题分隔边属于父表面，Slider Thumb 和 Tab Indicator 是内部定位指示。真实 Note、错误和候选面使用明确的内容类型。任何剩余 review 或未分类提示仍是严格失败。 |
 
-N/A 的实际产品示例为单独导航根的键盘检查。存在明确理由，并保留候选、执行规则和配对计数。其他作用域的通过与这个 N/A 分开记录。正式发布状态以 Tight Surface 的实际发布流程为准，本轮候选来源仍为 P2。
+N/A 的实际产品示例为单独导航根的键盘检查。存在明确理由，并保留候选、执行规则和配对计数。其他作用域各自按实际 `scopeStatus` 记录。 [正式来源锁](../../../tools/surface/lock.json)

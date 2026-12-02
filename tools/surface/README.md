@@ -1,6 +1,6 @@
 # 相邻表面共享契约
 
-适用版本为 Tight Surface v2.8.0 Candidate。
+适用版本为 Tight Surface v2.8.0。P2 固定交验来源及迁移说明见[候选接入契约](CANDIDATE.md)。
 
 `engine.js` 是 Tight Surface 表面间距规则的唯一实现。规则原文见 `design-system/README.md` 的“间距与布局”和 `design-system/qa.md` 的“相邻表面”。所有工具执行的都是这一份字节：
 

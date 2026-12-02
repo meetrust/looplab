@@ -92,7 +92,7 @@ function update(upstream, commit) {
     renameSync(temporary, new URL(name, vendor));
   }
   checkVendoredSource();
-  console.log(`Updated ${files.length} exact P2 candidate blobs from ${source.commit}`);
+  console.log(`Updated ${files.length} upstream blobs from ${source.commit} (${source.npmVersion})`);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

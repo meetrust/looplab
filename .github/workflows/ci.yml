@@ -2,26 +2,20 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      # Run the PHASE 02-B handoff candidate at its exact push SHA.
+      - codex/phase-02b-surface-integration
   pull_request:
 
 permissions:
   contents: read
-
-env:
-  # Record quality checks against the exact PHASE 02-B candidate on its handoff PR.
-  CANDIDATE_HEAD: >-
-    ${{ github.event.pull_request.head.ref == 'codex/phase-02b-surface-integration' &&
-    github.event.pull_request.head.repo.full_name == github.repository &&
-    github.event.pull_request.head.sha || '' }}
 
 jobs:
   web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.CANDIDATE_HEAD }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -57,8 +51,6 @@ jobs:
       PW_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.CANDIDATE_HEAD }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -84,8 +76,6 @@ jobs:
         working-directory: python
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.CANDIDATE_HEAD }}
       - uses: astral-sh/setup-uv@v6
       - name: Install (locked; PyTorch from PyPI, runs on CPU)
         run: uv sync --locked

@@ -1,10 +1,11 @@
-# Tight Surface v2.8.0 Candidate surface contract
+# Tight Surface v2.8.0 surface contract and P2 provenance
 
-The released version is v2.7.0. This contract identifies the P2 candidate for independent acceptance and integration planning.
+The `v2.8.0` Git tag marks the formal release. The P2 Green commit below pins the source that passed independent acceptance and consumer integration.
 
 | Contract part | Version |
 | --- | --- |
-| npm package | `2.8.0-candidate.0` |
+| npm package (release source) | `2.8.0` |
+| npm package (fixed P2 Green source) | `2.8.0-candidate.0` |
 | Surface engine | 1.1.0 |
 | Rule set | 3 |
 | Fixture set | 3 |
@@ -20,9 +21,9 @@ The released version is v2.7.0. This contract identifies the P2 candidate for in
 | P1 Red | `853fbbfb4b561ec82edbd960ff2d49f7a8579788` |
 | P1 Green and P2 implementation baseline | `aede01d75bea0f8f872e3e5c45102e4acefba1f3` |
 | P2 Red, with frozen contract tests and the P1 engine | `e7afd49917bbab4bdd659b66d598bc7a0b432f78` |
-| P2 Green | Pin the full source commit from the independent acceptance report and Git Bundle |
+| P2 Green | `46c13b42af98112a97bf7713cae24600879336fd` |
 
-Copy the files listed in `manifest.json` from the exact Green commit, plus the manifest itself. Verify each file against the recorded SHA-256 before running the browser adapter. Record the repository, full commit, engine version, rule set, fixture set, raw schema and the manifest and engine hashes in the consumer lock. Use the same engine bytes with `scan({root, mode: "strict", required})` and compare every fixture to `golden.json` using `normalize()`. Use raw fields for node identity, per-instance Required, scope status, visibility and diagnostics. The Tight Surface contract has generic rules for all adapters.
+To reproduce P2 acceptance or consumer integration, take the contract from P2 Green. For the formal release, take it from the `v2.8.0` tag once created. Copy the files listed in the selected commit’s `manifest.json`, plus that manifest itself. Verify each file against the recorded SHA-256 before running the browser adapter. Record the repository, full commit, engine version, rule set, fixture set, raw schema and the manifest and engine hashes in the consumer lock. Use the same engine bytes with `scan({root, mode: "strict", required})` and compare every fixture to `golden.json` using `normalize()`. Use raw fields for node identity, per-instance Required, scope status, visibility and diagnostics. The Tight Surface contract has generic rules for all adapters.
 
 ## Migration from raw schema 1
 

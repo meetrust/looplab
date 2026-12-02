@@ -14,7 +14,7 @@ const mutations = [
   ["manifest bytes", "manifest.json", (s) => `${s} `, /Manifest SHA-256 mismatch/],
   ["manifest version", "manifest.json", (s) => s.replace('"1.1.0"', '"1.1.1"'), /manifest versions differ/],
   ["fixture version", "fixtures.json", (s) => s.replace('"fixtureSetVersion": "3"', '"fixtureSetVersion": "4"'), /Fixture version differs/],
-  ["source status", "lock.json", (s) => s.replace('"candidate"', '"released"'), /source lock differs/],
+  ["source status", "lock.json", (s) => s.replace('"released"', '"candidate"'), /source lock differs/],
   ["source commit", "lock.json", (s) => s.replace(/[a-f0-9]{40}/, "1".repeat(40)), /source lock differs/],
   ["upstream contract documentation", "CANDIDATE.md", (s) => `${s} `, /blob mismatch: CANDIDATE.md/],
 ];
