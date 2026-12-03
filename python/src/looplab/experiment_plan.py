@@ -12,7 +12,7 @@ import shutil
 import signal
 import tempfile
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -21,6 +21,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import torch
 
 from .ablation import VARIANT_ORDER, match_variants
+from .checkpoint import read_checkpoint
 from .config import MAX_SAFE_INTEGER, ModelConfig, count_parameters, estimate_budget
 from .data import TaskDataV2
 from .evaluation import PROMPT_EVALUATION_PROTOCOL, evaluate_prompts
@@ -124,6 +125,14 @@ def freeze(root: Path, draft: dict) -> str:
         raise ValueError("unexpected or missing experiment plan fields")
     if (draft["purpose"], draft["dataProfile"]) != ("technical-smoke", "task-data-v2-default"):
         raise ValueError("research execution requires an approved study data profile and test release integration")
+    return _publish_manifest(root, _compile_plan(draft, TaskDataV2, _data_record))
+
+
+def _compile_plan(
+    draft: dict,
+    open_data: Callable[[str, int], TaskDataV2],
+    describe_data: Callable[[TaskDataV2], dict],
+) -> dict:
     _id(draft["experimentId"])
     _positive(draft["threads"], 128, "threads")
     _positive(draft["checkpointEvery"], MAX_BUNDLE_ARRAY, "checkpointEvery")
@@ -141,7 +150,7 @@ def freeze(root: Path, draft: dict) -> str:
         base = ModelConfig.from_dict(cohort["base"])
         if base.to_dict() != cohort["base"] or base.ffn != "moe" or base.gate != "learned" or base.fixed_beta != 1:
             raise ValueError("cohort needs a complete learned-gate MoE base with fixed_beta=1")
-        data = TaskDataV2(task, base.context)
+        data = open_data(task, base.context)
         training = dict(cohort["training"])
         if training.keys() & {"eval_batches", "seed"}:
             raise ValueError("eval_batches and seed are derived from the cohort")
@@ -204,16 +213,13 @@ def freeze(root: Path, draft: dict) -> str:
         frozen_cohorts.append(
             {
                 **cohort,
-                "data": _data_record(data),
+                "data": describe_data(data),
                 "versions": version_record(data.protocol, PROMPT_EVALUATION_PROTOCOL),
             }
         )
         layout.extend(_bundle_layout(f"{cid}-main", mode, names, seeds, plan.steps))
         if control_seeds:
             layout.extend(_bundle_layout(f"{cid}-controls", mode, ["D_loop_moe", *CONTROLS], control_seeds, plan.steps))
-    root.mkdir(parents=True, exist_ok=True)
-    if any(root.iterdir()):
-        raise ValueError("freeze requires a new or empty output directory")
     order = [
         f"{cohort['id']}-{variant}-s{seed}"
         for cohort in frozen_cohorts
@@ -225,7 +231,7 @@ def freeze(root: Path, draft: dict) -> str:
         for seed in cohort["controlSeeds"]
         for variant in CONTROLS
     ]
-    manifest = {
+    return {
         **draft,
         "format": PLAN_VERSION,
         "createdAt": _timestamp(),
@@ -237,6 +243,12 @@ def freeze(root: Path, draft: dict) -> str:
         "v2BundleLayout": {"threshold": 0.01, "shards": layout},
         "evaluationPolicy": "validation-only; formal test release unavailable for technical smoke",
     }
+
+
+def _publish_manifest(root: Path, manifest: dict) -> str:
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        raise ValueError("freeze requires a new or empty output directory")
     # Publish using an exclusive link so competing freeze calls cannot replace a manifest.
     with tempfile.TemporaryDirectory(dir=root.parent) as temp:
         draft_path = Path(temp) / "manifest.json"
@@ -279,7 +291,19 @@ def status(root: Path, expected: str) -> dict:
 
 
 def _advance_run(
-    root: Path, manifest: dict, run_id: str, max_segments: int, reserve: int, retry: str | None, command: str
+    root: Path,
+    manifest: dict,
+    run_id: str,
+    max_segments: int,
+    reserve: int,
+    retry: str | None,
+    command: str,
+    *,
+    open_data: Callable[[str, int], TaskDataV2] = TaskDataV2,
+    describe_data: Callable[[TaskDataV2], dict] = _data_record,
+    before_chunk: Callable[[TaskDataV2, str, int], str | None] | None = None,
+    max_attempts: int = 9999,
+    validation_status: str = "completed",
 ) -> dict:
     spec = manifest["runs"][run_id]
     cohort = next(row for row in manifest["cohorts"] if row["id"] == spec["cohort"])
@@ -287,14 +311,14 @@ def _advance_run(
     previous = _attempts(root, run_id)
     directory = root / "runs" / run_id / f"attempt-{len(previous) or 1:04d}"
     progress = _state(directory)
-    if progress["status"] == "completed":
+    if progress["status"] == validation_status:
         if retry:
             raise ValueError("a completed run cannot be started again")
         return progress
     if retry:
         if progress["status"] not in {"failed", "blocked"} or not retry.strip():
             raise ValueError("technical retry needs a failed/blocked attempt and an explicit reason")
-        _positive(len(previous) + 1, 9999, "technical attempt number")
+        _positive(len(previous) + 1, max_attempts, "technical attempt number")
         directory = directory.with_name(f"attempt-{len(previous) + 1:04d}")
         progress = _state(directory)
         progress["technicalRetryReason"] = retry
@@ -316,8 +340,8 @@ def _advance_run(
         ):
             progress.update(status="blocked", reason=f"explicit device unavailable or CPU fallback enabled: {device}")
         else:
-            data = TaskDataV2(cohort["task"], config.context)
-            if _data_record(data) != cohort["data"]:
+            data = open_data(cohort["task"], config.context)
+            if describe_data(data) != cohort["data"]:
                 raise ValueError("runtime data identity differs from the frozen manifest")
             runtime = {
                 **_runtime(),
@@ -332,6 +356,10 @@ def _advance_run(
             result = None
             for _ in range(max_segments):
                 step = progress["committedUpdates"]
+                reason = before_chunk(data, "train", step) if before_chunk is not None else None
+                if reason:
+                    progress.update(status="blocked", reason=reason)
+                    break
                 if shutil.disk_usage(directory).free < reserve:
                     progress.update(status="blocked", reason="minimum free disk budget reached")
                     break
@@ -359,6 +387,14 @@ def _advance_run(
                         "validationNllDurationSec": result.validation_duration_sec,
                         "trainDurationSec": result.duration_sec,
                         "trainWallSec": result.training_budget["runWallSec"],
+                        **(
+                            {
+                                "cumulativeBudget": result.training_budget["cumulative"],
+                                "parameters": result.model.num_parameters(),
+                            }
+                            if before_chunk is not None
+                            else {}
+                        ),
                     }
                 )
                 progress.update(committedUpdates=target, checkpoint={"file": slot.name, "sha256": sha})
@@ -366,9 +402,29 @@ def _advance_run(
                 if target == plan.steps:
                     break
             if result is not None and progress["committedUpdates"] == plan.steps:
+                reason = before_chunk(data, "validation", plan.steps) if before_chunk is not None else None
+                if reason:
+                    progress.update(status="blocked", reason=reason)
+                    return progress
+                if before_chunk is not None:
+                    pointer = progress["checkpoint"]
+                    slot = directory / pointer["file"]
+                    safe = read_checkpoint(slot)
+                    if (
+                        safe["step"] != plan.steps
+                        or safe["config"] != config.to_dict()
+                        or safe["plan"] != plan.checkpoint_plan()
+                        or _sha256(slot) != pointer["sha256"]
+                    ):
+                        raise ValueError("terminal checkpoint identity differs from the frozen plan")
+                    del safe
                 started = time.perf_counter()
                 routing, gates = _routing_diagnostic(result.model, data)
                 trace = evaluate_prompts(result.model, data, "validation")
+                if before_chunk is not None and any(
+                    row["stopReason"] == "non_finite_logits" for row in trace["traces"]
+                ):
+                    raise ValueError("non-finite logits in terminal validation")
                 _write(
                     directory / "validation.json",
                     {
@@ -381,7 +437,7 @@ def _advance_run(
                     },
                 )
                 _write(directory / "history.json", asdict(result.history))
-                progress.update(status="completed", reason=None, measurementScope="validation-only")
+                progress.update(status=validation_status, reason=None, measurementScope="validation-only")
             if progress["status"] == "running":
                 progress.update(status="paused", reason="invocation segment limit reached")
     except KeyboardInterrupt:
@@ -413,6 +469,8 @@ def advance(
     _positive(min_free_bytes, MAX_SAFE_INTEGER, "free disk reserve bytes")
     with _lock(root):
         manifest = _manifest(root, expected)
+        if manifest["purpose"] != "technical-smoke":
+            raise ValueError("formal research requires its validation-only resource supervisor")
         if len(run_ids) != len(set(run_ids)) or any(run_id not in manifest["runs"] for run_id in run_ids):
             raise ValueError("run IDs must be unique and declared by the frozen manifest")
         if retry_reason and len(run_ids) != 1:
