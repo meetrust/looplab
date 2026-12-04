@@ -48,6 +48,14 @@ export interface Contrast {
 export const evaluationKey = (row: EvaluationRow) =>
   JSON.stringify([row.split, row.level, row.difficulty, row.inDistribution, row.sampleCount]);
 
+function validCounts({ sampleCount, successCount, teacherForcedSuccessCount }: EvaluationCounts): boolean {
+  return (
+    Number.isSafeInteger(sampleCount) &&
+    sampleCount > 0 &&
+    [successCount, teacherForcedSuccessCount].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= sampleCount)
+  );
+}
+
 function countsFor(run: StudyRun | null | undefined, metric: Measurement): EvaluationCounts[] {
   if (run?.status !== "completed" || !run.final) return [];
   if (metric.extraCounts) {
@@ -71,7 +79,7 @@ function countsFor(run: StudyRun | null | undefined, metric: Measurement): Evalu
         (metric.difficulty === undefined || row.difficulty === metric.difficulty) &&
         (metric.inDistribution === undefined || row.inDistribution === metric.inDistribution),
     );
-    if (!sameLevel.length) return [];
+    if (!sameLevel.length || !sameLevel.every(validCounts)) return [];
     return [
       {
         level,
@@ -130,6 +138,7 @@ function mismatch(run: StudyRun | null | undefined, label: string, expectedId?: 
 }
 
 function score(rows: EvaluationCounts[]) {
+  if (!rows.length || !rows.every(validCounts)) return null;
   return summarizeSample(rows.map((row) => row.successCount / row.sampleCount)).mean;
 }
 
@@ -156,7 +165,7 @@ export function analyzeContrasts(bundle: ExperimentBundleV2, contrasts: readonly
       if (invalid && !reasons.length) reasons.push(invalid);
       if (left?.final && right?.final && !invalid && !reasons.length) {
         const mode = bundle.comparison.mode;
-        if (mode === "standalone" || !ref?.final) reasons.push("缺少同种子的 D 参照终点");
+        if (mode === "standalone" || ref?.status !== "completed" || !ref.final) reasons.push("缺少同种子的 D 参照终点");
         else if (
           compatibilityKey(left, mode) !== compatibilityKey(right, mode) ||
           compatibilityKey(left, mode) !== compatibilityKey(ref, mode)
@@ -206,9 +215,11 @@ export function summarizeStrata(bundle: ExperimentBundleV2, split: EvaluationRow
   >();
   for (const run of indexRuns(bundle.runs).values()) {
     if (!run?.final || run.status !== "completed") continue;
+    const cohort = compatibilityKey(run, bundle.comparison.mode);
+    const configuration = JSON.stringify(run.config);
     for (const row of run.final.evaluation) {
-      if (row.split !== split) continue;
-      const key = `${run.variant}:${evaluationKey(row)}`;
+      if (row.split !== split || !validCounts(row)) continue;
+      const key = JSON.stringify([run.variant, cohort, configuration, evaluationKey(row)]);
       const group = groups.get(key) ?? { variant: run.variant, stratum: row, runs: [] };
       group.runs.push({ runId: run.id, seed: run.seed, successCount: row.successCount, sampleCount: row.sampleCount });
       groups.set(key, group);

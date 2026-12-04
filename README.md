@@ -104,11 +104,11 @@ docs/                决策、教学设计、实验方法、来源 · decisions,
 
 ## 数据说明 · Data notes
 
-参考模型有 8,396,034 个参数、6 次有效 Block 执行。FLOPs 为矩阵乘法估算。Workbench 可查看 03-C 正式 V2 研究和 V1 历史 smoke。Vartrack 唯一预注册主要对照的正向假设未获支持。
+参考模型有 8,396,034 个去重参数、6 次有效 Block 执行。FLOPs 为两种矩阵乘法估算，使用实际输入长度。Workbench 可查看 03-C 正式 V2 研究和 V1 历史 smoke。Vartrack 唯一预注册主要对照的正向假设未获支持。来源核验于 2026-12-04。
 
-[实验方法](docs/experiments.md) · [研究来源](docs/evidence/scientific-rigor/phase-03d/sources.md) · [研发路线图](docs/roadmap.md)
+The reference model has 8,396,034 unique parameters and six block executions. Both matrix-multiply FLOP estimates use the actual input length. The Workbench presents released V2 research and V1 historical smoke runs. The sole preregistered primary Vartrack comparison did not support the positive hypothesis. Sources checked on 2026-12-04.
 
-The reference model has 8,396,034 unique parameters and six block executions. FLOPs are matrix-multiply estimates. The Workbench presents released V2 research and V1 historical smoke runs. The sole preregistered primary Vartrack comparison did not support the positive hypothesis. [Methods](docs/experiments.md) · [Status](docs/status.md)
+[实验方法 · Methods](docs/experiments.md) · [研究来源 · Research sources](docs/evidence/scientific-rigor/phase-03d/sources.md) · [研发路线图 · Roadmap](docs/roadmap.md)
 
 ## 许可证 · License
 

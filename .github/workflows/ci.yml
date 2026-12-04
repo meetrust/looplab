@@ -69,10 +69,28 @@ jobs:
       - name: Install Playwright browser and system dependencies
         run: pnpm --filter @looplab/web exec playwright install --with-deps "$PW_BROWSER"
       - name: Verify the shared Surface Gap contract
+        id: shared-surface
         run: >-
           pnpm test:surface-contract --browser "$PW_BROWSER"
           --out "$RUNNER_TEMP/looplab-shared-surface.json" --raw-out "$RUNNER_TEMP/looplab-shared-surface-raw.json"
+      - name: Linux desktop visual snapshots
+        id: linux-visual
+        if: ${{ matrix.browser == 'chromium' }}
+        run: >-
+          VISUAL=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/looplab-linux-visual.json"
+          pnpm --filter @looplab/web test:e2e tight-surface.spec.ts
+          --project desktop --grep '@visual' --retries=0 --reporter=list,json
+          --output "$RUNNER_TEMP/looplab-linux-visual"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.linux-visual.outcome != 'skipped' }}
+        with:
+          name: playwright-linux-visual
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/looplab-linux-visual.json
+            ${{ runner.temp }}/looplab-linux-visual
       - name: Run product end-to-end, accessibility and Tight Surface checks
+        if: ${{ !cancelled() && steps.shared-surface.outcome == 'success' }}
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/looplab-product.json
         run: pnpm --filter @looplab/web test:e2e
@@ -90,13 +108,6 @@ jobs:
           pnpm --filter @looplab/web test:e2e tight-surface.spec.ts
           --project webkit-mobile --grep '侧栏' --repeat-each=16 --retries=0 --reporter=list,json
           --output "$RUNNER_TEMP/looplab-webkit-sidebar"
-      - name: Linux desktop visual snapshots
-        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
-        run: >-
-          VISUAL=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/looplab-linux-visual.json"
-          pnpm --filter @looplab/web test:e2e tight-surface.spec.ts
-          --project desktop --grep '@visual' --retries=0 --reporter=list,json
-          --output "$RUNNER_TEMP/looplab-linux-visual"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -104,9 +115,9 @@ jobs:
           retention-days: 7
           path: |
             apps/web/playwright-report
-            ${{ runner.temp }}/looplab-*.json
+            ${{ runner.temp }}/looplab-shared-surface*.json
+            ${{ runner.temp }}/looplab-product.json
             ${{ runner.temp }}/looplab-webkit-*
-            ${{ runner.temp }}/looplab-linux-visual
 
   python:
     runs-on: ubuntu-latest

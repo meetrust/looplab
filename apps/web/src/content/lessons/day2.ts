@@ -140,7 +140,7 @@ export const day2: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "完成 `python/exercises/day2_bigram.py`：`encode / decode`、`get_batch`（右移一位的 x / y）、`BigramLM.forward` 与 `generate`。训练 300 步后验证损失必须低于 $\\log V$。",
+          text: "完成 `python/exercises/day2_bigram.py`：`encode / decode`、`get_batch`（右移一位的 x / y）、`BigramLM.forward` 与 `generate`。训练 300 步后，在同一练习语料抽取的新批次上，损失应低于 $\\log V$。",
         },
         {
           kind: "drill",
@@ -167,7 +167,7 @@ export const day2: Lesson = {
         { kind: "code", lang: "bash", title: "运行", source: { text: "cd python\nuv run pytest exercises -k day2 -q" } },
         {
           kind: "p",
-          text: "验收：Tokenizer 往返 `decode(encode(s)) == s`；`get_batch` 的 `y` 恰好是 `x` 右移一位；训练后验证损失 < $\\log V$；生成长度正确且只包含词表内字符。",
+          text: "验收：Tokenizer 往返 `decode(encode(s)) == s`；`get_batch` 的 `y` 恰好是 `x` 右移一位；训练后同一练习语料的新批次损失 < $\\log V$；生成长度正确且只包含词表内字符。",
         },
       ],
     },

@@ -57,8 +57,7 @@ test("重复 JSON 键报错并保留此前成功导入的 V1", async ({ page }) 
   await page.getByRole("button", { name: /载入仓库内置/ }).click();
   const table = page.getByRole("table", { name: "运行汇总表", exact: true });
   await expect(table.getByRole("row")).toHaveCount(9);
-  const invalid = legacy.replace(/"schemaVersion"\s*:/, '"schemaVersion": 1, "schemaVersion":');
-  expect(invalid).not.toBe(legacy);
+  const invalid = '{"schemaVersion":1,"schemaVersion":1,"runs":[]}';
   await page.getByLabel("或粘贴 JSON 文本").fill(invalid);
   await page.getByRole("button", { name: "校验并导入粘贴的 JSON" }).click();
   await quick(page.getByRole("alert")).toContainText(/duplicate JSON key|重复 JSON 键/);
@@ -68,7 +67,8 @@ test("重复 JSON 键报错并保留此前成功导入的 V1", async ({ page }) 
 
 test("页眉品牌可访问名称包含可见标签，且通过 label-in-name", async ({ page }) => {
   await open(page, "/workbench");
-  const result = await new AxeBuilder({ page }).include(".brand").withRules(["label-in-name"]).analyze();
+  const result = await new AxeBuilder({ page }).include(".brand").withRules(["label-content-name-mismatch"]).analyze();
+  await test.info().attach("brand-axe", { body: JSON.stringify(result), contentType: "application/json" });
   expect(result.violations.map(({ id }) => id)).toEqual([]);
   await quick(page.locator("a.brand")).toHaveAccessibleName(/LOOPLAB.*交互式 LLM 工程实验室/i);
 });
@@ -102,7 +102,7 @@ for (const theme of ["night", "day"] as const) {
         await expect(page.getByText("Test 生成评估未测。")).toBeVisible();
         const comparisons = page.getByLabel("对照与分层");
         await comparisons.selectOption({ label: "D_loop_moe − A_dense · level-14-easy" });
-        await expect(page.getByRole("table", { name: "Seed 配对明细" })).toContainText("step-300 endpoint missing");
+        await expect(page.getByRole("table", { name: "分层 Seed 配对明细", exact: true })).toContainText("step-300 endpoint missing");
         await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
         await expect(page.getByText("768/1024", { exact: true })).toBeVisible();
       }
@@ -125,6 +125,7 @@ for (const theme of ["night", "day"] as const) {
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
           .exclude(".katex-html")
           .analyze();
+        await test.info().attach(`research-axe-${theme}`, { body: JSON.stringify(axe), contentType: "application/json" });
         expect(axe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((node) => node.target) }))).toEqual([]);
         await result.scrollIntoViewIfNeeded();
         await test.info().attach(`research-primary-${theme}`, { body: await result.screenshot(), contentType: "image/png" });

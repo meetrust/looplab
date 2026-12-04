@@ -122,9 +122,9 @@ const workflow: OrderItem = {
   question: "把一次 2×2 消融实验的五个步骤排成正确顺序。",
   cards: [
     { id: "tests", text: "让实现的测试全部通过（因果性、稀疏 = 全专家参考、共享梯度）" },
-    { id: "budget", text: "固定数据与种子，按参照组匹配预算" },
+    { id: "budget", text: "冻结数据、种子与主要对照，按参照组匹配预算" },
     { id: "train", text: "每组用多个种子分别训练" },
-    { id: "aggregate", text: "汇总均值 ± 标准差" },
+    { id: "aggregate", text: "按种子配对，报告均值、样本 SD、SEM 与有效 n" },
     { id: "write", text: "写结论与局限（包括负结果）" },
   ],
   traps: [
@@ -133,7 +133,7 @@ const workflow: OrderItem = {
   ],
   hints: ["什么问题会伪装成“架构差异”？要先排除它。", "结论依据的是哪一步的输出？"],
   explain:
-    "先用测试排除实现错误，再固定数据与种子、匹配预算，多种子训练，汇总均值 ± 标准差，最后写结论与局限。顺序反了，结论就可能是实现错误或随机波动造成的。",
+    "先验证实现，冻结对照与匹配规则，再用多种子训练。对可比运行按相同 seed 算差值并汇总，同时记录无效配对。结论依据预注册的指标和比较。",
 };
 
 const computeMost: ChoiceItem = {
@@ -142,7 +142,7 @@ const computeMost: ChoiceItem = {
   lesson: "day7",
   level: 3,
   topic: "计算量与参数量",
-  question: "在“近似同参数量”的匹配下，四组中哪一组每个 token 的训练计算量最大？",
+  question: "在内置 V1 历史 smoke 的近似同参数配置下，按相同实际 N 重算完整矩阵 FLOPs，哪个组每处理位置的估算最大？",
   options: [
     { text: "A · Dense", wrong: { tag: "compute-vs-params", why: "Dense 的每个 Block 只执行一次，执行量比循环模型少。" } },
     { text: "B · MoE", wrong: { tag: "compute-vs-params", why: "MoE 参数多，但每 token 只激活 k 个专家，执行量反而小。" } },
@@ -163,18 +163,17 @@ const conclusion: ChoiceItem = {
   topic: "怎样写结论",
   question: "A 组验证损失 0.20 ± 0.04，D 组 0.22 ± 0.03（各两个种子）。结论应该怎么写？",
   options: [
-    { text: "A 优于 D", wrong: { tag: "overclaim", why: "0.02 的差异小于种子间的波动，不足以排序。" } },
+    { text: "A 优于 D", wrong: { tag: "overclaim", why: "只有两组汇总。需要同种子的差值及其不确定性，才能判断这个比较。" } },
     {
       text: "D 的实现可能有错，因为它应该更好",
       wrong: { tag: "overclaim", why: "不要求 D 胜出。实现是否正确由测试判断，不由结果的好坏判断。" },
     },
-    { text: "在这个 tiny 设置下没有观察到可分辨的差异；要下结论需要更多种子、更长训练或更大规模" },
-    { text: "两种架构的效果相同", wrong: { tag: "overclaim", why: "没有观察到差异不等于证明相同；两个种子对波动的估计也很粗。" } },
+    { text: "这两个摘要只描述各组。核对同种子可比运行，先计算配对差与有效 n。" },
+    { text: "两种架构的效果相同", wrong: { tag: "overclaim", why: "组均值和标准差无法支持等效结论。" } },
   ],
   correct: 2,
-  hints: ["两组均值之差与各自的标准差相比是大是小？", "“没有观察到差异”和“没有差异”是一回事吗？"],
-  explain:
-    "差异远小于种子间的波动，结论只能是“没有观察到可分辨的差异”。这是有价值的负结果：它说明这个设置不足以区分这些架构，并指出要改进什么。",
+  hints: ["只凭边际摘要能计算同 seed 的差值吗？", "配对分析的统计单位是什么？"],
+  explain: "各组单独的标准差无法确定配对差的标准差。用同一 seed 的可比运行计算差值，再报告平均差、样本 SD、SEM 与有效 n。",
 };
 
 const flops: EstimateItem = {

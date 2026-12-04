@@ -15,3 +15,5 @@
 
 测试默认针对本目录（你的实现）运行。参考答案在 `../solutions/`，需要时显式打开；
 `LOOPLAB_TARGET=solutions uv run pytest exercises` 用同一组测试检查参考答案（CI 运行这一条）。
+
+Day 4 练习只传入有效位置。工程 Router 另用有效掩码计算辅助损失，专家分发仍按全部输入执行。Day 6 练习的 checkpoint 测试验证模型重建与 logits；完整计划、数据身份和 RNG 的恢复由 V2 CLI 协议和工程测试覆盖。

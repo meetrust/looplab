@@ -127,7 +127,9 @@ export function AblationLab() {
                 if (!file) return;
                 void load(async () => {
                   if (file.size > MAX_BUNDLE_BYTES) throw new Error("JSON 文件大小超过 16 MiB");
-                  return fromText(await file.text(), "本地文件：" + file.name);
+                  const bytes = await file.arrayBuffer();
+                  const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+                  return fromText(raw, "本地文件：" + file.name);
                 });
               }}
             />

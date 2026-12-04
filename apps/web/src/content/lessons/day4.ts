@@ -48,11 +48,11 @@ export const day4: Lesson = {
         {
           kind: "math",
           label: "EQ.4-3",
-          tex: "f_e=\\frac{\\#\\{(t,s):\\mathcal A_{t,s}=e\\}}{N\\cdot k},\\qquad \\bar p_e=\\frac1N\\sum_t p_{t,e},\\qquad L_{\\text{balance}}=E\\sum_{e=1}^{E}f_e\\,\\bar p_e",
+          tex: "f_e=\\frac{\\#\\{(t,s):t\\in\\mathcal V,\\,\\mathcal A_{t,s}=e\\}}{|\\mathcal V|\\cdot k},\\qquad \\bar p_e=\\frac1{|\\mathcal V|}\\sum_{t\\in\\mathcal V}p_{t,e},\\qquad L_{\\text{balance}}=E\\sum_{e=1}^{E}f_e\\,\\bar p_e",
         },
         {
           kind: "p",
-          text: "$f_e$ 是专家 $e$ 拿到的“分配槽位”比例（按 $N\\cdot k$ 归一化，所以 $\\sum_e f_e=1$），来自离散选择，**不可微**；$\\bar p_e$ 是平均路由概率，可微。路由完全均匀时 $f_e=\\bar p_e=1/E$，损失等于 1。本项目对每次 MoE 执行（层 × 轮）分别计算，再取平均，乘以系数 0.01 加到 LM 损失上。",
+          text: "$\\mathcal V$ 是非 PAD 的有效输入位置集合。$f_e$ 是有效位置的专家分配比例，来自离散选择。$\\bar p_e$ 对相同位置的路由概率取平均并保留梯度。均匀路由时 $f_e=\\bar p_e=1/E$，损失为 1。各次 MoE 损失取平均，再乘 0.01 加到 LM 损失。实际专家分发仍按全部 $B\\cdot N\\cdot k$ 个槽位计数。",
         },
         {
           kind: "drill",

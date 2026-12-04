@@ -54,10 +54,12 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
           </p>
           <p>
             分片 {study.shard.label} · 数据 SHA-256 <code>{study.shard.sha256}</code>。
+          </p>
+          <div>
             <a href={studyAsset(study.shard.file)} download>
               下载原始 V2 JSON
             </a>
-          </p>
+          </div>
         </Note>
       ) : (
         <Note tone={bundle.synthetic ? "warn" : "info"} title={bundle.synthetic ? "合成演示数据" : "外部未验证 · V2"}>
@@ -81,7 +83,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
         {" · "}
         {bundle.versions.scienceContract} · {bundle.versions.experimentProtocol} · {bundle.versions.evaluationProtocol}
       </p>
-      {study && <StudyOverview />}
+      {study && <StudyOverview inputs={study.inputs} />}
       {primary && (
         <section className="stack" aria-labelledby={`${identity}-primary`}>
           <h3 id={`${identity}-primary`}>主要预注册对照</h3>
@@ -97,7 +99,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
             Vartrack · FLOPs 匹配 · D_loop_moe − A_dense。对正式 Test 的 OOD hops 5、6、8 先按 hop 等权，再按训练 seed 配对。每 hop 分母
             128。
           </Note>
-          <PairResults result={primary} />
+          <PairResults label="主要对照 Seed 配对明细" result={primary} />
         </section>
       )}
       <ResearchTable
@@ -159,7 +161,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
               ))}
             </select>
           </div>
-          {selected && <PairResults result={selected} />}
+          {selected && <PairResults label="分层 Seed 配对明细" result={selected} />}
         </section>
       )}
       <section className="stack" aria-labelledby={`${identity}-strata`}>
@@ -222,8 +224,18 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
   );
 }
 
-function StudyOverview() {
+function StudyOverview({ inputs }: { inputs: LoadedStudy["inputs"] }) {
   const o = studyIndex.overview;
+  const pairs = Object.values(inputs.pairsByShard).flat();
+  const roles = {
+    primary: "主要有效配对",
+    "secondary descriptive": "次要有效配对",
+    "mechanism descriptive": "机制有效配对",
+  } as const;
+  const pairTotals = Object.entries(roles).map(([role, label]) => {
+    const registered = pairs.filter((pair) => pair.role === role);
+    return { k: label, v: `${registered.filter((pair) => pair.candidateBeforeRelease).length} / ${registered.length}` };
+  });
   return (
     <div className="stack">
       <h3>正式实验总览</h3>
@@ -240,6 +252,7 @@ function StudyOverview() {
           { k: "完整矩阵训练 FLOPs 估算", v: count(o.trainDenseMatmulEstimate) },
           { k: "理论三角训练 FLOPs 估算", v: count(o.trainIdealCausalMatmulEstimate) },
           { k: "正式 Test 生成记录", v: count(o.testTraces) },
+          ...pairTotals,
           { k: "最终资源账本", v: `${o.ledgerSeconds.toFixed(6)} s`, unit: `${o.ledgerEntries} 笔` },
         ]}
       />
@@ -252,7 +265,7 @@ function fractions(rows: EvaluationCounts[]) {
   return rows.length ? rows.map((row) => `${row.level} · ${row.successCount}/${row.sampleCount}`).join("；") : "缺失";
 }
 
-function PairResults({ result }: { result: ContrastResult }) {
+function PairResults({ label, result }: { label: string; result: ContrastResult }) {
   const { contrast, pairs } = result;
   return (
     <div className="stack">
@@ -265,7 +278,7 @@ function PairResults({ result }: { result: ContrastResult }) {
         ]}
       />
       <ResearchTable
-        label="Seed 配对明细"
+        label={label}
         caption="每列为严格生成的命中数/样本数。缺失或不匹配的终点不贡献配对差。"
         headers={["Seed", contrast.leftVariant, contrast.rightVariant, "差值（百分点）", "配对状态"]}
         rows={pairs.map((pair, i) => ({

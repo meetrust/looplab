@@ -140,6 +140,10 @@ test("配对拒绝缺 D、阻塞终点、重复、设备与分母冲突以及预
         ...variant,
         final: { ...variant.final!, evaluation: variant.final!.evaluation.map((r) => (r.level === 8 ? { ...r, sampleCount: 129 } : r)) },
       },
+      {
+        ...variant,
+        final: { ...variant.final!, evaluation: variant.final!.evaluation.map((r) => (r.level === 8 ? { ...r, successCount: NaN } : r)) },
+      },
       { ...variant, data: { ...variant.data, evalFingerprint: "a".repeat(64) } },
     ].map((replacement) => ({ ...bundle, runs: bundle.runs.map((run) => (run.id === target ? replacement : run)) })),
   ];
@@ -149,6 +153,24 @@ test("配对拒绝缺 D、阻塞终点、重复、设备与分母冲突以及预
     expect(row.pairs[0]).toMatchObject({ difference: null });
     expect(row.pairs[0]?.exclusionReasons.length).toBeGreaterThan(0);
   }
+});
+
+test("跨 Seed 汇总按配置、评估指纹和运行环境分组", () => {
+  const { bundle } = all.find((row) => row.shard.id === studyIndex.primaryShard)!;
+  const runs = bundle.runs.map((run) =>
+    run.variant !== "A_dense"
+      ? run
+      : run.seed === 0
+        ? { ...run, runtime: { ...run.runtime, dtype: "bfloat16" as const } }
+        : run.seed === 1
+          ? { ...run, data: { ...run.data, evalFingerprint: "a".repeat(64) } }
+          : run.seed === 2
+            ? { ...run, config: { ...run.config, f: run.config.f + 1 } }
+            : run,
+  );
+  const strata = summarizeStrata({ ...bundle, runs }, "test").filter((row) => row.variant === "A_dense" && row.level === 8);
+  expect(strata.map((row) => row.seeds.map((item) => item.seed))).toEqual([[0], [1], [2], [3, 4]]);
+  expect(strata.slice(0, 3).every((row) => row.sampleSD === null && row.sem === null)).toBe(true);
 });
 
 test("生产导入拒绝 Unicode 转义的重复键与文件边界外输入", () => {

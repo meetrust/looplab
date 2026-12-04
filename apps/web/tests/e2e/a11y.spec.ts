@@ -15,6 +15,15 @@ const PAGES = [
   "/references",
 ];
 
+test("页眉品牌链接的可访问名称包含可见标签", async ({ page }) => {
+  await open(page, "/");
+  const brand = page.getByRole("banner").locator(".brand");
+  const result = await new AxeBuilder({ page }).withRules(["label-content-name-mismatch"]).include("header .brand").analyze();
+  await test.info().attach("brand-axe", { body: JSON.stringify(result), contentType: "application/json" });
+  expect(result.violations).toEqual([]);
+  await expect(brand).toHaveAccessibleName("LOOPLAB 交互式 LLM 工程实验室");
+});
+
 for (const path of PAGES) {
   for (const theme of ["night", "day"] as const) {
     test(`axe 零违规：${path}（${theme}）`, async ({ page }) => {

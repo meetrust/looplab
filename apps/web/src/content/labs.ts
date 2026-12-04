@@ -98,9 +98,9 @@ export const LABS: LabMeta[] = [
     c: "l6",
     title: "Ablation Workbench",
     eyebrow: "ABLATION",
-    goal: "导入 Python 消融导出的 JSON，比较四类架构的损失、路由负载、门控分布与预算差异。",
+    goal: "查看正式研究、历史 smoke 或导入 Python V2，核对预算、评估、种子配对和路由数据。",
     formula: "\\Delta=(x-x_{\\text{ref}})/x_{\\text{ref}}",
-    python: "looplab ablate",
+    python: "looplab experiment-v2",
     lesson: "day7",
   },
 ];

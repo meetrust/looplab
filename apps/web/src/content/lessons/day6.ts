@@ -151,14 +151,14 @@ export const day6: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "完成 `python/exercises/day6_model.py`：用前几课自己写的模块组装 `LoopLM`，实现 `train_step`（含负载均衡项与梯度裁剪）、`save / load` 与 `generate`。V2 恢复沿用完整训练步数与调度，校验数据和配置，并恢复优化器、步号与 RNG。",
+          text: "完成 `python/exercises/day6_model.py`：用前几课自己写的模块组装 `LoopLM`，实现 `train_step`（含负载均衡项与梯度裁剪）、`save / load` 与 `generate`。练习检查保存后重建模型的 logits。CLI 的 V2 恢复还校验数据与完整训练计划，并恢复优化器、步号及 RNG。",
         },
         {
           kind: "code",
           lang: "bash",
-          title: "CPU smoke：训练、保存、生成",
+          title: "CPU smoke：暂停、按原计划恢复、生成",
           source: {
-            text: 'cd python\nuv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny\nuv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力" --max-new 60\n# 中断后继续：\nuv run looplab train --preset tiny --task corpus --steps 600 --out runs/tiny --resume runs/tiny/model.pt',
+            text: 'cd python\nuv run looplab train --preset tiny --task corpus --device cpu --steps 12 --batch-size 4 --stop-after 6 --out runs/lesson-day6\nuv run looplab train --preset tiny --task corpus --device cpu --steps 12 --batch-size 4 --resume runs/lesson-day6/model.pt --out runs/lesson-day6\nuv run looplab generate --checkpoint runs/lesson-day6/model.pt --prompt "注意力" --max-new 16',
           },
         },
         {
@@ -203,7 +203,7 @@ export const day6: Lesson = {
     { id: "count", text: "手算 8,396,034，并与 PyTorch 实际计数一致。" },
     { id: "budget", text: "区分总参数、激活参数、执行量、理论 KV Cache 与训练状态预算。当前生成逐步重算完整前缀。" },
     { id: "train", text: "训练循环、梯度裁剪与负载均衡项实现正确，损失下降。" },
-    { id: "ckpt", text: "checkpoint round-trip 后 logits 一致，恢复训练可确定性继续。" },
+    { id: "ckpt", text: "练习的 checkpoint round-trip 后 logits 一致。理解 CLI 恢复如何沿用原实验计划。" },
     { id: "gen", text: "实现带温度与 Top-K 的自回归生成。" },
   ],
   exercise: {

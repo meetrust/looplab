@@ -22,7 +22,7 @@ export const RUBRIC: { id: string; title: string; points: number; evidence: stri
     id: "analysis",
     title: "实验分析",
     points: 10,
-    evidence: "2×2 消融报告：写明预算匹配方式与误差、多种子方差、未见长度泛化，接受负结果。",
+    evidence: "2×2 消融报告含预算与误差、同种子配对和有效 n、Validation/Test 的难度分层及负结果。",
   },
 ];
 
@@ -44,7 +44,7 @@ export const CLOSED_BOOK: { id: string; task: string; check: string }[] = [
   {
     id: "cb2",
     task: "写出 TopKRouter.forward：返回 probs、indices、weights、counts 与 balance_loss。",
-    check: "与全专家参考实现的输出差小于 1e−6；counts 之和 = N·k。",
+    check: "与全专家参考实现的输出差小于 1e−6。练习输入的全部位置都有效，counts 之和 = N·k。",
   },
   {
     id: "cb3",
@@ -69,7 +69,7 @@ export const SELF_CHECK: { id: string; text: string }[] = [
   { id: "sc3", text: "我能说明增加循环轮数为什么不等价于增加独立权重，也不保证质量提升。" },
   { id: "sc4", text: "我能解释 β = 0 时状态为何不变，并指出本实现仍执行全部 T 轮。" },
   { id: "sc5", text: "我能说出本项目哪些是原始论文定义、哪些是教学简化、哪些是实现选择。" },
-  { id: "sc6", text: "我的消融报告包含多种子方差，并如实记录了没有测到的指标。" },
+  { id: "sc6", text: "我的消融报告列出配对差、样本 SD、SEM、有效 n 及缺失项。" },
 ];
 
 export const DEFENSE: { q: string; points: string[] }[] = [
@@ -78,7 +78,7 @@ export const DEFENSE: { q: string; points: string[] }[] = [
     points: [
       "参数只多 2 组门控 2(2d+1)",
       "Block 算量随 L_eff 增长，learned 投影也随 T 增长",
-      "理论缓存按每次 Block 执行各存一份 K 与 V 估算",
+      "理论缓存按每次 Block 执行各存一份 K 与 V 估算，当前生成重算上下文",
     ],
   },
   {
@@ -95,6 +95,6 @@ export const DEFENSE: { q: string; points: string[] }[] = [
   },
   {
     q: "你的 2×2 消融里，D 没有赢。你会怎么写结论？",
-    points: ["报告匹配方式与误差、种子方差", "区分 tiny 设置下的现象与一般结论", "负结果同样有价值"],
+    points: ["报告匹配方式与误差、种子差值和有效配对", "说明结论适用的任务、评估样本、训练预算与规模", "负结果同样有价值"],
   },
 ];

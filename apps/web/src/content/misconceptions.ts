@@ -134,9 +134,9 @@ export const MISCONCEPTIONS = {
     at: { lesson: "day4", stage: "math" },
   },
   "balance-norm-n": {
-    name: "负载统计 f 按 token 数 N 归一化",
-    why: "“每个专家分到多少 token”最自然的分母是 N。",
-    counter: "Top-2 时一共有 $N\\cdot k$ 个分发槽位；按 N 归一化，均匀路由的损失会变成 k 而不是 1。",
+    name: "辅助负载直接除以处理位置数",
+    why: "容易漏乘 k，或者把 PAD 也算进辅助损失。",
+    counter: "辅助负载分母为 $|\\mathcal V|\\cdot k$，概率均值也只用有效位置 $\\mathcal V$。实际专家处理量包含 PAD。",
     at: { lesson: "day4", stage: "math" },
   },
   "balance-loss": {
@@ -148,7 +148,7 @@ export const MISCONCEPTIONS = {
   "balance-constant": {
     name: "负载均衡损失恒为 1，或越集中越小",
     why: "均匀路由时它恰好是 1，像一个归一化后的常数；也容易把它当成“路由有多确定”的指标。",
-    counter: "它衡量的是不均匀：$E\\sum_e f_e\\bar p_e$ 在均匀时取最小值 1；$E=4$、全部路由到概率 0.7 的专家 1 时是 $4\\times 0.7=2.8$。",
+    counter: "它衡量的是不均匀：$E\\sum_e f_e\\bar p_e$ 在两项都均匀时等于 1；$E=4$、全部路由到概率 0.7 的专家 1 时是 $4\\times 0.7=2.8$。",
     at: { lesson: "day4", stage: "math" },
   },
   "loop-params-times-t": {
@@ -411,7 +411,7 @@ export const MISCONCEPTIONS = {
   overclaim: {
     name: "均值差一点就能说谁更好",
     why: "表格里的数字有高有低，排名看起来很明确。",
-    counter: "A 0.20 ± 0.04 与 D 0.22 ± 0.03：差异小于种子间的波动，只能说没有观察到可分辨的差异。",
+    counter: "两组各自的均值和标准差无法确定同种子差值的波动。先核对可比运行，再用配对差计算不确定性。",
     at: { lesson: "day7", stage: "math" },
   },
   "verify-first": {

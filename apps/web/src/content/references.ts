@@ -61,8 +61,8 @@ export const REFERENCES: Reference[] = [
     checked: CHECKED,
     use: "稀疏专家路由与负载均衡辅助损失",
     supports:
-      "Top-1 路由；专家输出乘以路由概率 p_i 使 router 可微；辅助损失 α·N·Σ f_i P_i（f_i 为分到专家 i 的 token 比例，不可微；P_i 为平均路由概率），均匀路由时取最小，α = 10⁻²（论文第 2.2 节）。",
-    ours: "本项目默认 Top-2 并在选择后重新归一化；f_e 按 N·k 个分配槽位归一化，使 Top-k 下 Σf_e = 1；可训练 Top-1 使用 raw 路由（保留原始概率）。",
+      "Top-1 路由；专家输出乘以路由概率 p_i 使 router 可微；辅助损失 α·N·Σ f_i P_i（f_i 为分到专家 i 的 token 比例，不可微；P_i 为平均路由概率），论文用它鼓励均匀路由，α = 10⁻²（论文第 2.2 节）。",
+    ours: "本项目默认 Top-2 并在选择后重新归一化；辅助 f_e 按有效位置数乘 k 归一化，实际分发包含 PAD；可训练 Top-1 使用 raw 路由（保留原始概率）。",
   },
   {
     id: "geiping2025",

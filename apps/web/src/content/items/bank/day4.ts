@@ -87,7 +87,7 @@ const balance: ChoiceItem = {
   level: 2,
   topic: "负载均衡损失",
   question:
-    "E = 4 个专家、Top-2 路由、N = 6 个 token，路由恰好均匀：每个专家分到 3 个槽位，平均路由概率都是 $1/4$。$L_{\\text{balance}} = E\\sum_e f_e\\,\\bar p_e$ 等于多少？",
+    "E = 4 个专家、Top-2 路由、N = 6 个有效位置，路由恰好均匀：每个专家分到 3 个槽位，平均路由概率都是 $1/4$。$L_{\\text{balance}} = E\\sum_e f_e\\,\\bar p_e$ 等于多少？",
   options: [
     { text: "1" },
     {
@@ -107,7 +107,7 @@ const balance: ChoiceItem = {
     },
   ],
   correct: 0,
-  hints: ["$f_e$ 的分母是全部槽位数 $N\\cdot k$。均匀时每个专家占几分之几？", "$f_e$ 与 $\\bar p_e$ 都等于 $1/E$，代入公式。"],
+  hints: ["$f_e$ 的分母是有效位置的槽位数 $N\\cdot k$。均匀时每个专家占几分之几？", "$f_e$ 与 $\\bar p_e$ 都等于 $1/E$，代入公式。"],
   explain:
     "一共 $N\\cdot k = 12$ 个槽位，均匀时每个专家 3 个，$f_e = 1/4$；$\\bar p_e = 1/4$。$L = 4\\times4\\times\\tfrac14\\times\\tfrac14 = 1$，这就是“均匀路由时损失为 1”的由来。",
 };
