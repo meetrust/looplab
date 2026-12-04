@@ -7,7 +7,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="LoopLab 学习总览">
+    <Link to="/" className="brand">
       <span className="brand-mark">LOOPLAB</span>
       <span className="brand-name">交互式 LLM 工程实验室</span>
     </Link>

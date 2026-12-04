@@ -9,7 +9,12 @@ export const RUBRIC: { id: string; title: string; points: number; evidence: stri
   },
   { id: "block", title: "现代 Block", points: 10, evidence: "RMSNorm、Pre-Norm 残差、SwiGLU、RoPE 实现正确并能解释作用。" },
   { id: "moe", title: "MoE 路由与分发", points: 15, evidence: "Top-K 路由、归一化权重、按 token 稀疏分发，与全专家参考实现数值一致。" },
-  { id: "balance", title: "负载均衡", points: 10, evidence: "写出 L_balance = E Σ f_e p̄_e 并说明 f 与 p̄ 的口径和可微性。" },
+  {
+    id: "balance",
+    title: "负载均衡",
+    points: 10,
+    evidence: "写出 L_balance = E Σ f_e p̄_e 并说明有效位置上的 f 与 p̄ 的口径和可微性，区分辅助统计与实际专家分发。",
+  },
   { id: "gate", title: "循环门控", points: 15, evidence: "实现逐轮独立门控 S_{r+1} = S_r + β_r(Ŝ − S_r)，固定 β = 0 / 1 的边界测试通过。" },
   { id: "shared", title: "共享梯度", points: 10, evidence: "证明共享参数的梯度等于各轮展开拷贝的梯度之和，并能解释 d(w³x)/dw = 3w²x。" },
   { id: "train", title: "训练与推理", points: 5, evidence: "训练循环、checkpoint 保存恢复、自回归生成都能跑通。" },
@@ -62,7 +67,7 @@ export const SELF_CHECK: { id: string; text: string }[] = [
   { id: "sc1", text: "我能解释为什么 Top-1 在选择后重新归一化时 router 得不到语言模型损失的梯度。" },
   { id: "sc2", text: "我能区分总参数、单次激活参数、执行参数量、注意力开销、理论 KV Cache 与训练状态。" },
   { id: "sc3", text: "我能说明增加循环轮数为什么不等价于增加独立权重，也不保证质量提升。" },
-  { id: "sc4", text: "我知道门控更新步长不是动态停止，也知道本项目的 T 是固定的。" },
+  { id: "sc4", text: "我能解释 β = 0 时状态为何不变，并指出本实现仍执行全部 T 轮。" },
   { id: "sc5", text: "我能说出本项目哪些是原始论文定义、哪些是教学简化、哪些是实现选择。" },
   { id: "sc6", text: "我的消融报告包含多种子方差，并如实记录了没有测到的指标。" },
 ];
@@ -86,7 +91,7 @@ export const DEFENSE: { q: string; points: string[] }[] = [
   },
   {
     q: "门控 β 固定为 0 和 1 时模型分别退化成什么？你的测试怎么覆盖这两个边界？",
-    points: ["β = 0：核心被跳过，S_T = S_0", "β = 1：核心直接迭代 T 次"],
+    points: ["β = 0 时 S_T = S_0，当前实现仍执行候选 Core", "β = 1：核心直接迭代 T 次"],
   },
   {
     q: "你的 2×2 消融里，D 没有赢。你会怎么写结论？",

@@ -1,8 +1,16 @@
 # 当前实现状态（2026-12-02）
 
+## PHASE 03-D 科研成果呈现与交验
+
+Workbench 支持冻结的 V2 正式研究、外部 V1/V2 导入和 V1 历史 smoke。候选沿用研发分支与 Draft PR #4，等待独立验收与后续合并审批。iOS Safari 真机与物理触屏为 PHASE 07 的公开上线门禁。 [交换与呈现 ADR](decisions/0009-research-workbench.md) · [研发路线图](roadmap.md)
+
+## PHASE 03-C 正式消融与内部验收
+
+主对话已关闭本子阶段，依据本机受控原件审计、独立回执、真实权重核验、独立复算及双语言校验。主对话对私有 Test 原文及逐例生成轨迹的访问范围有限。候选 `79a999a8dc26210b22b4324fe888fa3c20726f0a` 固定 90 条逻辑 Run，89 个第 300 步终点，1 个资源上限终止。唯一主要对照的预注册正向假设未获支持。 [研究来源](evidence/scientific-rigor/phase-03d/sources.md) · [03-C CI](https://github.com/meetrust/looplab/actions/runs/47165202614)
+
 ## PHASE 03-B 数据、评估与可复现训练
 
-独立研发候选，等待主对话验收。数据、生成、检查点与实验交换版本见 [ADR 0008](decisions/0008-experiment-protocol-v2.md)。真实 CPU smoke 用于验证流程与恢复等价性。03-C、03-D 与后续阶段继续冻结，生产部署与自动化运维后置至 PHASE 08。
+主对话独立验收通过。数据、生成、检查点与实验交换版本见 [ADR 0008](decisions/0008-experiment-protocol-v2.md)。真实 CPU smoke 用于验证流程与恢复等价性。
 
 ## PHASE 03-A 数学契约与计算预算
 

@@ -1,0 +1,135 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expectNoHorizontalScroll, open } from "./helpers";
+import { assertSurfaceGaps } from "./surface-gap";
+import catalog from "../../src/content/data/phase-03c-index.json";
+
+const legacy = readFileSync(resolve(import.meta.dirname, "../../src/content/data/ablation-vartrack-params.json"), "utf8");
+const fixtureDir = process.env.LOOPLAB_STUDY_FIXTURES ?? resolve(import.meta.dirname, "../../public/research/phase-03c");
+const fixture = "vartrack-flops-main-1.json";
+const quick = expect.configure({ timeout: 3500 });
+
+test("研究工作台列出唯一预注册主要对照及实际分子分母", async ({ page }) => {
+  await open(page, "/workbench");
+  await quick(page.getByRole("button", { name: "查看正式研究" })).toBeVisible();
+  await page.getByRole("button", { name: "查看正式研究" }).click();
+  const result = page.getByRole("region", { name: "主要预注册对照", exact: true });
+  await expect(result).toContainText("预注册正向假设未获支持");
+  await expect(result).toContainText("−1.354166667");
+  await expect(result).toContainText("7.521489757");
+  await expect(result).toContainText("3.363712478");
+  await expect(result).toContainText("5 / 5");
+  await expect(result).toContainText("106/128");
+  await expect(result).toContainText("77/128");
+  await result.scrollIntoViewIfNeeded();
+  await test.info().attach("primary-comparison", { body: await result.screenshot(), contentType: "image/png" });
+});
+
+test("真实 V2 原件经文件入口导入时标明外部未验证", async ({ page }) => {
+  await open(page, "/lab/ablation");
+  await page.getByLabel("导入 Python 导出的 JSON 文件").setInputFiles(resolve(fixtureDir, fixture));
+  await quick(page.getByText("外部未验证 · V2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("正式研究 · 03-C", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("columnheader", { name: "处理位置", exact: true })).toBeVisible();
+  await assertSurfaceGaps(page, { stateId: "research-v2-external", required: [".research-table"] }, test.info());
+});
+
+test("V1 单 seed 的样本 SD 未定义，外部来源不借用历史档案的认证", async ({ page }) => {
+  await open(page, "/lab/ablation");
+  const parsed = JSON.parse(legacy);
+  const text = JSON.stringify({ ...parsed, runs: parsed.runs.slice(0, 1) });
+  await page.getByLabel("或粘贴 JSON 文本").fill(text);
+  await page.getByRole("button", { name: "校验并导入粘贴的 JSON" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await quick(page.getByText("外部未验证 · V1 legacy", { exact: true })).toBeVisible();
+  await expect(page.getByText(/每组实际处理 460,800 个位置/)).toHaveCount(0);
+  await expect(page.getByText(/± 0\.0/)).toHaveCount(0);
+  await expect(page.locator("caption", { hasText: /V1 teacher-forced exact match/ })).toBeVisible();
+});
+
+test("重复 JSON 键报错并保留此前成功导入的 V1", async ({ page }) => {
+  await open(page, "/lab/ablation");
+  await page.getByRole("button", { name: /载入仓库内置/ }).click();
+  const table = page.getByRole("table", { name: "运行汇总表", exact: true });
+  await expect(table.getByRole("row")).toHaveCount(9);
+  const invalid = legacy.replace(/"schemaVersion"\s*:/, '"schemaVersion": 1, "schemaVersion":');
+  expect(invalid).not.toBe(legacy);
+  await page.getByLabel("或粘贴 JSON 文本").fill(invalid);
+  await page.getByRole("button", { name: "校验并导入粘贴的 JSON" }).click();
+  await quick(page.getByRole("alert")).toContainText(/duplicate JSON key|重复 JSON 键/);
+  await expect(table.getByRole("row")).toHaveCount(9);
+  await assertSurfaceGaps(page, { stateId: "research-invalid-preserves-legacy", required: ['.err[role="alert"]'] }, test.info());
+});
+
+test("页眉品牌可访问名称包含可见标签，且通过 label-in-name", async ({ page }) => {
+  await open(page, "/workbench");
+  const result = await new AxeBuilder({ page }).include(".brand").withRules(["label-in-name"]).analyze();
+  expect(result.violations.map(({ id }) => id)).toEqual([]);
+  await quick(page.locator("a.brand")).toHaveAccessibleName(/LOOPLAB.*交互式 LLM 工程实验室/i);
+});
+
+for (const theme of ["night", "day"] as const) {
+  for (const shard of catalog.shards) {
+    test(`正式研究 ${shard.id} · ${theme} · 按需读取并保留实际状态`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem("looplab:theme", value), theme);
+      const requested = new Set<string>();
+      page.on("request", (req) => {
+        const name = new URL(req.url()).pathname.split("/").at(-1) ?? "";
+        if (catalog.shards.some((entry) => entry.file === name)) requested.add(name);
+      });
+      const errors = await open(page, "/workbench");
+      expect([...requested]).toEqual([]);
+      const view = page.getByLabel("正式研究分片");
+      await view.selectOption(shard.id);
+      await page.getByRole("button", { name: "查看正式研究" }).click();
+      await expect(page.getByText("正式研究 · 03-C", { exact: true })).toBeVisible();
+      expect([...requested]).toEqual([shard.file]);
+      await expect(page.locator("a", { hasText: "下载原始 V2 JSON" })).toHaveAttribute("href", new RegExp(shard.file + "$"));
+      await expect(page.locator("code", { hasText: shard.sha256 })).toHaveCount(1);
+      const table = page.getByRole("table", { name: "模型配置与实际预算", exact: true });
+      const data = JSON.parse(readFileSync(resolve(fixtureDir, shard.file), "utf8"));
+      await expect(table.getByRole("row")).toHaveCount(data.runs.length + 1);
+      if (shard.id === "parens-data-main-1") {
+        await expect(page.getByText("部分结果", { exact: true })).toBeVisible();
+        const selector = page.getByLabel("查看 Run");
+        await selector.selectOption("parens-data-A_dense-s2");
+        await expect(page.getByText("失败 · 计划终点缺失")).toBeVisible();
+        await expect(page.getByText("Test 生成评估未测。")).toBeVisible();
+        const comparisons = page.getByLabel("对照与分层");
+        await comparisons.selectOption({ label: "D_loop_moe − A_dense · level-14-easy" });
+        await expect(page.getByRole("table", { name: "Seed 配对明细" })).toContainText("step-300 endpoint missing");
+        await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
+        await expect(page.getByText("768/1024", { exact: true })).toBeVisible();
+      }
+      if (shard.id === "vartrack-data-controls-1") {
+        const comparisons = page.getByLabel("对照与分层");
+        await comparisons.selectOption({ label: "D_fixed − depth_matched_moe · OOD-equal-hop" });
+        await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
+      }
+      if (shard.id === "add-data-main-1") {
+        await page.getByLabel("对照与分层").selectOption({ label: "D_loop_moe − A_dense · multicharacter" });
+        await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
+      }
+      if (shard.id === catalog.primaryShard) {
+        const result = page.getByRole("region", { name: "主要预注册对照", exact: true });
+        await expect(result).toContainText("预注册正向假设未获支持");
+        await expect(result).toContainText("−1.354166667");
+        await expect(page.getByText("896/896", { exact: true }).first()).toBeVisible();
+        const axe = await new AxeBuilder({ page })
+          .include(".lab")
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
+          .exclude(".katex-html")
+          .analyze();
+        expect(axe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((node) => node.target) }))).toEqual([]);
+        await result.scrollIntoViewIfNeeded();
+        await test.info().attach(`research-primary-${theme}`, { body: await result.screenshot(), contentType: "image/png" });
+      }
+      await expectNoHorizontalScroll(page);
+      await assertSurfaceGaps(page, { stateId: `research-${shard.id}-${theme}`, required: [".research-table"] }, test.info());
+      expect(errors).toEqual([]);
+    });
+  }
+}

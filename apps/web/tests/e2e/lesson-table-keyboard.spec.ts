@@ -73,6 +73,22 @@ for (const day of ["day1", "day2", "day3", "day4"]) {
         await expect(table).toHaveCount(1);
         await tabToTable(page, table);
         await expect(table).toBeFocused();
+        await test.info().attach("focused-table-geometry", {
+          body: JSON.stringify(
+            await table.evaluate((node) => {
+              const rect = node.getBoundingClientRect();
+              return {
+                label: node.getAttribute("aria-label"),
+                top: rect.top,
+                bottom: rect.bottom,
+                viewHeight: innerHeight,
+                scrollY,
+                focused: node === document.activeElement,
+              };
+            }),
+          ),
+          contentType: "application/json",
+        });
         await expect(table).toBeInViewport();
         await expect(table).toHaveCSS("overflow-x", "auto");
 

@@ -1,0 +1,1159 @@
+{
+  "parens": [
+    {
+      "countOnly": 768,
+      "key": [
+        "all"
+      ],
+      "sampleCount": 1024
+    },
+    {
+      "countOnly": 512,
+      "key": [
+        "difficulty",
+        "easy"
+      ],
+      "sampleCount": 512
+    },
+    {
+      "countOnly": 256,
+      "key": [
+        "difficulty",
+        "hard"
+      ],
+      "sampleCount": 512
+    },
+    {
+      "countOnly": 128,
+      "key": [
+        "joint",
+        14,
+        "easy"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 64,
+      "key": [
+        "joint",
+        14,
+        "hard"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 128,
+      "key": [
+        "joint",
+        16,
+        "easy"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 64,
+      "key": [
+        "joint",
+        16,
+        "hard"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 128,
+      "key": [
+        "joint",
+        20,
+        "easy"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 64,
+      "key": [
+        "joint",
+        20,
+        "hard"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 128,
+      "key": [
+        "joint",
+        24,
+        "easy"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 64,
+      "key": [
+        "joint",
+        24,
+        "hard"
+      ],
+      "sampleCount": 128
+    },
+    {
+      "countOnly": 192,
+      "key": [
+        "length",
+        14
+      ],
+      "sampleCount": 256
+    },
+    {
+      "countOnly": 192,
+      "key": [
+        "length",
+        16
+      ],
+      "sampleCount": 256
+    },
+    {
+      "countOnly": 192,
+      "key": [
+        "length",
+        20
+      ],
+      "sampleCount": 256
+    },
+    {
+      "countOnly": 192,
+      "key": [
+        "length",
+        24
+      ],
+      "sampleCount": 256
+    }
+  ],
+  "vartrack": [
+    {
+      "firstNumeric": 743,
+      "key": [
+        "all"
+      ],
+      "referencedRoot": 896,
+      "sampleCount": 896
+    },
+    {
+      "firstNumeric": 651,
+      "key": [
+        "distractorMatchesAnswer",
+        false
+      ],
+      "referencedRoot": 804,
+      "sampleCount": 804
+    },
+    {
+      "firstNumeric": 92,
+      "key": [
+        "distractorMatchesAnswer",
+        true
+      ],
+      "referencedRoot": 92,
+      "sampleCount": 92
+    },
+    {
+      "firstNumeric": 19,
+      "key": [
+        "distractorPositionZeroBased",
+        0
+      ],
+      "referencedRoot": 172,
+      "sampleCount": 172
+    },
+    {
+      "firstNumeric": 162,
+      "key": [
+        "distractorPositionZeroBased",
+        1
+      ],
+      "referencedRoot": 162,
+      "sampleCount": 162
+    },
+    {
+      "firstNumeric": 172,
+      "key": [
+        "distractorPositionZeroBased",
+        2
+      ],
+      "referencedRoot": 172,
+      "sampleCount": 172
+    },
+    {
+      "firstNumeric": 120,
+      "key": [
+        "distractorPositionZeroBased",
+        3
+      ],
+      "referencedRoot": 120,
+      "sampleCount": 120
+    },
+    {
+      "firstNumeric": 96,
+      "key": [
+        "distractorPositionZeroBased",
+        4
+      ],
+      "referencedRoot": 96,
+      "sampleCount": 96
+    },
+    {
+      "firstNumeric": 63,
+      "key": [
+        "distractorPositionZeroBased",
+        5
+      ],
+      "referencedRoot": 63,
+      "sampleCount": 63
+    },
+    {
+      "firstNumeric": 54,
+      "key": [
+        "distractorPositionZeroBased",
+        6
+      ],
+      "referencedRoot": 54,
+      "sampleCount": 54
+    },
+    {
+      "firstNumeric": 27,
+      "key": [
+        "distractorPositionZeroBased",
+        7
+      ],
+      "referencedRoot": 27,
+      "sampleCount": 27
+    },
+    {
+      "firstNumeric": 16,
+      "key": [
+        "distractorPositionZeroBased",
+        8
+      ],
+      "referencedRoot": 16,
+      "sampleCount": 16
+    },
+    {
+      "firstNumeric": 14,
+      "key": [
+        "distractorPositionZeroBased",
+        9
+      ],
+      "referencedRoot": 14,
+      "sampleCount": 14
+    },
+    {
+      "firstNumeric": 84,
+      "key": [
+        "hop",
+        1
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 104,
+      "key": [
+        "hop",
+        2
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 103,
+      "key": [
+        "hop",
+        3
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 110,
+      "key": [
+        "hop",
+        4
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 110,
+      "key": [
+        "hop",
+        5
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 116,
+      "key": [
+        "hop",
+        6
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 116,
+      "key": [
+        "hop",
+        8
+      ],
+      "referencedRoot": 128,
+      "sampleCount": 128
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        1,
+        0,
+        false
+      ],
+      "referencedRoot": 44,
+      "sampleCount": 44
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        1,
+        0,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 31,
+      "key": [
+        "joint",
+        1,
+        1,
+        false
+      ],
+      "referencedRoot": 31,
+      "sampleCount": 31
+    },
+    {
+      "firstNumeric": 4,
+      "key": [
+        "joint",
+        1,
+        1,
+        true
+      ],
+      "referencedRoot": 4,
+      "sampleCount": 4
+    },
+    {
+      "firstNumeric": 40,
+      "key": [
+        "joint",
+        1,
+        2,
+        false
+      ],
+      "referencedRoot": 40,
+      "sampleCount": 40
+    },
+    {
+      "firstNumeric": 6,
+      "key": [
+        "joint",
+        1,
+        2,
+        true
+      ],
+      "referencedRoot": 6,
+      "sampleCount": 6
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        2,
+        0,
+        false
+      ],
+      "referencedRoot": 24,
+      "sampleCount": 24
+    },
+    {
+      "firstNumeric": 8,
+      "key": [
+        "joint",
+        2,
+        0,
+        true
+      ],
+      "referencedRoot": 8,
+      "sampleCount": 8
+    },
+    {
+      "firstNumeric": 25,
+      "key": [
+        "joint",
+        2,
+        1,
+        false
+      ],
+      "referencedRoot": 25,
+      "sampleCount": 25
+    },
+    {
+      "firstNumeric": 4,
+      "key": [
+        "joint",
+        2,
+        1,
+        true
+      ],
+      "referencedRoot": 4,
+      "sampleCount": 4
+    },
+    {
+      "firstNumeric": 29,
+      "key": [
+        "joint",
+        2,
+        2,
+        false
+      ],
+      "referencedRoot": 29,
+      "sampleCount": 29
+    },
+    {
+      "firstNumeric": 4,
+      "key": [
+        "joint",
+        2,
+        2,
+        true
+      ],
+      "referencedRoot": 4,
+      "sampleCount": 4
+    },
+    {
+      "firstNumeric": 29,
+      "key": [
+        "joint",
+        2,
+        3,
+        false
+      ],
+      "referencedRoot": 29,
+      "sampleCount": 29
+    },
+    {
+      "firstNumeric": 5,
+      "key": [
+        "joint",
+        2,
+        3,
+        true
+      ],
+      "referencedRoot": 5,
+      "sampleCount": 5
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        3,
+        0,
+        false
+      ],
+      "referencedRoot": 25,
+      "sampleCount": 25
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        3,
+        0,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 23,
+      "key": [
+        "joint",
+        3,
+        1,
+        false
+      ],
+      "referencedRoot": 23,
+      "sampleCount": 23
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        3,
+        1,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 22,
+      "key": [
+        "joint",
+        3,
+        2,
+        false
+      ],
+      "referencedRoot": 22,
+      "sampleCount": 22
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        3,
+        2,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 21,
+      "key": [
+        "joint",
+        3,
+        3,
+        false
+      ],
+      "referencedRoot": 21,
+      "sampleCount": 21
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        3,
+        3,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 26,
+      "key": [
+        "joint",
+        3,
+        4,
+        false
+      ],
+      "referencedRoot": 26,
+      "sampleCount": 26
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        3,
+        4,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        4,
+        0,
+        false
+      ],
+      "referencedRoot": 18,
+      "sampleCount": 18
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        4,
+        0,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 21,
+      "key": [
+        "joint",
+        4,
+        1,
+        false
+      ],
+      "referencedRoot": 21,
+      "sampleCount": 21
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        4,
+        1,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 18,
+      "key": [
+        "joint",
+        4,
+        2,
+        false
+      ],
+      "referencedRoot": 18,
+      "sampleCount": 18
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        4,
+        2,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 19,
+      "key": [
+        "joint",
+        4,
+        3,
+        false
+      ],
+      "referencedRoot": 19,
+      "sampleCount": 19
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        4,
+        3,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 22,
+      "key": [
+        "joint",
+        4,
+        4,
+        false
+      ],
+      "referencedRoot": 22,
+      "sampleCount": 22
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        4,
+        4,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 15,
+      "key": [
+        "joint",
+        4,
+        5,
+        false
+      ],
+      "referencedRoot": 15,
+      "sampleCount": 15
+    },
+    {
+      "firstNumeric": 5,
+      "key": [
+        "joint",
+        4,
+        5,
+        true
+      ],
+      "referencedRoot": 5,
+      "sampleCount": 5
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        5,
+        0,
+        false
+      ],
+      "referencedRoot": 18,
+      "sampleCount": 18
+    },
+    {
+      "firstNumeric": 14,
+      "key": [
+        "joint",
+        5,
+        1,
+        false
+      ],
+      "referencedRoot": 14,
+      "sampleCount": 14
+    },
+    {
+      "firstNumeric": 12,
+      "key": [
+        "joint",
+        5,
+        2,
+        false
+      ],
+      "referencedRoot": 12,
+      "sampleCount": 12
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        5,
+        2,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 17,
+      "key": [
+        "joint",
+        5,
+        3,
+        false
+      ],
+      "referencedRoot": 17,
+      "sampleCount": 17
+    },
+    {
+      "firstNumeric": 18,
+      "key": [
+        "joint",
+        5,
+        4,
+        false
+      ],
+      "referencedRoot": 18,
+      "sampleCount": 18
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        5,
+        4,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 21,
+      "key": [
+        "joint",
+        5,
+        5,
+        false
+      ],
+      "referencedRoot": 21,
+      "sampleCount": 21
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        5,
+        5,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 19,
+      "key": [
+        "joint",
+        5,
+        6,
+        false
+      ],
+      "referencedRoot": 19,
+      "sampleCount": 19
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        5,
+        6,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        6,
+        0,
+        false
+      ],
+      "referencedRoot": 12,
+      "sampleCount": 12
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        6,
+        0,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 16,
+      "key": [
+        "joint",
+        6,
+        1,
+        false
+      ],
+      "referencedRoot": 16,
+      "sampleCount": 16
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        6,
+        1,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 15,
+      "key": [
+        "joint",
+        6,
+        2,
+        false
+      ],
+      "referencedRoot": 15,
+      "sampleCount": 15
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        6,
+        2,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 8,
+      "key": [
+        "joint",
+        6,
+        3,
+        false
+      ],
+      "referencedRoot": 8,
+      "sampleCount": 8
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        6,
+        3,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 17,
+      "key": [
+        "joint",
+        6,
+        4,
+        false
+      ],
+      "referencedRoot": 17,
+      "sampleCount": 17
+    },
+    {
+      "firstNumeric": 15,
+      "key": [
+        "joint",
+        6,
+        5,
+        false
+      ],
+      "referencedRoot": 15,
+      "sampleCount": 15
+    },
+    {
+      "firstNumeric": 19,
+      "key": [
+        "joint",
+        6,
+        6,
+        false
+      ],
+      "referencedRoot": 19,
+      "sampleCount": 19
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        6,
+        6,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 18,
+      "key": [
+        "joint",
+        6,
+        7,
+        false
+      ],
+      "referencedRoot": 18,
+      "sampleCount": 18
+    },
+    {
+      "firstNumeric": 0,
+      "key": [
+        "joint",
+        8,
+        0,
+        false
+      ],
+      "referencedRoot": 12,
+      "sampleCount": 12
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        8,
+        0,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 17,
+      "key": [
+        "joint",
+        8,
+        1,
+        false
+      ],
+      "referencedRoot": 17,
+      "sampleCount": 17
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        8,
+        1,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 14,
+      "key": [
+        "joint",
+        8,
+        2,
+        false
+      ],
+      "referencedRoot": 14,
+      "sampleCount": 14
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        8,
+        2,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 14,
+      "key": [
+        "joint",
+        8,
+        3,
+        false
+      ],
+      "referencedRoot": 14,
+      "sampleCount": 14
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        8,
+        3,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 5,
+      "key": [
+        "joint",
+        8,
+        4,
+        false
+      ],
+      "referencedRoot": 5,
+      "sampleCount": 5
+    },
+    {
+      "firstNumeric": 1,
+      "key": [
+        "joint",
+        8,
+        4,
+        true
+      ],
+      "referencedRoot": 1,
+      "sampleCount": 1
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        8,
+        5,
+        false
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 2,
+      "key": [
+        "joint",
+        8,
+        5,
+        true
+      ],
+      "referencedRoot": 2,
+      "sampleCount": 2
+    },
+    {
+      "firstNumeric": 13,
+      "key": [
+        "joint",
+        8,
+        6,
+        false
+      ],
+      "referencedRoot": 13,
+      "sampleCount": 13
+    },
+    {
+      "firstNumeric": 6,
+      "key": [
+        "joint",
+        8,
+        7,
+        false
+      ],
+      "referencedRoot": 6,
+      "sampleCount": 6
+    },
+    {
+      "firstNumeric": 3,
+      "key": [
+        "joint",
+        8,
+        7,
+        true
+      ],
+      "referencedRoot": 3,
+      "sampleCount": 3
+    },
+    {
+      "firstNumeric": 16,
+      "key": [
+        "joint",
+        8,
+        8,
+        false
+      ],
+      "referencedRoot": 16,
+      "sampleCount": 16
+    },
+    {
+      "firstNumeric": 14,
+      "key": [
+        "joint",
+        8,
+        9,
+        false
+      ],
+      "referencedRoot": 14,
+      "sampleCount": 14
+    }
+  ]
+}

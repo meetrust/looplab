@@ -220,10 +220,10 @@ for (const theme of ["night", "day"] as const) {
           mimeType: "application/json",
           buffer: Buffer.from(JSON.stringify(fixture)),
         });
-        await expect(ablation.getByText("真实运行，但规模很小")).toBeVisible();
+        await expect(ablation.getByText("外部未验证 · V1 legacy")).toBeVisible();
         await expect(ablation.getByText(/本地文件：looplab-real-ablation.json/)).toBeVisible();
         await expect(ablation.getByText("历史预算口径（legacy）")).toBeVisible();
-        await expect(ablation.getByText(/每组实际处理 460,800 个位置/)).toBeVisible();
+        await expect(ablation.getByText(/每组实际处理 460,800 个位置/)).toHaveCount(0);
         await expect(ablation.getByRole("columnheader", { name: "监督位置" })).toBeVisible();
         await expect(ablation.locator("table", { hasText: "执行参数 / token" }).locator("tbody tr")).toHaveCount(8);
         await expect(alert).toHaveCount(0);

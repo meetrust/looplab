@@ -3,8 +3,8 @@
 Decoder-only MoE + Loop Transformer 的教学级 PyTorch 工程：训练、推理、评估与消融。CPU 可运行；检测到 CUDA / MPS 时自动使用（`--device auto`）。
 
 ```bash
-uv sync
-uv run pytest                                     # 34 个参考实现测试
+uv sync --locked
+uv run pytest                                     # 参考实现回归
 LOOPLAB_TARGET=solutions uv run pytest exercises  # 参考答案通过练习测试
 uv run looplab params --preset reference          # formula = actual = 8,396,034
 ```
@@ -35,4 +35,4 @@ uv run looplab experiment-v2 --experiment-id phase-03b-cpu-smoke \
   --batch-size 4 --seeds 3 --interrupt-after 6 --device cpu --threads 1 --out /tmp/looplab-03b
 ```
 
-`looplab train --steps` 固定完整计划。`--stop-after` 写 checkpoint 并暂停于绝对步，`--resume` 沿用同一计划和数据身份。`looplab ablate` 输出 V1 历史过渡记录。详见 [V2 数据与评估定义](../docs/decisions/0008-experiment-protocol-v2.md)。
+`looplab train --steps` 固定完整计划。`--stop-after` 写 checkpoint 并暂停于绝对步，`--resume` 沿用同一计划和数据身份。`looplab ablate` 输出 V1 历史过渡记录。将 V2 的 `experiment-v2.json` 导入 Workbench，文件显示为外部未验证。详见 [V2 数据与评估定义](../docs/decisions/0008-experiment-protocol-v2.md)。

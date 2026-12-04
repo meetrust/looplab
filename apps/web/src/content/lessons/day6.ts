@@ -48,7 +48,7 @@ export const day6: Lesson = {
         },
         {
           kind: "p",
-          text: "四个独立 Block（Prelude 1、Core 2、Coda 1）都是 MoE；Core 的两个 Block 每轮复用，所以有 $1+2\\cdot2+1=6$ 次 Block 执行、6 次 MoE 执行。负载均衡损失对这 6 次执行取平均。注意区分：",
+          text: "四个独立 Block（Prelude 1、Core 2、Coda 1）都是 MoE；Core 的两个 Block 每轮复用，所以有 $1+2\\cdot2+1=6$ 次 Block 执行、6 次 MoE 执行。负载均衡损失在每次执行内使用有效位置，再对这 6 次执行取平均。专家仍处理 PAD。注意区分：",
         },
         {
           kind: "table",
@@ -151,7 +151,7 @@ export const day6: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "完成 `python/exercises/day6_model.py`：用前几课自己写的模块组装 `LoopLM`，实现 `train_step`（含负载均衡项与梯度裁剪）、`save / load` 与 `generate`。",
+          text: "完成 `python/exercises/day6_model.py`：用前几课自己写的模块组装 `LoopLM`，实现 `train_step`（含负载均衡项与梯度裁剪）、`save / load` 与 `generate`。V2 恢复沿用完整训练步数与调度，校验数据和配置，并恢复优化器、步号与 RNG。",
         },
         {
           kind: "code",
@@ -201,7 +201,7 @@ export const day6: Lesson = {
   ],
   criteria: [
     { id: "count", text: "手算 8,396,034，并与 PyTorch 实际计数一致。" },
-    { id: "budget", text: "区分总参数、激活参数、执行量、KV Cache 与训练显存。" },
+    { id: "budget", text: "区分总参数、激活参数、执行量、理论 KV Cache 与训练状态预算。当前生成逐步重算完整前缀。" },
     { id: "train", text: "训练循环、梯度裁剪与负载均衡项实现正确，损失下降。" },
     { id: "ckpt", text: "checkpoint round-trip 后 logits 一致，恢复训练可确定性继续。" },
     { id: "gen", text: "实现带温度与 Top-K 的自回归生成。" },

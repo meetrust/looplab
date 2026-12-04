@@ -21,7 +21,7 @@ const betaBounds: ChoiceItem = {
   correct: 2,
   hints: ["把 $\\beta = 0$ 代入更新公式。", "每一轮之后状态变了吗？"],
   explain:
-    "$\\beta = 0$ 时 $S_{r+1} = S_r$，T 轮之后仍是 $S_0$；$\\beta = 1$ 时 $S_{r+1} = R_\\theta(S_r)$，退化为直接迭代。Loop Lab 的“边界 β = 0 / 1”按钮验证的就是这两种情况。",
+    "$\\beta = 0$ 时 $S_{r+1} = S_r$，T 轮之后仍是 $S_0$；$\\beta = 1$ 时 $S_{r+1} = R_\\theta(S_r)$，退化为直接迭代。Loop Lab 验证这两种状态更新。β = 0 时当前 PyTorch 实现仍计算候选 Core。",
 };
 
 const betaShape: ShapeItem = {

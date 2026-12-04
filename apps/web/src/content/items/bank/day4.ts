@@ -24,7 +24,7 @@ const differentiable: ChoiceItem = {
   correct: 0,
   hints: ["哪一项来自 Top-K 这个离散选择？", "Softmax 概率的平均对 logits 可微吗？"],
   explain:
-    "$f_e$ 数的是 Top-K 选中了几次，是离散计数，不可微；$\\bar p_e$ 是 Softmax 概率的平均，可微。两者相乘后，梯度只经由 $\\bar p_e$ 回到 router，$f_e$ 起“加权”作用：负载越重的专家，概率被压得越多。",
+    "$f_e$ 数的是有效位置上的 Top-K 槽位，是离散计数，不可微；$\\bar p_e$ 是 Softmax 概率的平均，可微。两者相乘后，梯度只经由 $\\bar p_e$ 回到 router，$f_e$ 起“加权”作用：负载越重的专家，概率被压得越多。",
 };
 
 const probsShape: ShapeItem = {

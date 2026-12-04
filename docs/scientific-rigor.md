@@ -3,11 +3,11 @@
 | 子阶段 | 交付范围 | 状态 |
 |---|---|---|
 | 03-A | 参数、执行深度、矩阵乘法估算、路由、训练计数及产品表述 | 已由主对话独立验收 |
-| 03-B | 数据划分、评估、可复现训练及 V2 实验交换 | 候选，待主对话独立验收 |
-| 03-C | 预注册的公平比较、参考规模和正式消融 | 冻结 |
-| 03-D | V2 Workbench 呈现、结果可比性与全阶段工程验收 | 冻结 |
+| 03-B | 数据划分、评估、可复现训练及 V2 实验交换 | 主对话独立验收通过 |
+| 03-C | 预注册的公平比较、参考规模和正式消融 | 主对话在接受受控原件审计和独立回执后关闭 |
+| 03-D | V2 Workbench 呈现、结果可比性与全阶段工程验收 | 固定候选交验，等待主对话验收 |
 
-[科学数学契约](decisions/0007-science-contract-v2.md) · [实验方法及八条历史记录口径](experiments.md) · [研发状态](status.md)
+[科学数学契约](decisions/0007-science-contract-v2.md) · [实验方法](experiments.md) · [正式数据来源锁](evidence/scientific-rigor/phase-03d/sources.md) · [研发状态](status.md) · [路线图](roadmap.md)
 
 03-A 的 Red 基准为 LoopLab `9f476d98c128ecd30c2f3785124404f7458c6989`，Git Tree 为 `67f6310dd6bb10fe80748f027fc0cfd06d7768f5`。原件 [独立 Oracle](../fixtures/science-contract-oracles.json) 的 SHA-256 为 `397f0cd481d4d1ce5ee000abe99b138fc9c3444a933051eb2875b0e593b70539`。其中 03-A 测试使用 O-01 至 O-07、O-09 与 O-13 的适用部分。旧 float64 fixture 与历史实验文件按原字节复验。历史预检中的验证损失批均值、任务 split、括号捷径和调度恢复观察仍可由 Oracle 原件复核。
 

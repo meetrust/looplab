@@ -1,6 +1,6 @@
 # 0007 · science-contract-v2 数学与计算预算
 
-- 状态：PHASE 03-A 候选，待独立验收。
+- 状态：PHASE 03-A 已由主对话独立验收。
 - 继承 [ADR 0004](0004-math-contract.md) 的张量、RoPE、RMSNorm、SwiGLU、因果与精度约定。旧 ADR 保留历史公式。
 
 ## 参数与执行深度
@@ -39,4 +39,4 @@ Softmax 后严格按概率降序，精确平局依专家 ID 升序。靠近的�
 
 吞吐以相同训练计时范围内的 processed 或 supervised 位置除以 `trainDurationSec`，分母不可用时为 null。训练段和全调用范围的 `runWallSec`、历史字段及过渡导出见 [实验方法](../experiments.md)。训练计数支持不同实际 shape。恢复证据只核对 A 阶段的预算账本连续性，数据身份、调度与可复现训练协议由 B 阶段跟进。
 
-[阶段索引、冻结 Oracle 和复跑入口](../scientific-rigor.md)
+[阶段索引、冻结 Oracle 与独立复跑入口](../scientific-rigor.md)

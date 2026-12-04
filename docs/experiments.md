@@ -1,6 +1,14 @@
 # 实验方法与已完成的运行
 
-## PHASE 03-B V2 运行入口
+## PHASE 03-C 正式研究
+
+模型工作台可按需读取六个冻结 V2 分片。唯一主要对照为 Vartrack FLOPs-matched 的 D_loop_moe − A_dense，先对正式 Test OOD hops 5、6、8 的严格生成 EM 等权汇总，每 hop 128 个样本，再按 seed 配对。有效 n 为 5/5，均值 −1.354166667、样本 SD 7.521489757、SEM 3.363712478，单位为百分点。预注册正向假设未获支持。次要与机制有效配对分别为 57/58 与 6/6。
+
+90 个逻辑 Run 中有 89 个第 300 步有效终点。第 81 条资源上限终止，保留第 150 步 checkpoint，从最终 EM 和完整配对排除。六份分片共 93 个成员，其中 3 条 D 参照跨分片复用。Vartrack 两项正式 Test 规则基线分别为 743/896 与 896/896，Parens 计数基线为 768/1024。数字根规则展示了 Vartrack 当前任务的捷径。结论范围以预注册合成任务和具体训练设置为准。
+
+内部验收基于受控原件审计和独立回执。主对话对私有 Test 原文及逐例生成轨迹的访问范围有限。 [来源与复算入口](evidence/scientific-rigor/phase-03d/sources.md) · [研究协议](phase-03c-training-protocol.md)
+
+## 本地 V2 smoke 与独立导入
 
 `looplab experiment-v2` 写出四架构 V2 数据、manifest、生成轨迹与训练证据。见[协议与指标定义](decisions/0008-experiment-protocol-v2.md)及[预注册模板](phase-03c-preregistration.md)。`looplab ablate` 是 V1 历史过渡入口。
 
@@ -13,9 +21,9 @@
 | C · Loop Dense | 稠密 SwiGLU | Prelude 1 · Core 2 × T 2 · Coda 1 | 逐轮可训练 |
 | D · Loop-MoE | Top-2 MoE（E = 4） | Prelude 1 · Core 2 × T 2 · Coda 1 | 逐轮可训练 |
 
-- 三种预算匹配（`looplab ablate --match data|params|flops`）：以 D 为参照，只调整其余各组的中间维度 f（步长 8）。当前 FLOPs 匹配基于 `dense-matmul-v2` 和本合成数据入口的实际固定张量长度，报告相对误差 $(x-x_{ref})/x_{ref}$。同参数、同 FLOPs、同数据不能同时严格相等。
+- 三种预算匹配（`looplab experiment-v2 --match data|params|flops`）：以 D 为参照，只调整其余各组的中间维度 f（步长 8）。当前 FLOPs 匹配基于 `dense-matmul-v2` 和本合成数据入口的实际固定张量长度，报告相对误差 $(x-x_{ref})/x_{ref}$。同参数、同 FLOPs、同数据不能同时严格相等。
 - 门控是额外变量：A、B 没有门控而 C、D 有。若要单独研究门控，再加一组固定 β = 1 的循环模型（`ModelConfig(gate="fixed", fixed_beta=1.0)`）。
-- 合成任务（`python/src/looplab/tasks.py`）：parens（括号平衡，Y / N）、vartrack（变量链追踪，含干扰赋值）、add（加法）。每个任务有训练难度集合与评估难度集合，评估集合包含训练中没出现的难度。
+- 合成任务（[`task_protocol.py`](../python/src/looplab/task_protocol.py)）：parens（括号平衡，Y / N）、vartrack（变量链追踪，含干扰赋值）、add（加法）。每个任务有训练难度集合与评估难度集合，评估集合包含训练中没出现的难度。
 - V1 只记录 teacher-forced exact match。V2 主指标是实际 prompt-only greedy strict EM，teacher-forced strict EM 作为独立诊断。
 - 当前的计算契约见 [ADR 0007](decisions/0007-science-contract-v2.md)。实际训练计数按成功更新聚合。完整矩阵与理想因果三角的矩阵乘法估算各自按实际处理位置累计。评估和生成单独于训练，数据划分、评估与调度协议见 ADR 0008。
 

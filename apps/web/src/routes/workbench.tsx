@@ -19,10 +19,7 @@ function Workbench() {
       <section className="page-head">
         <Eyebrow>RESEARCH WORKBENCH</Eyebrow>
         <h1>模型工作台</h1>
-        <p className="lede">
-          把结构、参数、计算预算与真实实验结果放在一起看：先在这里确定配置和预算口径，再到 Python 工程里训练与消融，最后把导出的 JSON
-          拖回来对照分析。
-        </p>
+        <p className="lede">核对模型配置与计算预算，查看冻结的正式研究结果，或导入 Python 导出的 V1 / V2 JSON。</p>
         <div className="stats" data-ts-repeat-group="workbench-stats" data-ts-gap="sp-3">
           <Stat value={p.total.toLocaleString("en-US")} label="参考模型总参数（去重）" />
           <Stat value={p.effectiveDepth} label="有效层执行 L_eff = 1 + 2·2 + 1" />
@@ -63,11 +60,11 @@ function Workbench() {
         <CodeBlock
           lang="bash"
           title="终端"
-          code={`cd python\nuv sync\nuv run looplab params --preset reference          # 8,396,034\nuv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny\nuv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力"\nuv run looplab ablate --task vartrack --match params --seeds 0 1 --steps 300 --context 48 --out runs/ablation.json`}
+          code={`cd python\nuv sync --locked\nuv run looplab params --preset reference          # 8,396,034\nuv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny\nuv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力"\nuv run looplab experiment-v2 --experiment-id local-smoke --task parens --context 26 --steps 12 --warmup 2 --eval-every 3 --batch-size 4 --seeds 3 --device cpu --threads 1 --out runs/local-smoke`}
         />
       </section>
       <section aria-labelledby="wb-abl-h">
-        <SectionHead idx="04" title="导入实验结果并对照分析" meta="ANALYSIS" id="wb-abl-h" />
+        <SectionHead idx="04" title="正式研究与实验导入" meta="ANALYSIS" id="wb-abl-h" />
         <AblationLab />
       </section>
     </Atlas>

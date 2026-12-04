@@ -76,7 +76,7 @@ export const day7: Lesson = {
         },
         {
           kind: "p",
-          text: "**泛化任务**：变量追踪 `a=7;b=a;c=b;c?` → `7`，训练时跳数 1–4，测试跳数 2、4（分布内）与 5、6、8（分布外）。评估用 teacher-forced exact match：答案与结束符的每个位置 argmax 都正确才算对。",
+          text: "**泛化任务**：正式 Vartrack 训练 hop 为 1–4。Validation 和 Test 各有 ID 1–4、OOD 5、6、8，prompt 跨划分去重。V2 的严格 EM 用 prompt-only greedy 实际生成完整答案与 EOS。teacher-forced strict EM 单独报告。",
         },
       ],
     },
@@ -85,15 +85,19 @@ export const day7: Lesson = {
       blocks: [
         {
           kind: "shapes",
-          caption: "实验结果交换格式（fixtures/schema/experiment-bundle.schema.json，Zod 定义导出）。",
+          caption: "正向导入使用 V2。冻结的 Zod 定义导出 experiment-bundle-v2.schema.json。",
           rows: [
             { name: "runs[i].config", shape: "对象", note: "d、heads、T、E、k、f、gate……" },
             { name: "runs[i].params", shape: "total、executedPerToken", note: "PyTorch 实际计数 + 执行量" },
-            { name: "runs[i].budget", shape: "matchMode、matchError", note: "V1 兼容视图。trainTokens 表示监督位置，详细计数见预算账本" },
-            { name: "runs[i].curves", shape: "等长数组", note: "step、trainLoss、valLoss（未评估处为 null）、gradNorm" },
-            { name: "runs[i].final.lengthEval", shape: "数组", note: "每个长度的准确率与是否分布内" },
+            { name: "runs[i].budget / matching", shape: "实际批次、累计计数、参照与误差", note: "处理位置、监督位置与两种 FLOPs 估算分列" },
+            { name: "runs[i].curve", shape: "逐步记录", note: "step、lmLoss、valLoss（未评估处为 null）、gradNorm" },
+            {
+              name: "runs[i].final",
+              shape: "对象或 null",
+              note: "按监督位置加权的验证 NLL/PPL；分别列 Validation 与 Test 的成功数/分母；缺终点为 null",
+            },
             { name: "runs[i].routing / gates", shape: "对象或 null", note: "稠密模型没有路由；无可训练门控时没有门控统计" },
-            { name: "synthetic", shape: "布尔", note: "true 时界面醒目标注“合成演示数据”" },
+            { name: "synthetic", shape: "布尔", note: "true 表示演示值。外部文件自报 false 也须保留未验证来源。" },
           ],
         },
       ],
@@ -109,9 +113,9 @@ export const day7: Lesson = {
         {
           kind: "code",
           lang: "bash",
-          title: "运行一组消融并导出",
+          title: "运行一次独立的本地 V2 smoke",
           source: {
-            text: "cd python\nuv run looplab ablate --task vartrack --match params --seeds 0 1 --steps 300 --context 48 \\\n    --out runs/vartrack-params-local.json\n# 其他口径\nuv run looplab ablate --task vartrack --match flops --seeds 0 1 2 --out runs/flops.json\nuv run looplab ablate --task parens  --match data  --seeds 0 1 2 --out runs/parens.json",
+            text: "cd python\nuv sync --locked\nuv run looplab experiment-v2 --experiment-id lesson-smoke --task parens --context 26 --steps 12 --warmup 2 --eval-every 3 --batch-size 4 --seeds 3 --device cpu --threads 1 --out runs/lesson-smoke",
           },
         },
       ],
@@ -121,7 +125,7 @@ export const day7: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "点击“载入仓库内置的真实 smoke 运行结果”。这份 JSON 保留沙箱 CPU 上的 8 次历史运行，每次 300 步，可练习读图与写结论。旧 FLOPs 预算按理想因果算量乘监督位置数，练习核对预算时应按实际处理位置另算。",
+          text: "点击“查看正式研究”。Vartrack FLOPs 匹配的预注册主要对照为 OOD hops 5、6、8 上的 D−A，5 个有效配对的平均差 −1.354 个百分点，正向假设未获支持。数字根规则在 Test 命中 896/896，结果只适用于当前合成任务与训练条件。也可加载八条 V1 历史 smoke，分别辨认旧监督位置口径和 teacher-forced 准确率。",
         },
         { kind: "lab", id: "ablation" },
         { kind: "item", id: "d7-seeds-pee" },
@@ -139,13 +143,13 @@ export const day7: Lesson = {
           id: "d7-report",
           type: "implement",
           title: "实现：报告里的“局限”一节应写什么",
-          prompt: "列出至少四条本次 tiny 消融的局限。",
+          prompt: "列出至少四条历史 V1 smoke 消融的局限。",
           hints: ["规模、步数、种子数。", "任务是否能代表语言建模？", "哪些指标是估算、哪些未测？"],
           answer: [
             {
               kind: "list",
               items: [
-                "模型 d = 64、300 步，远未收敛，结论不能外推到大规模。",
+                "历史 smoke 的 d = 64、训练 300 步，无法据此外推大规模训练表现。",
                 "只有 2 个种子，方差估计粗糙。",
                 "合成任务只测变量追踪，不代表自然语言建模能力。",
                 "FLOPs 是只计矩阵乘法的估算，吞吐量在共享 CPU 上测得，波动大；显存未测。",
@@ -162,7 +166,7 @@ export const day7: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "报告写明命令、配置、种子、处理位置与监督位置、参数量、FLOPs 估算口径、设备、计时范围、验证损失、困惑度、专家负载、门控分布和梯度范数，未测项写“未测”。在“独立复现”页闭卷重建四个关键模块并通过测试。",
+          text: "报告写明命令、数据指纹、配置、种子、实际 N、处理位置与监督位置、两种 FLOPs 估算、设备与计时范围。分开报告 Validation 与 Test、严格生成与 teacher-forced、有效与缺失配对。未测项写“未测”。在“独立复现”页闭卷重建四个关键模块并通过测试。",
         },
         {
           kind: "code",
@@ -186,7 +190,7 @@ export const day7: Lesson = {
   ],
   criteria: [
     { id: "design", text: "说出三种预算匹配各回答什么问题，并计算匹配误差。" },
-    { id: "seeds", text: "用多种子均值与标准差描述结果，不过度解读。" },
+    { id: "seeds", text: "按同种子配对，报告 Mean、样本 SD、SEM 与有效 n。n 小于 2 时 SD 和 SEM 未定义。" },
     { id: "ood", text: "设计并运行未见长度泛化评估。" },
     { id: "report", text: "完成实验报告，未测项如实标注，接受负结果。" },
     { id: "rebuild", text: "不依赖参考答案重建注意力、MoE、Loop Core 与模型组装。" },

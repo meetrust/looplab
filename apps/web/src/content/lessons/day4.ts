@@ -187,7 +187,10 @@ export const day4: Lesson = {
       myth: "负载均衡损失越小越好，可以把系数调大。",
       fact: "系数过大时 router 只顾均匀、不顾任务；Switch 论文的取值是 10⁻²。均匀时损失为 1，不会降到 0。",
     },
-    { myth: "f_e 按 token 数 N 归一化。", fact: "Top-k 时每个 token 占 k 个槽位，按 N·k 归一化才能让 Σf_e = 1；口径必须在报告中写明。" },
+    {
+      myth: "f_e 按 token 数 N 归一化。",
+      fact: "Top-k 时每个 token 占 k 个槽位，辅助负载按有效位置数乘 k 归一化，概率均值用相同有效位置。实际专家分发包含 PAD，应另行计数。",
+    },
     {
       myth: "Top-1 加重新归一化可以照常训练 router。",
       fact: "唯一权重恒为 1，LM 损失对 router 的梯度为 0；改用 raw 权重或只把 Top-1 作为演示。",

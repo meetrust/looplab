@@ -28,7 +28,9 @@ export default defineConfig({
   expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
   fullyParallel: true,
   workers: process.env.CI ? 2 : 2,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }], ...(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE ? [["json"] as const] : [])]
+    : "list",
   grepInvert: optIn.length ? new RegExp(optIn.map(([, tag]) => tag).join("|")) : undefined,
   use: {
     baseURL,

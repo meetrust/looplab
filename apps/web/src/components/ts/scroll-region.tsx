@@ -18,7 +18,18 @@ export function ScrollRegion({ children, label, className }: { children: ReactNo
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className={className} {...(overflow ? { tabIndex: 0, role: "region", "aria-label": label } : {})}>
+    <div
+      ref={ref}
+      className={className}
+      onFocus={(event) => {
+        const node = event.currentTarget;
+        if (event.target !== node || !node.matches(":focus-visible")) return;
+        const { top, bottom } = node.getBoundingClientRect();
+        // WebKit 有时聚焦到裁剪区后没有滚动页面。只在整个区域仍在视口外时补一次原位滚动。
+        if (bottom <= 0 || top >= window.innerHeight) node.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }}
+      {...(overflow ? { tabIndex: 0, role: "region", "aria-label": label } : {})}
+    >
       {children}
     </div>
   );

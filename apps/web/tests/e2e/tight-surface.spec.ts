@@ -177,10 +177,28 @@ test("课程侧栏：相邻项的高亮与焦点环互不重叠，当前章节�
     const subText = [...nav.querySelectorAll(".sub a")].map((a) => {
       const r = document.createRange();
       r.selectNodeContents(a);
-      return Math.round(r.getBoundingClientRect().left - a.getBoundingClientRect().left);
+      const textOffset = r.getBoundingClientRect().left - a.getBoundingClientRect().left;
+      const dot = getComputedStyle(a, "::before");
+      return {
+        rawOffset: textOffset,
+        textOffset: Math.round(textOffset),
+        dotWidth: dot.width,
+        dotPosition: dot.position,
+        active: a.classList.contains("active"),
+      };
     });
-    return { ring, minGap: Math.min(...gaps), maxGap: Math.max(...gaps), radius: s.borderRadius, subText: [...new Set(subText)] };
+    return {
+      ring,
+      minGap: Math.min(...gaps),
+      maxGap: Math.max(...gaps),
+      radius: s.borderRadius,
+      subText: [...new Set(subText.map((item) => item.textOffset))],
+      rawTextOffsets: subText,
+      dpr: devicePixelRatio,
+      fonts: document.fonts.status,
+    };
   });
+  await test.info().attach("sidebar-geometry", { body: JSON.stringify(geo), contentType: "application/json" });
   // 间距统一，且大于焦点环伸出的距离：任何一项的焦点环都不会压到相邻项
   expect(geo.minGap).toBe(geo.maxGap);
   expect(geo.minGap).toBeGreaterThan(geo.ring);

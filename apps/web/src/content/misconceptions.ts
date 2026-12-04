@@ -306,7 +306,8 @@ export const MISCONCEPTIONS = {
   "gate-bounds": {
     name: "β = 0 时状态被清零，β = 1 时跳过核心",
     why: "门控像一个开关，0 和 1 的含义容易记反。",
-    counter: "$S_{r+1}=S_r+\\beta(\\hat S_{r+1}-S_r)$：$\\beta=0$ 时 $S_{r+1}=S_r$（核心被跳过），$\\beta=1$ 时 $S_{r+1}=R_\\theta(S_r)$。",
+    counter:
+      "$S_{r+1}=S_r+\\beta(\\hat S_{r+1}-S_r)$：$\\beta=0$ 时 $S_{r+1}=S_r$，当前实现仍执行候选 Core，$\\beta=1$ 时 $S_{r+1}=R_\\theta(S_r)$。",
     at: { lesson: "day5", stage: "math" },
   },
   "beta-per-token": {
