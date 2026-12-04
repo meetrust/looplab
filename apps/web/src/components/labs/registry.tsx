@@ -20,7 +20,8 @@ export const LAB_COMPONENTS: Record<LabId, ComponentType> = {
   ablation: AblationLab,
 };
 
-export function LabView({ id }: { id: LabId; embedded?: boolean }) {
+export function LabView({ id, embedded }: { id: LabId; embedded?: boolean }) {
+  if (id === "ablation" && embedded) return <AblationLab resultHeading="h3" />;
   const C = LAB_COMPONENTS[id];
   return <C />;
 }

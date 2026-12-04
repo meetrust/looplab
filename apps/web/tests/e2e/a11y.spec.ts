@@ -24,6 +24,27 @@ test("页眉品牌链接的可访问名称包含可见标签", async ({ page }) 
   await expect(brand).toHaveAccessibleName("LOOPLAB 交互式 LLM 工程实验室");
 });
 
+test("代码横向溢出随字体度量变化时仍可键盘访问", async ({ page, browserName }) => {
+  await open(page, "/learn/day3");
+  const block = page.locator(".term").filter({ has: page.locator(".lbl", { hasText: /^RMSNorm$/ }) });
+  const scroller = block.locator(":scope > div").last();
+  const overflow = () => scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+  await scroller.evaluate((el) => {
+    el.style.width = "240px";
+    el.querySelector("code")!.style.letterSpacing = "-1em";
+  });
+  await expect.poll(overflow).toBe(0);
+  await expect(scroller).not.toHaveAttribute("tabindex", "0");
+  // 模拟字体替换后字宽变化，滚动区自己的边框盒宽度不变。
+  await scroller.locator("code").evaluate((code) => (code.style.letterSpacing = "0.5em"));
+  await expect.poll(overflow).toBeGreaterThan(0);
+  await expect(scroller).toHaveAttribute("tabindex", "0");
+  await expect(scroller).toHaveAccessibleName("代码：python/src/looplab/norm.py · rmsnorm");
+  await block.getByRole("button", { name: "复制代码" }).focus();
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(scroller).toBeFocused();
+});
+
 for (const path of PAGES) {
   for (const theme of ["night", "day"] as const) {
     test(`axe 零违规：${path}（${theme}）`, async ({ page }) => {

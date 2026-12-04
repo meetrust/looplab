@@ -29,14 +29,30 @@ test("研究工作台列出唯一预注册主要对照及实际分子分母", as
   await test.info().attach("primary-comparison", { body: await result.screenshot(), contentType: "image/png" });
 });
 
-test("真实 V2 原件经文件入口导入时标明外部未验证", async ({ page }) => {
-  await open(page, "/lab/ablation");
+for (const theme of ["night", "day"] as const) {
+  test(`独立实验室真实 V2 导入 · ${theme} · 外部未验证且全页无 axe 违规`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("looplab:theme", value), theme);
+    await open(page, "/lab/ablation");
+    await page.getByLabel("导入 Python 导出的 JSON 文件").setInputFiles(resolve(fixtureDir, fixture));
+    await quick(page.getByText("外部未验证 · V2", { exact: true })).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByText("正式研究 · 03-C", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("columnheader", { name: "处理位置", exact: true })).toBeVisible();
+    const axe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
+      .exclude(".katex-html")
+      .analyze();
+    await test.info().attach(`research-v2-external-axe-${theme}`, { body: JSON.stringify(axe), contentType: "application/json" });
+    expect(axe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((node) => node.target) }))).toEqual([]);
+    await expect(page.getByRole("heading", { name: "分层 Seed 配对", level: 2 })).toBeVisible();
+    await assertSurfaceGaps(page, { stateId: "research-v2-external", required: [".research-table"] }, test.info());
+  });
+}
+
+test("Day 7 中的 V2 研究结果嵌在课程章节下", async ({ page }) => {
+  await open(page, "/learn/day7");
   await page.getByLabel("导入 Python 导出的 JSON 文件").setInputFiles(resolve(fixtureDir, fixture));
-  await quick(page.getByText("外部未验证 · V2", { exact: true })).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.getByText("正式研究 · 03-C", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("columnheader", { name: "处理位置", exact: true })).toBeVisible();
-  await assertSurfaceGaps(page, { stateId: "research-v2-external", required: [".research-table"] }, test.info());
+  await expect(page.getByRole("heading", { name: "分层 Seed 配对", level: 3 })).toBeVisible();
 });
 
 test("V1 单 seed 的样本 SD 未定义，外部来源不借用历史档案的认证", async ({ page }) => {
@@ -120,8 +136,8 @@ for (const theme of ["night", "day"] as const) {
         await expect(result).toContainText("预注册正向假设未获支持");
         await expect(result).toContainText("−1.354166667");
         await expect(page.getByText("896/896", { exact: true }).first()).toBeVisible();
+        await expect(page.getByRole("heading", { name: "主要预注册对照", level: 3 })).toBeVisible();
         const axe = await new AxeBuilder({ page })
-          .include(".lab")
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
           .exclude(".katex-html")
           .analyze();

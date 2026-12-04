@@ -65,7 +65,7 @@ function Workbench() {
       </section>
       <section aria-labelledby="wb-abl-h">
         <SectionHead idx="04" title="正式研究与实验导入" meta="ANALYSIS" id="wb-abl-h" />
-        <AblationLab />
+        <AblationLab resultHeading="h3" />
       </section>
     </Atlas>
   );

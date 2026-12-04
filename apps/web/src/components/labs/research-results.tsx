@@ -26,7 +26,19 @@ function distinct(values: readonly string[]) {
   return [...new Set(values)].join(" / ");
 }
 
-export function ResearchResults({ bundle, source, study }: { bundle: ExperimentBundleV2; source: string; study?: LoadedStudy }) {
+type ResultHeading = "h2" | "h3";
+
+export function ResearchResults({
+  Heading,
+  bundle,
+  source,
+  study,
+}: {
+  Heading: ResultHeading;
+  bundle: ExperimentBundleV2;
+  source: string;
+  study?: LoadedStudy;
+}) {
   const identity = useId();
   const [runId, setRunId] = useState("");
   const [contrastIndex, setContrastIndex] = useState(0);
@@ -83,10 +95,10 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
         {" · "}
         {bundle.versions.scienceContract} · {bundle.versions.experimentProtocol} · {bundle.versions.evaluationProtocol}
       </p>
-      {study && <StudyOverview inputs={study.inputs} />}
+      {study && <StudyOverview Heading={Heading} inputs={study.inputs} />}
       {primary && (
         <section className="stack" aria-labelledby={`${identity}-primary`}>
-          <h3 id={`${identity}-primary`}>主要预注册对照</h3>
+          <Heading id={`${identity}-primary`}>主要预注册对照</Heading>
           <Note
             title={
               primary.n < PRIMARY_MIN_PAIRS
@@ -143,7 +155,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
       />
       {options.length > 0 && (
         <section className="stack" aria-labelledby={`${identity}-pairs`}>
-          <h3 id={`${identity}-pairs`}>{study ? "预注册次要与机制分析" : "分层 Seed 配对"}</h3>
+          <Heading id={`${identity}-pairs`}>{study ? "预注册次要与机制分析" : "分层 Seed 配对"}</Heading>
           <div className="field">
             <label className="cn-label" htmlFor={`${identity}-contrast`}>
               对照与分层
@@ -165,7 +177,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
         </section>
       )}
       <section className="stack" aria-labelledby={`${identity}-strata`}>
-        <h3 id={`${identity}-strata`}>生成评估的跨 Seed 分层统计</h3>
+        <Heading id={`${identity}-strata`}>生成评估的跨 Seed 分层统计</Heading>
         <div className="field">
           <label className="cn-label" htmlFor={`${identity}-split`}>
             评估数据划分
@@ -204,7 +216,7 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
         )}
       </section>
       <section className="stack" aria-labelledby={`${identity}-runs`}>
-        <h3 id={`${identity}-runs`}>单 Run 明细</h3>
+        <Heading id={`${identity}-runs`}>单 Run 明细</Heading>
         <div className="field">
           <label className="cn-label" htmlFor={`${identity}-run`}>
             查看 Run
@@ -219,12 +231,12 @@ export function ResearchResults({ bundle, source, study }: { bundle: ExperimentB
         </div>
         {run && <RunDetails key={run.id} run={run} bundle={bundle} />}
       </section>
-      {study && <StudyLimitations study={study} task={task} />}
+      {study && <StudyLimitations Heading={Heading} study={study} task={task} />}
     </div>
   );
 }
 
-function StudyOverview({ inputs }: { inputs: LoadedStudy["inputs"] }) {
+function StudyOverview({ Heading, inputs }: { Heading: ResultHeading; inputs: LoadedStudy["inputs"] }) {
   const o = studyIndex.overview;
   const pairs = Object.values(inputs.pairsByShard).flat();
   const roles = {
@@ -238,7 +250,7 @@ function StudyOverview({ inputs }: { inputs: LoadedStudy["inputs"] }) {
   });
   return (
     <div className="stack">
-      <h3>正式实验总览</h3>
+      <Heading>正式实验总览</Heading>
       <KV
         items={[
           {
@@ -444,10 +456,10 @@ function RoutingAndGates({ run }: { run: StudyRun }) {
   );
 }
 
-function StudyLimitations({ study, task }: { study: LoadedStudy; task: string }) {
+function StudyLimitations({ Heading, study, task }: { Heading: ResultHeading; study: LoadedStudy; task: string }) {
   return (
     <div className="stack">
-      <h3>规则基线与结论边界</h3>
+      <Heading>规则基线与结论边界</Heading>
       {task === "vartrack" || task === "parens" ? (
         <ResearchTable
           label="正式 Test 规则基线"

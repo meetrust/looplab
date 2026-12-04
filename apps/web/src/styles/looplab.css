@@ -538,6 +538,8 @@ th .katex {
 .term pre {
   tab-size: 4;
   overflow: visible;
+  /* 使字体变化引起的行宽变化也能被外层 ScrollRegion 的 ResizeObserver 检测到。 */
+  min-inline-size: max-content;
 }
 .term pre,
 .term code,

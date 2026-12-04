@@ -28,7 +28,7 @@ const ORDER: VariantId[] = ["A_dense", "B_moe", "C_loop_dense", "D_loop_moe"];
 const nf = (v: number | null | undefined, d = 3) => (v === null || v === undefined ? "未测" : fmt(v, d));
 const hasCurrentBudget = (r: ExperimentRun) => r.budget.flopsFormula.startsWith(DENSE_MATMUL_ESTIMATOR);
 
-export function AblationLab() {
+export function AblationLab({ resultHeading = "h2" }: { resultHeading?: "h2" | "h3" }) {
   const [result, setResult] = useState<WorkbenchData | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [paste, setPaste] = useState("");
@@ -195,7 +195,13 @@ export function AblationLab() {
       ) : result.version === 1 ? (
         <BundleView bundle={result.data} archive={result.archive} source={result.source} />
       ) : (
-        <ResearchResults key={result.data.bundleId} bundle={result.data} source={result.source} study={result.study} />
+        <ResearchResults
+          Heading={resultHeading}
+          key={result.data.bundleId}
+          bundle={result.data}
+          source={result.source}
+          study={result.study}
+        />
       )}
     </LabFrame>
   );
