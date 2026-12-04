@@ -4,8 +4,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expectNoHorizontalScroll, open } from "./helpers";
 import { assertSurfaceGaps } from "./surface-gap";
-import catalog from "../../src/content/data/phase-03c-index.json";
 
+const catalog: { primaryShard: string; shards: { id: string; file: string; sha256: string }[] } = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, "../../src/content/data/phase-03c-index.json"), "utf8"),
+);
 const legacy = readFileSync(resolve(import.meta.dirname, "../../src/content/data/ablation-vartrack-params.json"), "utf8");
 const fixtureDir = process.env.LOOPLAB_STUDY_FIXTURES ?? resolve(import.meta.dirname, "../../public/research/phase-03c");
 const fixture = "vartrack-flops-main-1.json";
