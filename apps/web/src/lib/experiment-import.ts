@@ -12,6 +12,7 @@ const MAX_DEPTH = 32;
 const MAX_NODES = 1_000_000;
 const MAX_ARRAY = 10_000;
 const MAX_FIELDS = 64;
+const MAX_LEGACY_ERRORS = 12;
 
 function guardLegacyRaw(raw: string, input: unknown): void {
   const keys: (Set<string> | null)[] = [];
@@ -48,6 +49,22 @@ function guardLegacyRaw(raw: string, input: unknown): void {
   }
 }
 
+function legacyRoutingErrors(runs: ExperimentBundle["runs"]): string[] {
+  const errors: string[] = [];
+  for (const [index, { routing, config }] of runs.entries()) {
+    if (errors.length === MAX_LEGACY_ERRORS) break;
+    if (!routing) continue;
+    const path = `runs.${index}.routing.load`;
+    if (routing.load.length !== routing.layers.length) {
+      errors.push(`${path}：路由负载行数必须与路由层数一致。`);
+      continue;
+    }
+    const row = routing.load.findIndex((values) => values.length !== config.E);
+    if (row !== -1) errors.push(`${path}.${row}：负载行必须包含 ${config.E} 个专家的份额。`);
+  }
+  return errors;
+}
+
 export function importExperimentJson(raw: string): ImportResult {
   try {
     if (raw.length > MAX_BUNDLE_BYTES || new TextEncoder().encode(raw).length > MAX_BUNDLE_BYTES) {
@@ -68,6 +85,8 @@ export function importExperimentJson(raw: string): ImportResult {
     if (!result.ok) return result;
     const ids = new Set(result.data.runs.map((run) => run.id));
     if (ids.size !== result.data.runs.length) return { ok: false, errors: ["V1 Run ID 重复"] };
+    const errors = legacyRoutingErrors(result.data.runs);
+    if (errors.length) return { ok: false, errors };
     return { ok: true, version: 1, data: result.data };
   } catch (error) {
     return { ok: false, errors: [error instanceof Error ? error.message : "无法读取 JSON"] };

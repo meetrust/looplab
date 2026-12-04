@@ -26,7 +26,7 @@ export const day4: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "稠密 FFN 的计算量与参数量成正比。MoE 把 FFN 拆成 $E$ 个专家，再加一个**路由器**决定每个 token 交给谁：总参数随 $E$ 增长，单 token 的计算只随 $k$ 增长。代价是两个新问题：选择是离散的（不可微），以及专家可能忙闲不均。",
+          text: "MoE 把 FFN 拆成 $E$ 个专家，**路由器**为每个 token 选 $k$ 个。每 token 前向的矩阵乘法估算中，所选专家占 $6kdf$ FLOPs，路由投影占 $2dE$ FLOPs。代价是两个新问题：选择是离散的（不可微），以及专家可能忙闲不均。",
         },
         { kind: "item", id: "d4-p1" },
       ],
@@ -181,7 +181,7 @@ export const day4: Lesson = {
   mistakes: [
     {
       myth: "MoE 的参数量和计算量都按 E 倍增长。",
-      fact: "参数按 E 增长（3Edf），每 token 计算只按 k 增长（3kdf）；router 的 dE 两者都要计入。",
+      fact: "总参数是 3Edf + dE，含全部专家和 router。每 token 的矩阵乘法估算是 6kdf + 2dE FLOPs，含所选专家和完整路由投影。",
     },
     {
       myth: "负载均衡损失越小越好，可以把系数调大。",

@@ -145,7 +145,7 @@ const moeParams: NumericItem = {
           why: "router 对每个 token 都要算，它的 $dE$ 个参数也是激活的。",
         },
       ],
-      explain: `总参数 $3Edf + dE = ${tex(3 * E * d * f)} + ${tex(d * E)} = ${tex(total)}$；激活参数 $3kdf + dE = ${tex(3 * k * d * f)} + ${tex(d * E)} = ${tex(active)}$。参数随 E 增长，每 token 计算只随 k 增长。`,
+      explain: `总参数 $3Edf + dE = ${tex(3 * E * d * f)} + ${tex(d * E)} = ${tex(total)}$；激活参数 $3kdf + dE = ${tex(3 * k * d * f)} + ${tex(d * E)} = ${tex(active)}$。每 token 的矩阵乘法估算为专家 $6kdf$ FLOPs 加路由投影 $2dE$ FLOPs。`,
     };
   },
 };
@@ -253,7 +253,7 @@ const growE: NumericItem = {
     ]);
     const dE = E2 - E1;
     return {
-      question: `一个 MoE FFN（$d = ${d}$、$f = ${f}$、Top-${k}）把专家数从 $E = ${E1}$ 增加到 $E = ${E2}$。FFN 的参数（含 router）增加多少？每个 token 一次前向的 FFN FLOPs（含 router，1 次乘加 = 2 FLOPs）增加多少？`,
+      question: `一个 MoE FFN（$d = ${d}$、$f = ${f}$、Top-${k}）把专家数从 $E = ${E1}$ 增加到 $E = ${E2}$。FFN 的参数（含 router）增加多少？每个 token 一次前向的矩阵乘法 FLOPs（含 router，1 次乘加 = 2 FLOPs）增加多少？`,
       fields: [
         { id: "params", label: "参数增加", answer: (3 * d * f + d) * dE, integer: true },
         { id: "flops", label: "每 token FLOPs 增加", answer: 2 * d * dE, integer: true },
@@ -269,11 +269,11 @@ const growE: NumericItem = {
           field: "flops",
           value: 6 * d * f * dE,
           tag: "moe-params-vs-active",
-          why: `每个 token 仍只经过 ${k} 个专家；新增的专家不参与它的计算。`,
+          why: `每个 token 仍只经过 ${k} 个专家。选中的专家可以改变，但专家计算项仍为 $6kdf$。`,
         },
         { field: "flops", value: 0, tag: "moe-params-vs-active", why: "router 要对全部 E 个专家打分，它的计算随 E 增长。" },
       ],
-      explain: `参数增加 $(3df + d)\\,\\Delta E = ${tex(3 * d * f + d)}\\times${dE} = ${tex((3 * d * f + d) * dE)}$；每 token FLOPs 只多了 router 的 $2d\\,\\Delta E = ${tex(2 * d * dE)}$，专家部分仍是 $6kdf = ${tex(6 * k * d * f)}$。这就是 MoE 用参数换容量、几乎不加计算的原因。`,
+      explain: `参数增加 $(3df + d)\\,\\Delta E = ${tex(3 * d * f + d)}\\times${dE} = ${tex((3 * d * f + d) * dE)}$；每 token FLOPs 只多了 router 的 $2d\\,\\Delta E = ${tex(2 * d * dE)}$，专家部分仍是 $6kdf = ${tex(6 * k * d * f)}$。固定 $d$、$f$ 和 $k$ 时，增加专家数会增加存储容量及路由投影算量。`,
     };
   },
 };

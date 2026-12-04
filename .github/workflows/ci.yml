@@ -16,8 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Record actual commit and tree
         run: git show -s --format='%H %T %P'
       - uses: pnpm/action-setup@v4
@@ -56,8 +54,6 @@ jobs:
       SURFACE_SCREENSHOTS: "1"
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Record actual commit and tree
         run: git show -s --format='%H %T %P'
       - uses: pnpm/action-setup@v4
@@ -126,8 +122,6 @@ jobs:
         working-directory: python
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Record actual commit and tree
         run: git show -s --format='%H %T %P'
       - uses: astral-sh/setup-uv@v6

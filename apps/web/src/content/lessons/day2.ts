@@ -18,7 +18,7 @@ export const day2: Lesson = {
     "理解 Embedding 是“按下标取矩阵的一行”，logits 是“未归一化的分数”。",
     "训练 Bigram LM，用困惑度衡量它，并做温度采样。",
   ],
-  deliverable: "小型 Bigram LM：数据集、训练、生成，验证损失低于均匀分布的 log V。",
+  deliverable: "小型 Bigram LM：完成训练与生成，在同一练习语料抽取的新批次上，损失低于均匀基线 log V。",
   sections: [
     {
       stage: "intuition",
@@ -186,7 +186,7 @@ export const day2: Lesson = {
   criteria: [
     { id: "ar", text: "写出自回归分解，并区分它与 Bigram 的马尔可夫假设。" },
     { id: "ce-grad", text: "推导交叉熵对 logits 的梯度 p − onehot。" },
-    { id: "bigram", text: "Bigram LM 训练后验证损失低于 log V，并能采样。" },
+    { id: "bigram", text: "Bigram LM 训练后能采样，在同一练习语料抽取的新批次上，损失低于 log V。" },
     { id: "ppl", text: "按实际监督位置合并 NLL，再换算困惑度并解释其含义。" },
   ],
   exercise: {

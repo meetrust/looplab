@@ -298,9 +298,9 @@ export const MISCONCEPTIONS = {
     at: { lesson: "day4", stage: "math" },
   },
   "moe-params-vs-active": {
-    name: "MoE 的参数和每 token 计算都按 E 增长",
+    name: "增加 E 时，每 token 的专家计算按 E 增长",
     why: "稠密模型里两者成正比，习惯性地把这个比例套到 MoE 上。",
-    counter: "参数 $3Edf+dE$ 随 $E$ 增长；每个 token 只过 $k$ 个专家，计算约为 $3kdf+dE$ 次乘加；router 的 $dE$ 两边都要算。",
+    counter: "存储参数为 $3Edf+dE$，router 占 $dE$ 个。每 token 的矩阵乘法估算为所选专家 $6kdf$ 加完整路由投影 $2dE$ FLOPs。",
     at: { lesson: "day4", stage: "intuition" },
   },
   "gate-bounds": {
