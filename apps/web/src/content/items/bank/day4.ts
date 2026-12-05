@@ -24,7 +24,7 @@ const differentiable: ChoiceItem = {
   correct: 0,
   hints: ["哪一项来自 Top-K 这个离散选择？", "Softmax 概率的平均对 logits 可微吗？"],
   explain:
-    "$f_e$ 数的是 Top-K 选中了几次，是离散计数，不可微；$\\bar p_e$ 是 Softmax 概率的平均，可微。两者相乘后，梯度只经由 $\\bar p_e$ 回到 router，$f_e$ 起“加权”作用：负载越重的专家，概率被压得越多。",
+    "$f_e$ 数的是有效位置上的 Top-K 槽位，是离散计数，不可微；$\\bar p_e$ 是 Softmax 概率的平均，可微。两者相乘后，梯度只经由 $\\bar p_e$ 回到 router，$f_e$ 起“加权”作用：负载越重的专家，概率被压得越多。",
 };
 
 const probsShape: ShapeItem = {
@@ -87,7 +87,7 @@ const balance: ChoiceItem = {
   level: 2,
   topic: "负载均衡损失",
   question:
-    "E = 4 个专家、Top-2 路由、N = 6 个 token，路由恰好均匀：每个专家分到 3 个槽位，平均路由概率都是 $1/4$。$L_{\\text{balance}} = E\\sum_e f_e\\,\\bar p_e$ 等于多少？",
+    "E = 4 个专家、Top-2 路由、N = 6 个有效位置，路由恰好均匀：每个专家分到 3 个槽位，平均路由概率都是 $1/4$。$L_{\\text{balance}} = E\\sum_e f_e\\,\\bar p_e$ 等于多少？",
   options: [
     { text: "1" },
     {
@@ -107,7 +107,7 @@ const balance: ChoiceItem = {
     },
   ],
   correct: 0,
-  hints: ["$f_e$ 的分母是全部槽位数 $N\\cdot k$。均匀时每个专家占几分之几？", "$f_e$ 与 $\\bar p_e$ 都等于 $1/E$，代入公式。"],
+  hints: ["$f_e$ 的分母是有效位置的槽位数 $N\\cdot k$。均匀时每个专家占几分之几？", "$f_e$ 与 $\\bar p_e$ 都等于 $1/E$，代入公式。"],
   explain:
     "一共 $N\\cdot k = 12$ 个槽位，均匀时每个专家 3 个，$f_e = 1/4$；$\\bar p_e = 1/4$。$L = 4\\times4\\times\\tfrac14\\times\\tfrac14 = 1$，这就是“均匀路由时损失为 1”的由来。",
 };
@@ -145,7 +145,7 @@ const moeParams: NumericItem = {
           why: "router 对每个 token 都要算，它的 $dE$ 个参数也是激活的。",
         },
       ],
-      explain: `总参数 $3Edf + dE = ${tex(3 * E * d * f)} + ${tex(d * E)} = ${tex(total)}$；激活参数 $3kdf + dE = ${tex(3 * k * d * f)} + ${tex(d * E)} = ${tex(active)}$。参数随 E 增长，每 token 计算只随 k 增长。`,
+      explain: `总参数 $3Edf + dE = ${tex(3 * E * d * f)} + ${tex(d * E)} = ${tex(total)}$；激活参数 $3kdf + dE = ${tex(3 * k * d * f)} + ${tex(d * E)} = ${tex(active)}$。每 token 的矩阵乘法估算为专家 $6kdf$ FLOPs 加路由投影 $2dE$ FLOPs。`,
     };
   },
 };
@@ -253,7 +253,7 @@ const growE: NumericItem = {
     ]);
     const dE = E2 - E1;
     return {
-      question: `一个 MoE FFN（$d = ${d}$、$f = ${f}$、Top-${k}）把专家数从 $E = ${E1}$ 增加到 $E = ${E2}$。FFN 的参数（含 router）增加多少？每个 token 一次前向的 FFN FLOPs（含 router，1 次乘加 = 2 FLOPs）增加多少？`,
+      question: `一个 MoE FFN（$d = ${d}$、$f = ${f}$、Top-${k}）把专家数从 $E = ${E1}$ 增加到 $E = ${E2}$。FFN 的参数（含 router）增加多少？每个 token 一次前向的矩阵乘法 FLOPs（含 router，1 次乘加 = 2 FLOPs）增加多少？`,
       fields: [
         { id: "params", label: "参数增加", answer: (3 * d * f + d) * dE, integer: true },
         { id: "flops", label: "每 token FLOPs 增加", answer: 2 * d * dE, integer: true },
@@ -269,11 +269,11 @@ const growE: NumericItem = {
           field: "flops",
           value: 6 * d * f * dE,
           tag: "moe-params-vs-active",
-          why: `每个 token 仍只经过 ${k} 个专家；新增的专家不参与它的计算。`,
+          why: `每个 token 仍只经过 ${k} 个专家。选中的专家可以改变，但专家计算项仍为 $6kdf$。`,
         },
         { field: "flops", value: 0, tag: "moe-params-vs-active", why: "router 要对全部 E 个专家打分，它的计算随 E 增长。" },
       ],
-      explain: `参数增加 $(3df + d)\\,\\Delta E = ${tex(3 * d * f + d)}\\times${dE} = ${tex((3 * d * f + d) * dE)}$；每 token FLOPs 只多了 router 的 $2d\\,\\Delta E = ${tex(2 * d * dE)}$，专家部分仍是 $6kdf = ${tex(6 * k * d * f)}$。这就是 MoE 用参数换容量、几乎不加计算的原因。`,
+      explain: `参数增加 $(3df + d)\\,\\Delta E = ${tex(3 * d * f + d)}\\times${dE} = ${tex((3 * d * f + d) * dE)}$；每 token FLOPs 只多了 router 的 $2d\\,\\Delta E = ${tex(2 * d * dE)}$，专家部分仍是 $6kdf = ${tex(6 * k * d * f)}$。固定 $d$、$f$ 和 $k$ 时，增加专家数会增加存储容量及路由投影算量。`,
     };
   },
 };

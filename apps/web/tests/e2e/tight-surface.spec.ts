@@ -165,7 +165,12 @@ test("一组内至多一个主操作", async ({ page }) => {
 
 test("课程侧栏：相邻项的高亮与焦点环互不重叠，当前章节的圆点留在行内", async ({ page, isMobile }) => {
   await open(page, "/learn/day3");
-  if (isMobile) await page.getByRole("button", { name: "课程目录" }).click();
+  if (isMobile) {
+    await page.getByRole("button", { name: "课程目录" }).click();
+    const drawer = page.getByRole("complementary", { name: "课程目录" });
+    // 抽屉滑动时，WebKit 的 Range 与元素边框可能取到不同动画帧的坐标。
+    await expect(drawer).toHaveCSS("transform", "none");
+  }
   const course = page.getByRole("navigation", { name: "课程列表" });
   const geo = await course.evaluate((nav) => {
     const links = [...nav.querySelectorAll("a")];
@@ -177,10 +182,29 @@ test("课程侧栏：相邻项的高亮与焦点环互不重叠，当前章节�
     const subText = [...nav.querySelectorAll(".sub a")].map((a) => {
       const r = document.createRange();
       r.selectNodeContents(a);
-      return Math.round(r.getBoundingClientRect().left - a.getBoundingClientRect().left);
+      const textOffset = r.getBoundingClientRect().left - a.getBoundingClientRect().left;
+      const dot = getComputedStyle(a, "::before");
+      return {
+        rawOffset: textOffset,
+        textOffset: Math.round(textOffset),
+        dotWidth: dot.width,
+        dotPosition: dot.position,
+        active: a.classList.contains("active"),
+      };
     });
-    return { ring, minGap: Math.min(...gaps), maxGap: Math.max(...gaps), radius: s.borderRadius, subText: [...new Set(subText)] };
+    return {
+      ring,
+      minGap: Math.min(...gaps),
+      maxGap: Math.max(...gaps),
+      radius: s.borderRadius,
+      subText: [...new Set(subText.map((item) => item.textOffset))],
+      rawTextOffsets: subText,
+      dpr: devicePixelRatio,
+      fonts: document.fonts.status,
+      drawerTransform: getComputedStyle(nav.closest("aside")!).transform,
+    };
   });
+  await test.info().attach("sidebar-geometry", { body: JSON.stringify(geo), contentType: "application/json" });
   // 间距统一，且大于焦点环伸出的距离：任何一项的焦点环都不会压到相邻项
   expect(geo.minGap).toBe(geo.maxGap);
   expect(geo.minGap).toBeGreaterThan(geo.ring);
@@ -213,9 +237,12 @@ test("上一题与下一题是同一种按钮：预备诊断与关卡", async ({
   await expectPrevNextAlike(page, sec);
 });
 
-test("@visual 首页与 Architecture Builder 截图基线", async ({ page }) => {
+test("@visual 首页截图基线", async ({ page }) => {
   await open(page, "/");
   await expect(page).toHaveScreenshot("home.png", { fullPage: false });
+});
+
+test("@visual Architecture Builder 截图基线", async ({ page }) => {
   await open(page, "/lab/architecture");
   await expect(page.locator(".lab")).toHaveScreenshot("architecture.png");
 });

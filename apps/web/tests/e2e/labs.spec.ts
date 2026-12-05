@@ -167,6 +167,8 @@ test.describe("Ablation Workbench 数据导入", () => {
     );
     await page.getByRole("button", { name: /载入仓库内置/ }).click();
     await expect(page.getByText("真实运行，但规模很小")).toBeVisible();
+    await expect(page.getByText("历史预算口径（legacy）")).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "监督位置" })).toBeVisible();
     await expect(page.locator("table", { hasText: "执行参数 / token" }).locator("tbody tr")).toHaveCount(8);
     await assertSurfaceGaps(
       page,

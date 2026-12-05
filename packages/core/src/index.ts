@@ -8,3 +8,4 @@ export * from "./gradient.ts";
 export * from "./params.ts";
 export * from "./grade.ts";
 export * from "./stats.ts";
+export * from "./research.ts";

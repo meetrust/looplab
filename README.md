@@ -48,7 +48,7 @@ LoopLab is an interactive textbook, a visual math and model laboratory, and a re
 | 课程<br><sub>Lessons</sub> | `/learn/$lessonId` | 推导、代码、题卡、实验、关卡测验、练习与验收<br><sub>Derivations, code, question cards, labs, checkpoint quiz, exercises, tests</sub> |
 | 复习<br><sub>Review</sub> | `/review` | 三格间隔复习：今天到期的题，每题换新变式<br><sub>Spaced review of due items with fresh variants</sub> |
 | 实验室<br><sub>Labs</sub> | `/lab`、`/lab/$experimentId` | 八个实验：Tensor、Gradient、Softmax、Attention、MoE、Loop、Architecture、Ablation<br><sub>Eight labs</sub> |
-| 模型工作台<br><sub>Workbench</sub> | `/workbench` | 结构、参数与预算、实验结果导入<br><sub>Structure, budget, result import</sub> |
+| 模型工作台<br><sub>Workbench</sub> | `/workbench` | 结构、参数预算、正式研究与 V1/V2 导入<br><sub>Structure, budget, released research and V1/V2 import</sub> |
 | 独立复现<br><sub>Assessment</sub> | `/assessment` | 闭卷练习、模块重建、期末测验、评分自评、答辩题<br><sub>Closed-book tasks, rebuild, final exam, rubric, defense</sub> |
 | 参考资料<br><sub>References</sub> | `/references` | 来源核验状态与术语表<br><sub>Source status and glossary</sub> |
 
@@ -60,7 +60,7 @@ Web (Node 22.12+, pnpm 10; after `corepack enable` the pnpm version pinned in `p
 
 ```bash
 corepack enable
-pnpm install             # 首次安装耗时较长，请等到出现 Done
+pnpm install --frozen-lockfile
 pnpm dev                 # http://localhost:3000
 pnpm check               # oxlint + oxfmt + tsc + vitest + build
 pnpm test:e2e            # Playwright（需要已安装的 Chromium）
@@ -76,17 +76,18 @@ Python (uv; CPU is enough, CUDA / MPS are used when present):
 
 ```bash
 cd python
-uv sync
+uv sync --locked
 uv run pytest                                    # 参考实现测试 · reference tests
 uv run pytest exercises -k day3                  # 你的练习 · your exercises
 uv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny
 uv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力"
-uv run looplab ablate --task vartrack --match params --seeds 0 1 --out runs/ablation.json
+uv run looplab experiment-v2 --experiment-id local-smoke --task parens --context 26 \
+  --steps 12 --warmup 2 --eval-every 3 --batch-size 4 --seeds 3 --device cpu --threads 1 --out runs/local-smoke
 ```
 
-把 `runs/*.json` 拖进 `/workbench` 或 `/lab/ablation` 即可对照分析。
+在 `/workbench` 或 `/lab/ablation` 导入 `runs/local-smoke/experiment-v2.json`。
 
-Drop `runs/*.json` into `/workbench` or `/lab/ablation` to compare runs.
+Import `runs/local-smoke/experiment-v2.json` in `/workbench` or `/lab/ablation`.
 
 ## 项目结构 · Structure
 
@@ -103,9 +104,11 @@ docs/                决策、教学设计、实验方法、来源 · decisions,
 
 ## 数据说明 · Data notes
 
-参数量以 PyTorch 实际计数为准，并与公式在 TypeScript、Python 两侧一致；FLOPs 是只计矩阵乘法的估算。仓库内置的消融结果是沙箱 CPU 上的真实 smoke 运行（d = 64，300 步，2 个种子），不是性能跑分。来源核验日期 2026-11-29，详见[来源清单](docs/sources.md)与[实现状态](docs/status.md)。
+参考模型有 8,396,034 个去重参数、6 次有效 Block 执行。FLOPs 为两种矩阵乘法估算，使用实际输入长度。Workbench 可查看 03-C 正式 V2 研究和 V1 历史 smoke。Vartrack 唯一预注册主要对照的正向假设未获支持。来源核验于 2026-12-04。
 
-Parameter counts are PyTorch counts that match the formula in both TypeScript and Python; FLOPs are matmul-only estimates. The bundled ablation results are a real smoke run on a sandbox CPU (d = 64, 300 steps, 2 seeds), not a benchmark. Sources were checked on 2026-11-29; see [Sources](docs/sources.md) and [Status](docs/status.md).
+The reference model has 8,396,034 unique parameters and six block executions. Both matrix-multiply FLOP estimates use the actual input length. The Workbench presents released V2 research and V1 historical smoke runs. The sole preregistered primary Vartrack comparison did not support the positive hypothesis. Sources checked on 2026-12-04.
+
+[实验方法 · Methods](docs/experiments.md) · [研究来源 · Research sources](docs/evidence/scientific-rigor/phase-03d/sources.md) · [研发路线图 · Roadmap](docs/roadmap.md)
 
 ## 许可证 · License
 

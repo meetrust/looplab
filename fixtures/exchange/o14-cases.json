@@ -1,0 +1,1140 @@
+[
+  {
+    "label": "self-declared actual remains unverified",
+    "valid": true,
+    "edits": [
+      {
+        "path": [
+          "synthetic"
+        ],
+        "value": false
+      }
+    ]
+  },
+  {
+    "label": "explicit missing reference is partial",
+    "valid": true,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "matching"
+        ],
+        "value": {
+          "referenceRunId": null,
+          "plannedRelativeError": null,
+          "actualRelativeError": null,
+          "status": "unmeasured"
+        }
+      }
+    ]
+  },
+  {
+    "label": "failed after successful update",
+    "valid": true,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "status"
+        ],
+        "value": "failed"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "reason"
+        ],
+        "value": "controlled failure"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "budget",
+          "steps",
+          1
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "curve",
+          1
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "budget",
+          "totals"
+        ],
+        "value": {
+          "processedPositions": 16,
+          "nonPadPositions": 12,
+          "supervisedPositions": 4,
+          "paddingPositions": 4,
+          "examples": 2,
+          "optimizerUpdates": 1,
+          "trainDenseMatmulEstimate": 27648,
+          "trainIdealCausalMatmulEstimate": 24960
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "runtime"
+        ],
+        "value": {
+          "command": "fixture only",
+          "device": "cpu",
+          "deviceName": "test CPU",
+          "dtype": "float32",
+          "torchVersion": "test version",
+          "pythonVersion": "test version",
+          "platform": "fixture",
+          "threads": 1,
+          "trainDurationScope": "training",
+          "runWallScope": "full run",
+          "trainDurationSec": null,
+          "runWallSec": null,
+          "processedPositionsPerSec": null,
+          "supervisedPositionsPerSec": null
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "matching"
+        ],
+        "value": {
+          "referenceRunId": "D-3",
+          "plannedRelativeError": {
+            "processedPositions": 0,
+            "parameters": -0.3407821229050279,
+            "denseFlops": -0.4626865671641791
+          },
+          "actualRelativeError": {
+            "processedPositions": -0.5,
+            "parameters": -0.3407821229050279,
+            "denseFlops": -0.7313432835820896
+          },
+          "status": "unmeasured"
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "final"
+        ],
+        "value": null
+      }
+    ]
+  },
+  {
+    "label": "explicit blocked row",
+    "valid": true,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "status"
+        ],
+        "value": "blocked"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "reason"
+        ],
+        "value": "fixture resource block"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "budget"
+        ],
+        "value": {
+          "steps": [],
+          "totals": {
+            "processedPositions": 0,
+            "nonPadPositions": 0,
+            "supervisedPositions": 0,
+            "paddingPositions": 0,
+            "examples": 0,
+            "optimizerUpdates": 0,
+            "trainDenseMatmulEstimate": 0,
+            "trainIdealCausalMatmulEstimate": 0
+          }
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "curve"
+        ],
+        "value": []
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "runtime"
+        ],
+        "value": {
+          "command": "fixture only",
+          "device": "cpu",
+          "deviceName": "test CPU",
+          "dtype": "float32",
+          "torchVersion": "test version",
+          "pythonVersion": "test version",
+          "platform": "fixture",
+          "threads": 1,
+          "trainDurationScope": "training",
+          "runWallScope": "full run",
+          "trainDurationSec": null,
+          "runWallSec": null,
+          "processedPositionsPerSec": null,
+          "supervisedPositionsPerSec": null
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "matching"
+        ],
+        "value": {
+          "referenceRunId": "D-3",
+          "plannedRelativeError": {
+            "processedPositions": 0,
+            "parameters": -0.3407821229050279,
+            "denseFlops": -0.4626865671641791
+          },
+          "actualRelativeError": null,
+          "status": "unmeasured"
+        }
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "final"
+        ],
+        "value": null
+      }
+    ]
+  },
+  {
+    "label": "reference-relative unmatched parameters",
+    "valid": true,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "mode"
+        ],
+        "value": "params"
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "matching",
+          "status"
+        ],
+        "value": "unmatched"
+      }
+    ]
+  },
+  {
+    "label": "duplicate logical run ID",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "id"
+        ],
+        "copy": [
+          "runs",
+          1,
+          "id"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "duplicate variant and seed",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "variant"
+        ],
+        "value": "D_loop_moe"
+      }
+    ]
+  },
+  {
+    "label": "different task",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "task"
+        ],
+        "value": "add"
+      }
+    ]
+  },
+  {
+    "label": "different data fingerprint",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "data",
+          "fingerprint"
+        ],
+        "value": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ]
+  },
+  {
+    "label": "different evaluation set",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "data",
+          "evalFingerprint"
+        ],
+        "value": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ]
+  },
+  {
+    "label": "different data protocol",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "versions",
+          "dataProtocol"
+        ],
+        "value": "corpus-data-v2"
+      }
+    ]
+  },
+  {
+    "label": "different evaluation protocol",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "versions",
+          "evaluationProtocol"
+        ],
+        "value": "corpus-nll-v2"
+      }
+    ]
+  },
+  {
+    "label": "different backend",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "runtime",
+          "device"
+        ],
+        "value": "mps"
+      }
+    ]
+  },
+  {
+    "label": "different timing scope",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "runtime",
+          "trainDurationScope"
+        ],
+        "value": "includes evaluation"
+      }
+    ]
+  },
+  {
+    "label": "fake reference scale",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "scale"
+        ],
+        "value": "reference"
+      }
+    ]
+  },
+  {
+    "label": "illegal head count",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "config",
+          "heads"
+        ],
+        "value": 3
+      }
+    ]
+  },
+  {
+    "label": "boolean dimension",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "config",
+          "d"
+        ],
+        "value": true
+      }
+    ]
+  },
+  {
+    "label": "incomplete config",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "config",
+          "balanceCoef"
+        ],
+        "delete": true
+      }
+    ]
+  },
+  {
+    "label": "curve length",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "curve",
+          0
+        ],
+        "delete": true
+      }
+    ]
+  },
+  {
+    "label": "curve step",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "curve",
+          0,
+          "step"
+        ],
+        "value": 2
+      }
+    ]
+  },
+  {
+    "label": "wrong schedule LR",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "curve",
+          0,
+          "lr"
+        ],
+        "value": 0.004
+      }
+    ]
+  },
+  {
+    "label": "objective omits aux",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "curve",
+          0,
+          "objective"
+        ],
+        "value": 1.5
+      }
+    ]
+  },
+  {
+    "label": "successful count too large",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          0,
+          "successCount"
+        ],
+        "value": 9
+      }
+    ]
+  },
+  {
+    "label": "diagnostic count too large",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          0,
+          "teacherForcedSuccessCount"
+        ],
+        "value": 9
+      }
+    ]
+  },
+  {
+    "label": "same cohort sample denominator mismatch",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          0,
+          "sampleCount"
+        ],
+        "value": 9
+      }
+    ]
+  },
+  {
+    "label": "illegal OOD flag",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          1,
+          "inDistribution"
+        ],
+        "value": true
+      }
+    ]
+  },
+  {
+    "label": "missing validation level",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          2
+        ],
+        "delete": true
+      }
+    ]
+  },
+  {
+    "label": "missing test level",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "evaluation",
+          1
+        ],
+        "delete": true
+      }
+    ]
+  },
+  {
+    "label": "incorrect weighted NLL",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "validation",
+          "loss"
+        ],
+        "value": 1.5
+      }
+    ]
+  },
+  {
+    "label": "incorrect PPL",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "validation",
+          "perplexity"
+        ],
+        "value": 3.25
+      }
+    ]
+  },
+  {
+    "label": "overflowed PPL",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "validation",
+          "loss"
+        ],
+        "value": 1000
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "final",
+          "validation",
+          "nllTotal"
+        ],
+        "value": 8000
+      }
+    ]
+  },
+  {
+    "label": "processed padding omitted",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "steps",
+          0,
+          "processedPositions"
+        ],
+        "value": 12
+      }
+    ]
+  },
+  {
+    "label": "incorrect dense estimate",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "steps",
+          0,
+          "trainDenseMatmulEstimate"
+        ],
+        "value": 51455
+      }
+    ]
+  },
+  {
+    "label": "incorrect causal estimate",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "steps",
+          0,
+          "trainIdealCausalMatmulEstimate"
+        ],
+        "value": 46079
+      }
+    ]
+  },
+  {
+    "label": "cumulative arithmetic",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "totals",
+          "examples"
+        ],
+        "value": 3
+      }
+    ]
+  },
+  {
+    "label": "wrong throughput denominator",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "runtime",
+          "processedPositionsPerSec"
+        ],
+        "value": 4
+      }
+    ]
+  },
+  {
+    "label": "params disagree with config",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "params",
+          "total"
+        ],
+        "value": 359
+      }
+    ]
+  },
+  {
+    "label": "routing layer missing",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "routing",
+          "rows",
+          1
+        ],
+        "delete": true
+      }
+    ]
+  },
+  {
+    "label": "routing dimension",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "routing",
+          "rows",
+          0,
+          "validCounts"
+        ],
+        "value": [
+          7,
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "label": "routing row not normalized",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "routing",
+          "rows",
+          0,
+          "validMeanProbability"
+        ],
+        "value": [
+          0.6,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "label": "actual dispatch counts disagree",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "routing",
+          "rows",
+          0,
+          "processedCounts"
+        ],
+        "value": [
+          7,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "label": "gate histogram has wrong total",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "gates",
+          "histogram",
+          0,
+          5
+        ],
+        "value": 11
+      }
+    ]
+  },
+  {
+    "label": "false matched error",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "matching",
+          "plannedRelativeError",
+          "parameters"
+        ],
+        "value": 0
+      }
+    ]
+  },
+  {
+    "label": "claimed match without D",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      }
+    ]
+  },
+  {
+    "label": "D-only row masquerades as a comparison",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "comparison",
+          "variants"
+        ],
+        "value": [
+          "D_loop_moe"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "one run masquerades as full matrix",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1
+        ],
+        "delete": true
+      },
+      {
+        "path": [
+          "runs",
+          0,
+          "matching"
+        ],
+        "value": {
+          "referenceRunId": null,
+          "plannedRelativeError": null,
+          "actualRelativeError": null,
+          "status": "unmeasured"
+        }
+      }
+    ]
+  },
+  {
+    "label": "missing preregistered seed masquerades as complete",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "seeds"
+        ],
+        "value": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "label": "same seed different batch hash",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "steps",
+          0,
+          "batchFingerprint"
+        ],
+        "value": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ]
+  },
+  {
+    "label": "same seed different supervision",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "steps",
+          0,
+          "supervisedPositions"
+        ],
+        "value": 3
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "totals",
+          "supervisedPositions"
+        ],
+        "value": 7
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "runtime",
+          "supervisedPositionsPerSec"
+        ],
+        "value": 3.5
+      }
+    ]
+  },
+  {
+    "label": "unsafe integer",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          1,
+          "budget",
+          "totals",
+          "examples"
+        ],
+        "value": 9007199254740992
+      }
+    ]
+  },
+  {
+    "label": "V1 data with V2 fields",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "schemaVersion"
+        ],
+        "value": 1
+      }
+    ]
+  },
+  {
+    "label": "mixed synthetic and actual",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "runs",
+          0,
+          "synthetic"
+        ],
+        "value": false
+      }
+    ]
+  },
+  {
+    "label": "blocked run with successful progress",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "status"
+        ],
+        "value": "blocked"
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "reason"
+        ],
+        "value": "blocked"
+      }
+    ]
+  },
+  {
+    "label": "failure without reason",
+    "valid": false,
+    "edits": [
+      {
+        "path": [
+          "comparison",
+          "status"
+        ],
+        "value": "partial"
+      },
+      {
+        "path": [
+          "runs",
+          1,
+          "status"
+        ],
+        "value": "failed"
+      }
+    ]
+  }
+]

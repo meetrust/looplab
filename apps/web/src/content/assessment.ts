@@ -9,7 +9,12 @@ export const RUBRIC: { id: string; title: string; points: number; evidence: stri
   },
   { id: "block", title: "现代 Block", points: 10, evidence: "RMSNorm、Pre-Norm 残差、SwiGLU、RoPE 实现正确并能解释作用。" },
   { id: "moe", title: "MoE 路由与分发", points: 15, evidence: "Top-K 路由、归一化权重、按 token 稀疏分发，与全专家参考实现数值一致。" },
-  { id: "balance", title: "负载均衡", points: 10, evidence: "写出 L_balance = E Σ f_e p̄_e 并说明 f 与 p̄ 的口径和可微性。" },
+  {
+    id: "balance",
+    title: "负载均衡",
+    points: 10,
+    evidence: "写出 L_balance = E Σ f_e p̄_e 并说明有效位置上的 f 与 p̄ 的口径和可微性，区分辅助统计与实际专家分发。",
+  },
   { id: "gate", title: "循环门控", points: 15, evidence: "实现逐轮独立门控 S_{r+1} = S_r + β_r(Ŝ − S_r)，固定 β = 0 / 1 的边界测试通过。" },
   { id: "shared", title: "共享梯度", points: 10, evidence: "证明共享参数的梯度等于各轮展开拷贝的梯度之和，并能解释 d(w³x)/dw = 3w²x。" },
   { id: "train", title: "训练与推理", points: 5, evidence: "训练循环、checkpoint 保存恢复、自回归生成都能跑通。" },
@@ -17,7 +22,7 @@ export const RUBRIC: { id: string; title: string; points: number; evidence: stri
     id: "analysis",
     title: "实验分析",
     points: 10,
-    evidence: "2×2 消融报告：写明预算匹配方式与误差、多种子方差、未见长度泛化，接受负结果。",
+    evidence: "2×2 消融报告含预算与误差、同种子配对和有效 n、Validation/Test 的难度分层及负结果。",
   },
 ];
 
@@ -39,7 +44,7 @@ export const CLOSED_BOOK: { id: string; task: string; check: string }[] = [
   {
     id: "cb2",
     task: "写出 TopKRouter.forward：返回 probs、indices、weights、counts 与 balance_loss。",
-    check: "与全专家参考实现的输出差小于 1e−6；counts 之和 = N·k。",
+    check: "与全专家参考实现的输出差小于 1e−6。练习输入的全部位置都有效，counts 之和 = N·k。",
   },
   {
     id: "cb3",
@@ -60,17 +65,21 @@ export const CLOSED_BOOK: { id: string; task: string; check: string }[] = [
 
 export const SELF_CHECK: { id: string; text: string }[] = [
   { id: "sc1", text: "我能解释为什么 Top-1 在选择后重新归一化时 router 得不到语言模型损失的梯度。" },
-  { id: "sc2", text: "我能区分总参数、单次激活参数、执行参数量、注意力开销、KV Cache 与训练显存。" },
+  { id: "sc2", text: "我能区分总参数、单次激活参数、执行参数量、注意力开销、理论 KV Cache 与训练状态。" },
   { id: "sc3", text: "我能说明增加循环轮数为什么不等价于增加独立权重，也不保证质量提升。" },
-  { id: "sc4", text: "我知道门控更新步长不是动态停止，也知道本项目的 T 是固定的。" },
+  { id: "sc4", text: "我能解释 β = 0 时状态为何不变，并指出本实现仍执行全部 T 轮。" },
   { id: "sc5", text: "我能说出本项目哪些是原始论文定义、哪些是教学简化、哪些是实现选择。" },
-  { id: "sc6", text: "我的消融报告包含多种子方差，并如实记录了没有测到的指标。" },
+  { id: "sc6", text: "我的消融报告列出配对差、样本 SD、SEM、有效 n 及缺失项。" },
 ];
 
 export const DEFENSE: { q: string; points: string[] }[] = [
   {
     q: "如果把 T 从 2 增加到 4，参数量、每 token FLOPs、KV Cache 分别怎么变？为什么？",
-    points: ["参数只多 2 组门控 2(2d+1)", "执行量与 FLOPs 随 L_eff 线性增加", "每次 Block 执行都要一份 KV"],
+    points: [
+      "参数只多 2 组门控 2(2d+1)",
+      "Block 算量随 L_eff 增长，learned 投影也随 T 增长",
+      "理论缓存按每次 Block 执行各存一份 K 与 V 估算，当前生成重算上下文",
+    ],
   },
   {
     q: "为什么稀疏 MoE 的实现不能写成“先算全部专家再乘掩码”？什么时候可以这样写？",
@@ -82,10 +91,10 @@ export const DEFENSE: { q: string; points: string[] }[] = [
   },
   {
     q: "门控 β 固定为 0 和 1 时模型分别退化成什么？你的测试怎么覆盖这两个边界？",
-    points: ["β = 0：核心被跳过，S_T = S_0", "β = 1：核心直接迭代 T 次"],
+    points: ["β = 0 时 S_T = S_0，当前实现仍执行候选 Core", "β = 1：核心直接迭代 T 次"],
   },
   {
     q: "你的 2×2 消融里，D 没有赢。你会怎么写结论？",
-    points: ["报告匹配方式与误差、种子方差", "区分 tiny 设置下的现象与一般结论", "负结果同样有价值"],
+    points: ["报告匹配方式与误差、种子差值和有效配对", "说明结论适用的任务、评估样本、训练预算与规模", "负结果同样有价值"],
   },
 ];

@@ -18,7 +18,7 @@ export const day2: Lesson = {
     "理解 Embedding 是“按下标取矩阵的一行”，logits 是“未归一化的分数”。",
     "训练 Bigram LM，用困惑度衡量它，并做温度采样。",
   ],
-  deliverable: "小型 Bigram LM：数据集、训练、生成，验证损失低于均匀分布的 log V。",
+  deliverable: "小型 Bigram LM：完成训练与生成，在同一练习语料抽取的新批次上，损失低于均匀基线 log V。",
   sections: [
     {
       stage: "intuition",
@@ -68,7 +68,7 @@ export const day2: Lesson = {
         },
         {
           kind: "p",
-          text: "**Bigram** 额外做了马尔可夫假设 $p(x_t\\mid x_{<t})\\approx p(x_t\\mid x_{t-1})$，参数就是一张 $V\\times V$ 的 logits 表：第 $i$ 行是“上一个字符为 $i$”时下一个字符的分数。**困惑度** $\\mathrm{PPL}=e^{\\mathcal L}$ 可以理解为模型平均在多少个等可能的选项之间犹豫。",
+          text: "**Bigram** 额外做了马尔可夫假设 $p(x_t\\mid x_{<t})\\approx p(x_t\\mid x_{t-1})$，参数就是一张 $V\\times V$ 的 logits 表：第 $i$ 行是“上一个字符为 $i$”时下一个字符的分数。跨批次验证时，先把监督位置的 NLL 求和再除以监督位置总数；各批监督位置不等时直接平均批均值会改变结果。**困惑度** $\\mathrm{PPL}=e^{\\mathcal L}$ 可以理解为模型平均在多少个等可能的选项之间犹豫。",
         },
         {
           kind: "drill",
@@ -140,7 +140,7 @@ export const day2: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "完成 `python/exercises/day2_bigram.py`：`encode / decode`、`get_batch`（右移一位的 x / y）、`BigramLM.forward` 与 `generate`。训练 300 步后验证损失必须低于 $\\log V$。",
+          text: "完成 `python/exercises/day2_bigram.py`：`encode / decode`、`get_batch`（右移一位的 x / y）、`BigramLM.forward` 与 `generate`。训练 300 步后，在同一练习语料抽取的新批次上，损失应低于 $\\log V$。",
         },
         {
           kind: "drill",
@@ -167,7 +167,7 @@ export const day2: Lesson = {
         { kind: "code", lang: "bash", title: "运行", source: { text: "cd python\nuv run pytest exercises -k day2 -q" } },
         {
           kind: "p",
-          text: "验收：Tokenizer 往返 `decode(encode(s)) == s`；`get_batch` 的 `y` 恰好是 `x` 右移一位；训练后验证损失 < $\\log V$；生成长度正确且只包含词表内字符。",
+          text: "验收：Tokenizer 往返 `decode(encode(s)) == s`；`get_batch` 的 `y` 恰好是 `x` 右移一位；训练后同一练习语料的新批次损失 < $\\log V$；生成长度正确且只包含词表内字符。",
         },
       ],
     },
@@ -186,8 +186,8 @@ export const day2: Lesson = {
   criteria: [
     { id: "ar", text: "写出自回归分解，并区分它与 Bigram 的马尔可夫假设。" },
     { id: "ce-grad", text: "推导交叉熵对 logits 的梯度 p − onehot。" },
-    { id: "bigram", text: "Bigram LM 训练后验证损失低于 log V，并能采样。" },
-    { id: "ppl", text: "能把损失换算成困惑度并解释其含义。" },
+    { id: "bigram", text: "Bigram LM 训练后能采样，在同一练习语料抽取的新批次上，损失低于 log V。" },
+    { id: "ppl", text: "按实际监督位置合并 NLL，再换算困惑度并解释其含义。" },
   ],
   exercise: {
     file: "python/exercises/day2_bigram.py",

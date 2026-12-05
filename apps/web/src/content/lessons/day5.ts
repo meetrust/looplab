@@ -51,7 +51,7 @@ export const day5: Lesson = {
         },
         {
           kind: "p",
-          text: "$\\beta_r$ 是**逐 token 的标量**（形状 $(B,N,1)$），沿隐藏维度广播；每轮有自己的 $w_r\\in\\mathbb R^d$、$b_r$ 和 RMSNorm 增益，共 $2d+1$ 个参数。$\\beta\\equiv0$ 时 $S_T=S_0$，核心被跳过；$\\beta\\equiv1$ 时 $S_{r+1}=R_\\theta(S_r)$，退化为直接迭代。",
+          text: "$\\beta_r$ 是**逐 token 的标量**（形状 $(B,N,1)$），沿隐藏维度广播；每轮有自己的 $w_r\\in\\mathbb R^d$、$b_r$ 和 RMSNorm 增益，共 $2d+1$ 个参数。$\\beta\\equiv0$ 时 $S_T=S_0$，当前实现仍计算候选 Core；$\\beta\\equiv1$ 时 $S_{r+1}=R_\\theta(S_r)$，退化为直接迭代。",
         },
         {
           kind: "drill",

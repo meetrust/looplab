@@ -1,4 +1,4 @@
-import { countParams, estimateBudget, formatCount, REFERENCE_CONFIG } from "@looplab/core";
+import { countParams, estimateMatmulBudget, formatCount, REFERENCE_CONFIG } from "@looplab/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { AblationLab } from "@/components/labs/ablation-lab";
 import { ArchDiagram, ArchitectureLab } from "@/components/labs/architecture-lab";
@@ -13,21 +13,18 @@ export const Route = createFileRoute("/workbench")({
 
 function Workbench() {
   const p = countParams(REFERENCE_CONFIG);
-  const b = estimateBudget(REFERENCE_CONFIG);
+  const b = estimateMatmulBudget(REFERENCE_CONFIG, REFERENCE_CONFIG.context);
   return (
     <Atlas>
       <section className="page-head">
         <Eyebrow>RESEARCH WORKBENCH</Eyebrow>
         <h1>模型工作台</h1>
-        <p className="lede">
-          把结构、参数、计算预算与真实实验结果放在一起看：先在这里确定配置和预算口径，再到 Python 工程里训练与消融，最后把导出的 JSON
-          拖回来对照分析。
-        </p>
+        <p className="lede">核对模型配置与计算预算，查看冻结的正式研究结果，或导入 Python 导出的 V1 / V2 JSON。</p>
         <div className="stats" data-ts-repeat-group="workbench-stats" data-ts-gap="sp-3">
           <Stat value={p.total.toLocaleString("en-US")} label="参考模型总参数（去重）" />
           <Stat value={p.effectiveDepth} label="有效层执行 L_eff = 1 + 2·2 + 1" />
           <Stat value={formatCount(p.unsharedTotal)} label="同深度不共享对照的参数" />
-          <Stat value={formatCount(b.trainFlopsPerToken)} label="训练 FLOPs / token（估算，N = 512）" />
+          <Stat value={formatCount(b.trainDenseMatmulFlopsPerPositionEstimate)} label="训练 FLOPs / 位置（完整矩阵估算，N = 512）" />
         </div>
       </section>
       <section aria-labelledby="wb-arch-h">
@@ -46,7 +43,7 @@ function Workbench() {
         <SectionHead
           idx="02"
           title="参数与计算预算"
-          sub="修改任一维度，参数、执行量、存储与同深度不共享对照同步重算。"
+          sub="修改模型维度与本次输入长度，重算参数、完整矩阵与理想因果预算。"
           meta="BUDGET"
           id="wb-budget-h"
         />
@@ -63,12 +60,12 @@ function Workbench() {
         <CodeBlock
           lang="bash"
           title="终端"
-          code={`cd python\nuv sync\nuv run looplab params --preset reference          # 8,396,034\nuv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny\nuv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力"\nuv run looplab ablate --task vartrack --match params --seeds 0 1 --steps 300 --context 48 --out runs/ablation.json`}
+          code={`cd python\nuv sync --locked\nuv run looplab params --preset reference          # 8,396,034\nuv run looplab train --preset tiny --task corpus --steps 300 --out runs/tiny\nuv run looplab generate --checkpoint runs/tiny/model.pt --prompt "注意力"\nuv run looplab experiment-v2 --experiment-id local-smoke --task parens --context 26 --steps 12 --warmup 2 --eval-every 3 --batch-size 4 --seeds 3 --device cpu --threads 1 --out runs/local-smoke`}
         />
       </section>
       <section aria-labelledby="wb-abl-h">
-        <SectionHead idx="04" title="导入实验结果并对照分析" meta="ANALYSIS" id="wb-abl-h" />
-        <AblationLab />
+        <SectionHead idx="04" title="正式研究与实验导入" meta="ANALYSIS" id="wb-abl-h" />
+        <AblationLab resultHeading="h3" />
       </section>
     </Atlas>
   );

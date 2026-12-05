@@ -1,0 +1,1089 @@
+{
+  "documentKind": "Independent scientific regression seed oracles; not production schema or generated Golden",
+  "revision": "1.0",
+  "baseline": {
+    "repository": "https://github.com/meetrust/looplab",
+    "commit": "9f476d98c128ecd30c2f3785124404f7458c6989",
+    "tree": "67f6310dd6bb10fe80748f027fc0cfd06d7768f5",
+    "archiveCommit": "3340e97d6a48de3e04c0771e839447d0e7c4b67f",
+    "historicalJsonBlob": "e34749396d8cba830772c9db88dce2e027a50c16"
+  },
+  "instructions": [
+    "Freeze this original file; create runnable regression tests for the applicable phase from inputs and expected results.",
+    "Keep independently derived expected values distinct from observed old and new results. Do not generate or overwrite these expectations from implementation under test.",
+    "All floating-point oracles use float64 absolute/relative tolerance declared before execution, initially aligned with existing 1e-9 fixture contract; integer counts/IDs must be exact.",
+    "Cases O-01–O-15 are seed tests and behavioral specifications, not exhaustive coverage. Preserve original fixtures and add actual Red/Green evidence.",
+    "A starts O-01–O-07/O-09/O-13 applicable scopes. Later cases guide B/C/D, not execution authorization.",
+    "No new implementation or new scientific training run has been verified by this document."
+  ],
+  "baselineObservations": {
+    "classification": "actual old-code preflight and historical record checks, not candidate acceptance",
+    "environment": {
+      "device": "CPU",
+      "torchVersion": "2.10.0+cpu",
+      "threads": 1,
+      "platform": "Linux"
+    },
+    "sourceVerification": {
+      "archive": "looplab-surface-gap-integration-acceptance.zip",
+      "tarMember": "source/looplab-3340e97d6a48de3e04c0771e839447d0e7c4b67f.tar.gz",
+      "verifiedBlobs": {
+        "python/src/looplab/train.py": "9a94154c11dddbfc4a107141756b0aab76a7d351",
+        "python/src/looplab/router.py": "1754318b34acd919d4cbdcaeb16a49d15dcc3802",
+        "python/src/looplab/config.py": "41311fba722ed85184afd1c2bdcb480312b15189",
+        "python/src/looplab/attention.py": "152c6f772903ff7f31c6882154c349e0780fe239",
+        "python/src/looplab/data.py": "89b3e22a9eba6f527c9ebc314bf2162a8bf710cb",
+        "python/src/looplab/tasks.py": "d4ddda12dd17711cb896a5112dffe3d265295a10",
+        "python/src/looplab/ablation.py": "d009e98aa7cc0804b563bc8b99c59c8905019b19",
+        "python/runs/ablation-vartrack-params.json": "e34749396d8cba830772c9db88dce2e027a50c16"
+      }
+    },
+    "observations": [
+      {
+        "id": "PRE-01",
+        "method": "TopKRouter(8,4,2).double(), zero router weight, x=zeros(1,8) float64",
+        "actualIndices": [
+          [
+            2,
+            3
+          ]
+        ],
+        "oracle": "O-06",
+        "scope": "specific old-code CPU environment; PyTorch topk tie indices are not guaranteed stable"
+      },
+      {
+        "id": "PRE-02",
+        "method": "Actual evaluate with controlled mock data returning 2 then 6 supervised targets and mock model lm_loss 2 then 1; eval_batches=2",
+        "actual": 1.5,
+        "oracle": "O-08",
+        "scope": "aggregation algorithm, not trained-model loss"
+      },
+      {
+        "id": "PRE-03",
+        "method": "TaskData(vartrack,48).batch(train,4,Generator seed7) vs same val seed7",
+        "actualTensorsEqual": true,
+        "oracle": "O-10",
+        "scope": "split ignored, not proof historical random samples actually overlapped"
+      },
+      {
+        "id": "PRE-04",
+        "method": "1000 old parens(random.Random(57),8) samples; classify Y iff count(() == count())",
+        "countShortcutCorrect": 1000,
+        "samples": 1000,
+        "oracle": "O-10",
+        "scope": "generator shortcut, not model accuracy"
+      },
+      {
+        "id": "PRE-05",
+        "method": "lr_at(4,TrainConfig(steps=6 or 12,warmup=2))",
+        "actual": [
+          0.0016500000000000002,
+          0.002742172942406179
+        ],
+        "oracle": "O-12",
+        "scope": "different schedule horizons; no complete resume run performed"
+      },
+      {
+        "id": "PRE-06",
+        "method": "LoopLM(REFERENCE).num_parameters() and count_parameters(REFERENCE)",
+        "actual": 8396034,
+        "oracle": "O-01",
+        "scope": "instantiated count, not training"
+      },
+      {
+        "id": "PRE-07",
+        "method": "read all 8 historical runs, verify train_flops_per_token(config)*trainTokens == historical trainFlopsEstimate",
+        "matched": 8,
+        "total": 8,
+        "oracle": "O-04",
+        "scope": "archival arithmetic; no re-training"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "O-01",
+      "phase": "03-A",
+      "title": "精确参考模型参数与两个预算口径",
+      "inputs": {
+        "config": {
+          "d": 256,
+          "heads": 4,
+          "vocab": 4096,
+          "context": 512,
+          "prelude": 1,
+          "core": 2,
+          "coda": 1,
+          "T": 2,
+          "ffn": "moe",
+          "E": 4,
+          "k": 2,
+          "f": 512,
+          "gate": "learned",
+          "tieEmbeddings": true
+        },
+        "actualN": 512
+      },
+      "expected": {
+        "independentBlocks": 4,
+        "effectiveDepth": 6,
+        "blockParams": 1836544,
+        "embeddingParams": 1048576,
+        "untiedExtraParams": 1048576,
+        "allBlockParams": 7346176,
+        "gateParams": 1026,
+        "finalNormParams": 256,
+        "totalParams": 8396034,
+        "forwardDenseMatmulFlopsPerPosition": 17839104,
+        "trainDenseMatmulFlopsPerPositionEstimate": 53517312,
+        "forwardIdealCausalMatmulFlopsPerPosition": 16269312,
+        "trainIdealCausalMatmulFlopsPerPositionEstimate": 48807936
+      },
+      "basis": "解析：4 个投影、2 个 norm、4 个三矩阵专家和 router；共享块只存一份，执行深度 6；1 MAC=2 FLOPs，训练近似 3×。",
+      "notes": "实际 PyTorch 2.10.0 CPU count 已核实；这里的 FLOPs 是解析期望，不是硬件实测或训练完成证明。"
+    },
+    {
+      "id": "O-02",
+      "phase": "03-A",
+      "title": "小模型手算预算",
+      "inputs": {
+        "config": {
+          "d": 8,
+          "heads": 2,
+          "vocab": 16,
+          "context": 5,
+          "prelude": 1,
+          "core": 1,
+          "coda": 1,
+          "T": 2,
+          "ffn": "moe",
+          "E": 4,
+          "k": 2,
+          "f": 16,
+          "gate": "learned",
+          "tieEmbeddings": true
+        },
+        "actualN": 5,
+        "batchSize": 2
+      },
+      "expected": {
+        "independentBlocks": 3,
+        "effectiveDepth": 4,
+        "blockParams": 1840,
+        "totalParams": 5690,
+        "linearFlopsPerBlockPerPosition": 2112,
+        "denseAttentionFlopsPerBlockPerPosition": 160,
+        "idealCausalAttentionFlopsPerBlockPerPosition": 96,
+        "learnedGateMatmulFlopsPerPosition": 32,
+        "headMatmulFlopsPerPosition": 256,
+        "forwardDenseMatmulFlopsPerPosition": 9376,
+        "forwardIdealCausalMatmulFlopsPerPosition": 9120,
+        "trainDenseMatmulFlopsPerPositionEstimate": 28128,
+        "trainIdealCausalMatmulFlopsPerPositionEstimate": 27360,
+        "trainDenseStepEstimate": 281280,
+        "trainIdealCausalStepEstimate": 273600
+      },
+      "basis": "解析：Q/K/V/O=512；router=64；2 个激活专家的 SwiGLU 线性矩阵=1536；按 4 个 block 执行。",
+      "notes": "使用 actual N=5 与 x.numel=10；不使用监督 token 分母。"
+    },
+    {
+      "id": "O-03",
+      "phase": "03-A",
+      "title": "带右侧 PAD 的变长 batch 计数及累计",
+      "inputs": {
+        "config": {
+          "d": 8,
+          "heads": 2,
+          "vocab": 16,
+          "context": 5,
+          "prelude": 1,
+          "core": 1,
+          "coda": 1,
+          "T": 2,
+          "ffn": "moe",
+          "E": 4,
+          "k": 2,
+          "f": 16,
+          "gate": "learned",
+          "tieEmbeddings": true
+        },
+        "ignoreIndex": -100,
+        "steps": [
+          {
+            "x": [
+              [
+                2,
+                3,
+                4,
+                0,
+                0
+              ],
+              [
+                5,
+                6,
+                7,
+                8,
+                0
+              ]
+            ],
+            "y": [
+              [
+                -100,
+                4,
+                1,
+                -100,
+                -100
+              ],
+              [
+                -100,
+                -100,
+                8,
+                1,
+                -100
+              ]
+            ],
+            "validInputMask": [
+              [
+                true,
+                true,
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                true,
+                true,
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "x": [
+              [
+                2,
+                3,
+                4
+              ]
+            ],
+            "y": [
+              [
+                -100,
+                4,
+                1
+              ]
+            ],
+            "validInputMask": [
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "B": 2,
+            "N": 5,
+            "processedPositions": 10,
+            "nonPadPositions": 7,
+            "supervisedPositions": 4,
+            "paddingPositions": 3,
+            "examples": 2,
+            "trainDenseMatmulEstimate": 281280,
+            "trainIdealCausalMatmulEstimate": 273600
+          },
+          {
+            "B": 1,
+            "N": 3,
+            "processedPositions": 3,
+            "nonPadPositions": 3,
+            "supervisedPositions": 2,
+            "paddingPositions": 0,
+            "examples": 1,
+            "trainDenseMatmulEstimate": 82080,
+            "trainIdealCausalMatmulEstimate": 80928
+          }
+        ],
+        "total": {
+          "processedPositions": 13,
+          "nonPadPositions": 10,
+          "supervisedPositions": 6,
+          "paddingPositions": 3,
+          "examples": 3,
+          "optimizerUpdates": 2,
+          "trainDenseMatmulEstimate": 363360,
+          "trainIdealCausalMatmulEstimate": 354528
+        }
+      },
+      "basis": "逐行数 tensor 元素、显式 mask、目标非 IGNORE；N=3 虽然配置最大为 5，实际形状估算使用 3。",
+      "notes": "监督目标 EOS 可存在于 x 的有效前缀，不等于输入 token 值；padding 仍执行计算。"
+    },
+    {
+      "id": "O-04",
+      "phase": "03-A",
+      "title": "真实历史 8 个 run 的错误分母与独立重估",
+      "inputs": {
+        "sourcePaths": [
+          "python/runs/ablation-vartrack-params.json",
+          "apps/web/src/content/data/ablation-vartrack-params.json"
+        ],
+        "blobSha1": "e34749396d8cba830772c9db88dce2e027a50c16",
+        "sha256": "6ab9ecf5fa59b7077aaa315b68cf02fe7e0a80e7feb787bf234f14a6df1f6aa9",
+        "steps": 300,
+        "batchSize": 32,
+        "actualN": 48,
+        "seeds": [
+          0,
+          1
+        ]
+      },
+      "expected": {
+        "historicalRuns": 8,
+        "processedPositionsPerRun": 460800,
+        "supervisedPositionsPerRun": 19200,
+        "processedOverSupervised": 24,
+        "variants": [
+          {
+            "variant": "A_dense",
+            "f": 512,
+            "totalParams": 463424,
+            "effectiveDepth": 4,
+            "legacyFlops": 54765158400,
+            "idealTrainFlopsPerPosition": 2852352,
+            "denseTrainFlopsPerPosition": 2924544,
+            "idealReestimate": 1314363801600,
+            "denseReestimate": 1347629875200,
+            "seeds": [
+              0,
+              1
+            ]
+          },
+          {
+            "variant": "B_moe",
+            "f": 128,
+            "totalParams": 464448,
+            "effectiveDepth": 4,
+            "legacyFlops": 32233881600,
+            "idealTrainFlopsPerPosition": 1678848,
+            "denseTrainFlopsPerPosition": 1751040,
+            "idealReestimate": 773613158400,
+            "denseReestimate": 806879232000,
+            "seeds": [
+              0,
+              1
+            ]
+          },
+          {
+            "variant": "C_loop_dense",
+            "f": 512,
+            "totalParams": 463682,
+            "effectiveDepth": 6,
+            "legacyFlops": 81926553600,
+            "idealTrainFlopsPerPosition": 4267008,
+            "denseTrainFlopsPerPosition": 4375296,
+            "idealReestimate": 1966237286400,
+            "denseReestimate": 2016136396800,
+            "seeds": [
+              0,
+              1
+            ]
+          },
+          {
+            "variant": "D_loop_moe",
+            "f": 128,
+            "totalParams": 464706,
+            "effectiveDepth": 6,
+            "legacyFlops": 48129638400,
+            "idealTrainFlopsPerPosition": 2506752,
+            "denseTrainFlopsPerPosition": 2615040,
+            "idealReestimate": 1155111321600,
+            "denseReestimate": 1205010432000,
+            "seeds": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "basis": "固定原始 JSON + 独立矩阵形状推导，8/8 旧 FLOPs 与理论估算×监督数一致。",
+      "notes": "重估不是新训练或测得 FLOPs；不从现有记录推断非 PAD 数。保留原始 bytes 与旧曲线。"
+    },
+    {
+      "id": "O-05",
+      "phase": "03-A",
+      "title": "边界 N=1、固定门控、非绑定与 dense",
+      "inputs": {
+        "baseConfig": {
+          "d": 8,
+          "heads": 2,
+          "vocab": 16,
+          "context": 5,
+          "prelude": 1,
+          "core": 1,
+          "coda": 1,
+          "T": 2,
+          "ffn": "moe",
+          "E": 4,
+          "k": 2,
+          "f": 16,
+          "gate": "learned",
+          "tieEmbeddings": true
+        },
+        "configOverrides": [
+          {
+            "actualN": 1
+          },
+          {
+            "gate": "fixed",
+            "fixedBeta": 0,
+            "actualN": 5
+          },
+          {
+            "tieEmbeddings": false,
+            "actualN": 5
+          },
+          {
+            "ffn": "dense",
+            "actualN": 5
+          }
+        ]
+      },
+      "expected": {
+        "cases": [
+          {
+            "totalParams": 5690,
+            "effectiveDepth": 4,
+            "trainDensePerPositionEstimate": 26592,
+            "trainIdealPerPositionEstimate": 26592
+          },
+          {
+            "totalParams": 5656,
+            "effectiveDepth": 4,
+            "trainDensePerPositionEstimate": 28032,
+            "trainIdealPerPositionEstimate": 27264,
+            "coreBlockExecutionCount": 2
+          },
+          {
+            "totalParams": 5818,
+            "effectiveDepth": 4,
+            "trainDensePerPositionEstimate": 28128,
+            "trainIdealPerPositionEstimate": 27360
+          },
+          {
+            "totalParams": 2138,
+            "effectiveDepth": 4,
+            "trainDensePerPositionEstimate": 18144,
+            "trainIdealPerPositionEstimate": 17376
+          }
+        ]
+      },
+      "basis": "N=1 时完整与三角相同；fixed 无 gate 参数/投影但 beta=0 仍执行 core；非绑定增加 V*d 参数，不增加一次 head 投影；dense FFN 无 router。",
+      "notes": "独立计数与真实 hooks 验证；不得为 beta=0 假设 compute short-circuit。"
+    },
+    {
+      "id": "O-06",
+      "phase": "03-A",
+      "title": "稳定 Top-K 精确平局及近似非平局",
+      "inputs": {
+        "rows": [
+          {
+            "logits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "k": 2,
+            "mode": "renorm"
+          },
+          {
+            "logits": [
+              0,
+              1e-08,
+              0,
+              -1
+            ],
+            "k": 2,
+            "mode": "renorm"
+          },
+          {
+            "logits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "k": 1,
+            "mode": "raw"
+          },
+          {
+            "logits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "k": 4,
+            "mode": "renorm"
+          }
+        ],
+        "dtype": "float64"
+      },
+      "expected": {
+        "selectedExpertIds": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "uniformTop2": {
+          "probs": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "slotFractions": [
+            0.5,
+            0.5,
+            0,
+            0
+          ],
+          "balanceLoss": 1
+        },
+        "uniformTop1RawWeight": 0.25
+      },
+      "basis": "严格按概率降序，精确平局 ID 升序；不使用 epsilon 修改非平局。",
+      "notes": "旧 Python 在本轮 CPU 环境真实输出 [2,3]；不同环境的旧索引不保证相同，证明契约缺失比特定 Red 数值更重要。"
+    },
+    {
+      "id": "O-07",
+      "phase": "03-A",
+      "title": "稀疏专家分发与独立聚合",
+      "inputs": {
+        "probabilityRows": [
+          [
+            0.4,
+            0.3,
+            0.2,
+            0.1
+          ],
+          [
+            0.1,
+            0.2,
+            0.3,
+            0.4
+          ]
+        ],
+        "logitConstruction": "log(p_e)",
+        "k": 2,
+        "mode": "renorm",
+        "expertOutput": "expert(e,t)=[e+1,t+1], e,t zero-based"
+      },
+      "expected": {
+        "indices": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "weights": [
+          [
+            0.5714285714285714,
+            0.42857142857142855
+          ],
+          [
+            0.5714285714285714,
+            0.42857142857142855
+          ]
+        ],
+        "counts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "slotFractions": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "pBar": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "balanceLoss": 1,
+        "selectedTokenExpertAssignments": 4,
+        "denseAssignments": 8,
+        "weightedOutputs": [
+          [
+            1.4285714285714286,
+            1
+          ],
+          [
+            3.5714285714285716,
+            2
+          ]
+        ],
+        "gradientProperties": [
+          "Top-1 renorm LM-only router gradient is zero up to floating-point tolerance",
+          "Top-1 raw generic nondegenerate LM-only gradient is nonzero",
+          "Top-2 renorm generic nondegenerate LM-only gradient is nonzero"
+        ]
+      },
+      "basis": "手算概率、槽位及加权和；真实梯度测试使用非退化输入，不在 Top-K 切换点声称可微。",
+      "notes": "专家 token 行数与 Module 调用次数分别记录；一次 Module 可处理多行。"
+    },
+    {
+      "id": "O-08",
+      "phase": "03-B",
+      "title": "监督位置加权验证损失",
+      "inputs": {
+        "batches": [
+          {
+            "supervisedPositions": 2,
+            "meanNll": 2,
+            "sumNll": 4
+          },
+          {
+            "supervisedPositions": 6,
+            "meanNll": 1,
+            "sumNll": 6
+          }
+        ]
+      },
+      "expected": {
+        "totalSupervised": 8,
+        "totalNll": 10,
+        "weightedValLoss": 1.25,
+        "perplexity": 3.4903429574618414,
+        "incorrectUnweightedBatchMean": 1.5,
+        "zeroSupervisedBatch": "reject or explicitly invalid, no NaN/0-pass"
+      },
+      "basis": "按所有监督位置 NLL 总和除以位置总数；exp(1.25)。",
+      "notes": "实际旧 evaluate 以受控 mock loss 返回 1.5；并非真实模型 NLL 测量。"
+    },
+    {
+      "id": "O-09",
+      "phase": "03-A/03-B",
+      "title": "同一计时范围的吞吐及恢复累计",
+      "inputs": {
+        "ledger": "O-03 total",
+        "trainDurationSec": 2,
+        "runWallSec": 5,
+        "segments": [
+          {
+            "processedPositions": 10,
+            "supervisedPositions": 4
+          },
+          {
+            "processedPositions": 3,
+            "supervisedPositions": 2
+          }
+        ]
+      },
+      "expected": {
+        "processedPositionsPerSec": 6.5,
+        "supervisedPositionsPerSec": 3,
+        "cumulativeProcessedPositions": 13,
+        "cumulativeSupervisedPositions": 6,
+        "zeroOrUnmeasuredDuration": "null/invalid with reason; never fake zero throughput or divide by unrelated run wall"
+      },
+      "basis": "13/2 与 6/2；恢复累计两段，计时范围一致。",
+      "notes": "实际设备同步、计时及 resume 在 B 完整验证。"
+    },
+    {
+      "id": "O-10",
+      "phase": "03-B",
+      "title": "数据切分及任务独立 oracle",
+      "inputs": {
+        "parens": [
+          {
+            "prompt": "(())?",
+            "expectedAnswer": "Y"
+          },
+          {
+            "prompt": "())(?",
+            "expectedAnswer": "N"
+          },
+          {
+            "prompt": ")(?",
+            "expectedAnswer": "N"
+          }
+        ],
+        "vartrack": {
+          "prompt": "a=7;z=4;b=a;c=b;c?",
+          "expectedAnswer": "7"
+        },
+        "add": {
+          "prompt": "99+99=",
+          "expectedAnswer": "198"
+        },
+        "corpusWindow": {
+          "splitTokenCount": 5,
+          "context": 4
+        },
+        "splitExample": {
+          "train": [
+            "p1",
+            "p2"
+          ],
+          "val": [
+            "p3"
+          ],
+          "test": [
+            "p4"
+          ],
+          "negativeVal": [
+            "p2"
+          ]
+        }
+      },
+      "expected": {
+        "firstTwoParensHaveEqualCounts": true,
+        "simpleCountFailsHardNegative": true,
+        "vartrackAnswer": "7",
+        "addAnswer": "198",
+        "corpusValidStartIndices": [
+          0
+        ],
+        "disjointSplitAccepted": true,
+        "overlapSplitRejected": true
+      },
+      "basis": "独立栈/整数计数前缀、赋值解析、整数加法、窗口数学与集合交集。",
+      "notes": "固定旧 parens 1000/1000 计数捷径是源代码实测，不是模型表现。有限 prompt 容量不可假造。"
+    },
+    {
+      "id": "O-11",
+      "phase": "03-B",
+      "title": "Prompt-only greedy 与每样本 EOS",
+      "inputs": {
+        "eosId": 1,
+        "validOutputIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "promptIds": [
+          2,
+          3
+        ],
+        "answerIds": [
+          7,
+          8
+        ],
+        "candidateGeneratedIds": [
+          [
+            7,
+            8,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            7,
+            8,
+            9,
+            1
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            7,
+            99,
+            1
+          ]
+        ],
+        "batchExample": {
+          "row1Answer": [
+            7
+          ],
+          "row2Answer": [
+            7,
+            8
+          ],
+          "row1Events": [
+            7,
+            1
+          ],
+          "row2Events": [
+            7,
+            8,
+            1
+          ]
+        }
+      },
+      "expected": {
+        "exactMatch": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "rowStopAfterNewTokenCount": [
+          2,
+          3
+        ],
+        "eosPerSampleRequired": true,
+        "modelInputMustNotContainGoldAnswer": true
+      },
+      "basis": "逐例验证答案+EOS、长度及合法 token；两行 EOS 时刻不同。",
+      "notes": "EOS 后的 batch padding 不是新生成 token。teacher-forced strict EM 在等价条件下可与 greedy EM 相等，独立生成测试验证真实路径。"
+    },
+    {
+      "id": "O-12",
+      "phase": "03-B",
+      "title": "冻结完整训练计划与断点恢复",
+      "inputs": {
+        "schedule": {
+          "lr": 0.003,
+          "minLrRatio": 0.1,
+          "warmup": 2,
+          "stepZeroBased": 4,
+          "totalStepsA": 6,
+          "totalStepsB": 12
+        },
+        "resumeScenario": {
+          "plannedTotalSteps": 12,
+          "interruptAfterUpdates": 6,
+          "warmup": 2,
+          "evalEvery": 3,
+          "seed": 3
+        }
+      },
+      "expected": {
+        "legacyLrAtStep4Horizon6": 0.00165,
+        "legacyLrAtStep4Horizon12": 0.002742172942406179,
+        "differentHorizonsAreDifferentExperiments": true,
+        "sameHorizonResumeInvariants": [
+          "identical batch IDs and LR sequence",
+          "same final model and optimizer under fixed CPU environment and declared tolerance",
+          "same cumulative counters and history",
+          "same val sample stream and final metric",
+          "reject incompatible data/config or unsafe checkpoint"
+        ]
+      },
+      "basis": "余弦学习率以总步数为 horizon；实际旧函数验证两者不同。",
+      "notes": "禁止使用不同 total steps 模拟中断；必须跨 warmup 后和验证点。"
+    },
+    {
+      "id": "O-13",
+      "phase": "03-A/03-B",
+      "title": "非法配置与数值防御",
+      "inputs": {
+        "baseConfig": {
+          "d": 8,
+          "heads": 2,
+          "vocab": 16,
+          "context": 5,
+          "prelude": 1,
+          "core": 1,
+          "coda": 1,
+          "T": 2,
+          "ffn": "moe",
+          "E": 4,
+          "k": 2,
+          "f": 16,
+          "gate": "learned",
+          "tieEmbeddings": true
+        },
+        "invalidOverrides": [
+          {
+            "heads": 0
+          },
+          {
+            "d": 7
+          },
+          {
+            "prelude": -1
+          },
+          {
+            "core": 0
+          },
+          {
+            "T": 0
+          },
+          {
+            "k": 5
+          },
+          {
+            "f": 0
+          },
+          {
+            "vocab": 1
+          },
+          {
+            "context": 0
+          },
+          {
+            "d": true
+          },
+          {
+            "gate": "unknown"
+          },
+          {
+            "fixedBeta": 1.1
+          },
+          {
+            "routeMode": "unknown"
+          }
+        ],
+        "nonJsonLiteralCases": [
+          "NaN",
+          "Infinity",
+          "negative infinity",
+          "all IGNORE_INDEX target tensor",
+          "target shape mismatch",
+          "out-of-vocab target"
+        ]
+      },
+      "expected": {
+        "invalidInputs": "reject with explicit diagnostic, no misleading valid metrics or silent fallback"
+      },
+      "basis": "数学维度、离散类型、定义域与 loss/JSON 有限性。",
+      "notes": "按实际接口映射输入名；不要把非 JSON 字符串 NaN 当成实际数值测试。"
+    },
+    {
+      "id": "O-14",
+      "phase": "03-D",
+      "title": "交换 schema 与语义验证反例",
+      "inputs": {
+        "mutations": [
+          "duplicate run ID",
+          "duplicate variant-seed inside one comparison group",
+          "different task or eval manifest in one aggregated cohort",
+          "mismatched step/curve arrays",
+          "successCount > sampleCount",
+          "train count or budget arithmetic mismatch",
+          "parameter count contradicts model config",
+          "wrong routing dimension or load normalization",
+          "wrong gate histogram sample total",
+          "missing D reference for claimed matched comparison",
+          "single run masquerading as full matrix",
+          "nonfinite/unsafe numeric value",
+          "v1 legacy treated as new v2 generated evaluation",
+          "synthetic/actual mixed without distinct grouping"
+        ]
+      },
+      "expected": {
+        "semanticInvalid": "reject or mark explicit incompatible/unmatched/partial per frozen schema; no false PASS or cross-group aggregates",
+        "legacyV1": "read only with original methods labeled",
+        "untrustedImport": "self-declared real not independent certification"
+      },
+      "basis": "跨字段与分组语义不能仅由结构 schema 证明。",
+      "notes": "具体 v2 输入 JSON 在 B 冻结后实现，A 先保留 legacy 标签；这是行为期望，不是现成 v2 schema。"
+    },
+    {
+      "id": "O-15",
+      "phase": "03-C/03-D",
+      "title": "独立 seed 统计边界",
+      "inputs": {
+        "scores": [
+          0.5,
+          0.75,
+          1.0
+        ],
+        "oneSeed": [
+          0.75
+        ],
+        "empty": [],
+        "paired": {
+          "D": {
+            "0": 0.75,
+            "1": 0.5,
+            "2": 0.75
+          },
+          "A": {
+            "0": 0.5,
+            "1": 0.75,
+            "3": 1.0
+          }
+        }
+      },
+      "expected": {
+        "mean": 0.75,
+        "sampleSd": 0.25,
+        "sem": 0.14433756729740646,
+        "n": 3,
+        "singleSeed": {
+          "mean": 0.75,
+          "sd": null,
+          "sem": null,
+          "n": 1
+        },
+        "empty": {
+          "mean": null,
+          "sd": null,
+          "sem": null,
+          "n": 0
+        },
+        "pairedCommonSeeds": [
+          0,
+          1
+        ],
+        "pairedDifferences": [
+          0.25,
+          -0.25
+        ],
+        "pairedMeanDifference": 0,
+        "pairedN": 2,
+        "unpairedSeedIds": {
+          "D": [
+            2
+          ],
+          "A": [
+            3
+          ]
+        }
+      },
+      "basis": "样本标准差除 S−1、SEM 除 √S；按实际相交 seed 作配对。",
+      "notes": "保留原用于教学的 meanStd 行为，研究聚合使用定义明确的新 helper；不要静默修改旧测验。"
+    }
+  ]
+}

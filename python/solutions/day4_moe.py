@@ -14,7 +14,8 @@ class TopKRouter(nn.Module):
 
     def forward(self, h: Tensor):
         probs = torch.softmax(self.proj(h), dim=-1)
-        top_p, idx = probs.topk(self.k, dim=-1)
+        idx = probs.argsort(dim=-1, descending=True, stable=True)[:, : self.k]
+        top_p = probs.gather(-1, idx)
         w = top_p / top_p.sum(-1, keepdim=True) if self.mode == "renorm" else top_p
         counts = torch.bincount(idx.reshape(-1), minlength=self.E)
         f = counts.to(probs.dtype) / (h.shape[0] * self.k)

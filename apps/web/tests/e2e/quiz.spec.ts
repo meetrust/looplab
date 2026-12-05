@@ -32,7 +32,10 @@ test("题卡：未选信心不能核对；只有第一次作答计分，再答�
   await card.getByRole("radio", { name: "有把握" }).click();
   await card.getByRole("button", { name: "核对答案" }).click();
   await expect(card.getByRole("status")).toContainText("回答不对");
-  await expect(card.locator(".myth-card")).toContainText("负载统计 f 按 token 数 N 归一化");
+  const misconception = card.locator(".myth-card");
+  await expect(misconception).toContainText("辅助负载直接除以处理位置数");
+  await expect(misconception).toContainText("概率均值也只用有效位置");
+  await expect(misconception).toContainText("实际专家处理量包含 PAD");
   await expect(card.locator(".qmeta")).toContainText("第 2 次作答，不计分");
   await assertSurfaceGaps(
     page,

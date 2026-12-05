@@ -166,7 +166,7 @@ export const day3: Lesson = {
           left: [
             {
               kind: "p",
-              text: "单头版本先把数学写对：分数、掩码、Softmax、加权求和四行。`causal_mask` 返回上三角为 `-inf` 的矩阵，加到分数上。",
+              text: "单头版本先把数学写对：分数、掩码、Softmax、加权求和四行。`causal_mask` 返回上三角为 `-inf` 的矩阵，加到分数上。当前 $QK^\\top$ 和按权重乘 V 都生成或使用完整 $N\\times N$ 注意力矩阵。理论三角估算只计含对角线的因果区域。",
             },
             {
               kind: "p",

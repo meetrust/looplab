@@ -538,6 +538,8 @@ th .katex {
 .term pre {
   tab-size: 4;
   overflow: visible;
+  /* 使字体变化引起的行宽变化也能被外层 ScrollRegion 的 ResizeObserver 检测到。 */
+  min-inline-size: max-content;
 }
 .term pre,
 .term code,
@@ -643,6 +645,23 @@ code {
   padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-2xs);
   color: var(--faint);
+}
+
+.research-facts {
+  margin-block: var(--sp-2);
+  overflow-wrap: anywhere;
+}
+.research-facts dd {
+  margin-inline-start: 0;
+  color: var(--dim);
+}
+.research-table tbody th:first-child {
+  max-inline-size: 15ch;
+  overflow-wrap: anywhere;
+}
+.research-table td {
+  min-inline-size: 8ch;
+  overflow-wrap: anywhere;
 }
 
 /* 说明框（info 用中性色，警告用 warn，误区用 calib-card） */

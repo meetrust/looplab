@@ -5,7 +5,7 @@ import jsonschema
 import torch
 
 from looplab.ablation import match_variants, run_ablation
-from looplab.config import TINY, count_parameters, train_flops_per_token
+from looplab.config import DENSE_MATMUL_ESTIMATOR, TINY, ModelConfig, count_parameters, estimate_budget
 from looplab.data import CorpusData, TaskData
 from looplab.model import LoopLM, variants
 from looplab.tasks import TASKS, balanced
@@ -38,7 +38,13 @@ def test_training_reduces_loss_and_checkpoint_round_trip(tmp_path):
 def test_resume_continues_deterministically(tmp_path):
     data = TaskData("parens", SMOKE.context)
     full = train(SMOKE, data, TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3))
-    train(SMOKE, data, TrainConfig(steps=6, batch_size=8, eval_every=100, seed=3), checkpoint=tmp_path / "a.pt")
+    train(
+        SMOKE,
+        data,
+        TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3),
+        checkpoint=tmp_path / "a.pt",
+        stop_after=6,
+    )
     resumed = train(SMOKE, data, TrainConfig(steps=12, batch_size=8, eval_every=100, seed=3), resume=tmp_path / "a.pt")
     torch.testing.assert_close(
         torch.tensor(resumed.history.train_loss), torch.tensor(full.history.train_loss), rtol=1e-4, atol=1e-4
@@ -68,7 +74,10 @@ def test_tasks_are_correct():
 
 
 def test_budget_matching_reports_errors():
-    for mode, metric in [("params", count_parameters), ("flops", train_flops_per_token)]:
+    def dense_budget(c: ModelConfig) -> int:
+        return estimate_budget(c, SMOKE.context).dense_train_flops_per_position
+
+    for mode, metric in [("params", count_parameters), ("flops", dense_budget)]:
         m = match_variants(SMOKE, mode)
         ref = metric(m["D_loop_moe"][0])
         for name, (c, err) in m.items():
@@ -77,6 +86,7 @@ def test_budget_matching_reports_errors():
 
 
 def test_ablation_bundle_matches_shared_json_schema():
+    ledgers = []
     bundle = run_ablation(
         "vartrack",
         SMOKE,
@@ -85,10 +95,17 @@ def test_ablation_bundle_matches_shared_json_schema():
         match="params",
         only=["A_dense", "D_loop_moe"],
         log=False,
+        budget_ledgers=ledgers,
     )
     schema = json.loads((ROOT / "fixtures/schema/experiment-bundle.schema.json").read_text())
     jsonschema.validate(json.loads(json.dumps(bundle)), schema)
     d = next(r for r in bundle["runs"] if r["variant"] == "D_loop_moe")
+    ledger = next(r["trainingBudget"] for r in ledgers if r["id"] == d["id"])
+    totals = ledger["segment"]["totals"]
+    assert totals["processedPositions"] == 4 * 4 * SMOKE.context
+    assert totals["supervisedPositions"] == d["budget"]["trainTokens"] == 4 * 4 * 2
+    assert d["budget"]["trainFlopsEstimate"] == totals["trainDenseMatmulEstimate"]
+    assert d["budget"]["flopsFormula"].startswith(DENSE_MATMUL_ESTIMATOR)
     assert d["gates"] is not None and len(d["gates"]["meanBeta"]) == SMOKE.T
     assert d["routing"] is not None and len(d["routing"]["layers"]) == SMOKE.prelude + SMOKE.core * SMOKE.T + SMOKE.coda
 

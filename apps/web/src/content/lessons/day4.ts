@@ -26,7 +26,7 @@ export const day4: Lesson = {
       blocks: [
         {
           kind: "p",
-          text: "稠密 FFN 的计算量与参数量成正比。MoE 把 FFN 拆成 $E$ 个专家，再加一个**路由器**决定每个 token 交给谁：总参数随 $E$ 增长，单 token 的计算只随 $k$ 增长。代价是两个新问题：选择是离散的（不可微），以及专家可能忙闲不均。",
+          text: "MoE 把 FFN 拆成 $E$ 个专家，**路由器**为每个 token 选 $k$ 个。每 token 前向的矩阵乘法估算中，所选专家占 $6kdf$ FLOPs，路由投影占 $2dE$ FLOPs。代价是两个新问题：选择是离散的（不可微），以及专家可能忙闲不均。",
         },
         { kind: "item", id: "d4-p1" },
       ],
@@ -48,11 +48,11 @@ export const day4: Lesson = {
         {
           kind: "math",
           label: "EQ.4-3",
-          tex: "f_e=\\frac{\\#\\{(t,s):\\mathcal A_{t,s}=e\\}}{N\\cdot k},\\qquad \\bar p_e=\\frac1N\\sum_t p_{t,e},\\qquad L_{\\text{balance}}=E\\sum_{e=1}^{E}f_e\\,\\bar p_e",
+          tex: "f_e=\\frac{\\#\\{(t,s):t\\in\\mathcal V,\\,\\mathcal A_{t,s}=e\\}}{|\\mathcal V|\\cdot k},\\qquad \\bar p_e=\\frac1{|\\mathcal V|}\\sum_{t\\in\\mathcal V}p_{t,e},\\qquad L_{\\text{balance}}=E\\sum_{e=1}^{E}f_e\\,\\bar p_e",
         },
         {
           kind: "p",
-          text: "$f_e$ 是专家 $e$ 拿到的“分配槽位”比例（按 $N\\cdot k$ 归一化，所以 $\\sum_e f_e=1$），来自离散选择，**不可微**；$\\bar p_e$ 是平均路由概率，可微。路由完全均匀时 $f_e=\\bar p_e=1/E$，损失等于 1。本项目对每次 MoE 执行（层 × 轮）分别计算，再取平均，乘以系数 0.01 加到 LM 损失上。",
+          text: "$\\mathcal V$ 是非 PAD 的有效输入位置集合。$f_e$ 是有效位置的专家分配比例，来自离散选择。$\\bar p_e$ 对相同位置的路由概率取平均并保留梯度。均匀路由时 $f_e=\\bar p_e=1/E$，损失为 1。各次 MoE 损失取平均，再乘 0.01 加到 LM 损失。实际专家分发仍按全部 $B\\cdot N\\cdot k$ 个槽位计数。",
         },
         {
           kind: "drill",
@@ -99,7 +99,11 @@ export const day4: Lesson = {
             { name: "h", shape: "(M, d)", note: "`x.reshape(-1, d)`" },
             { name: "router.proj.weight", shape: "(E, d)", note: "参数量 $dE$" },
             { name: "probs", shape: "(M, E)", note: "每行和为 1" },
-            { name: "indices / weights", shape: "(M, k)", note: "`probs.topk(k)`；索引不可微" },
+            {
+              name: "indices / weights",
+              shape: "(M, k)",
+              note: "稳定降序 argsort 取前 k 项，再 gather 概率；精确平局先取较小专家编号，索引不可微",
+            },
             { name: "flat_expert / flat_token", shape: "(M·k,)", note: "每个槽位属于哪个专家、哪个 token" },
             { name: "slots（专家 e）", shape: "(n_e,)", note: "`(flat_expert == e).nonzero()`，$\\sum_e n_e=M\\cdot k$" },
             { name: "expert(h[tokens])", shape: "(n_e, d)", note: "只对分到的 token 计算" },
@@ -177,13 +181,16 @@ export const day4: Lesson = {
   mistakes: [
     {
       myth: "MoE 的参数量和计算量都按 E 倍增长。",
-      fact: "参数按 E 增长（3Edf），每 token 计算只按 k 增长（3kdf）；router 的 dE 两者都要计入。",
+      fact: "总参数是 3Edf + dE，含全部专家和 router。每 token 的矩阵乘法估算是 6kdf + 2dE FLOPs，含所选专家和完整路由投影。",
     },
     {
       myth: "负载均衡损失越小越好，可以把系数调大。",
       fact: "系数过大时 router 只顾均匀、不顾任务；Switch 论文的取值是 10⁻²。均匀时损失为 1，不会降到 0。",
     },
-    { myth: "f_e 按 token 数 N 归一化。", fact: "Top-k 时每个 token 占 k 个槽位，按 N·k 归一化才能让 Σf_e = 1；口径必须在报告中写明。" },
+    {
+      myth: "f_e 按 token 数 N 归一化。",
+      fact: "Top-k 时每个 token 占 k 个槽位，辅助负载按有效位置数乘 k 归一化，概率均值用相同有效位置。实际专家分发包含 PAD，应另行计数。",
+    },
     {
       myth: "Top-1 加重新归一化可以照常训练 router。",
       fact: "唯一权重恒为 1，LM 损失对 router 的梯度为 0；改用 raw 权重或只把 Top-1 作为演示。",

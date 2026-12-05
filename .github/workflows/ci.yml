@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Record actual commit and tree
+        run: git show -s --format='%H %T %P'
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -49,8 +51,11 @@ jobs:
             runner: xcode-27
     env:
       PW_BROWSER: ${{ matrix.browser }}
+      SURFACE_SCREENSHOTS: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Record actual commit and tree
+        run: git show -s --format='%H %T %P'
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -60,14 +65,55 @@ jobs:
       - name: Install Playwright browser and system dependencies
         run: pnpm --filter @looplab/web exec playwright install --with-deps "$PW_BROWSER"
       - name: Verify the shared Surface Gap contract
-        run: pnpm test:surface-contract --browser "$PW_BROWSER"
-      - name: Run product end-to-end, accessibility and Tight Surface checks
-        run: pnpm --filter @looplab/web test:e2e
+        id: shared-surface
+        run: >-
+          pnpm test:surface-contract --browser "$PW_BROWSER"
+          --out "$RUNNER_TEMP/looplab-shared-surface.json" --raw-out "$RUNNER_TEMP/looplab-shared-surface-raw.json"
+      - name: Linux desktop visual snapshots
+        id: linux-visual
+        if: ${{ matrix.browser == 'chromium' }}
+        run: >-
+          VISUAL=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/looplab-linux-visual.json"
+          pnpm --filter @looplab/web test:e2e tight-surface.spec.ts
+          --project desktop --grep '@visual' --retries=0 --reporter=list,json
+          --output "$RUNNER_TEMP/looplab-linux-visual"
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.linux-visual.outcome != 'skipped' }}
+        with:
+          name: playwright-linux-visual
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/looplab-linux-visual.json
+            ${{ runner.temp }}/looplab-linux-visual
+      - name: Run product end-to-end, accessibility and Tight Surface checks
+        if: ${{ !cancelled() && steps.shared-surface.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/looplab-product.json
+        run: pnpm --filter @looplab/web test:e2e
+      - name: WebKit Day 2 keyboard focus stress
+        if: ${{ !cancelled() && matrix.browser == 'webkit' }}
+        run: >-
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/looplab-webkit-scroll-focus.json"
+          pnpm --filter @looplab/web test:e2e lesson-table-keyboard.spec.ts
+          --grep 'day2' --repeat-each=8 --retries=0 --reporter=list,json
+          --output "$RUNNER_TEMP/looplab-webkit-scroll-focus"
+      - name: WebKit mobile sidebar alignment stress
+        if: ${{ !cancelled() && matrix.browser == 'webkit' }}
+        run: >-
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/looplab-webkit-sidebar.json"
+          pnpm --filter @looplab/web test:e2e tight-surface.spec.ts
+          --project webkit-mobile --grep '侧栏' --repeat-each=16 --retries=0 --reporter=list,json
+          --output "$RUNNER_TEMP/looplab-webkit-sidebar"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: playwright-report-${{ matrix.browser }}
-          path: apps/web/playwright-report
+          retention-days: 7
+          path: |
+            apps/web/playwright-report
+            ${{ runner.temp }}/looplab-shared-surface*.json
+            ${{ runner.temp }}/looplab-product.json
+            ${{ runner.temp }}/looplab-webkit-*
 
   python:
     runs-on: ubuntu-latest
@@ -76,6 +122,8 @@ jobs:
         working-directory: python
     steps:
       - uses: actions/checkout@v4
+      - name: Record actual commit and tree
+        run: git show -s --format='%H %T %P'
       - uses: astral-sh/setup-uv@v6
       - name: Install (locked; PyTorch from PyPI, runs on CPU)
         run: uv sync --locked

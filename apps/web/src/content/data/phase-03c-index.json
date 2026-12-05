@@ -1,0 +1,94 @@
+{
+  "release": {
+    "commit": "79a999a8dc26210b22b4324fe888fa3c20726f0a",
+    "tree": "e94dd1bbc0d799f11de6d347157472285e1b60ae",
+    "archiveSha256": "0a6df4b7912b5c082484d25bb53c6231585755f66af2ab264182818de569b29b",
+    "readOnlyArchiveSha256": "5892b2f1b5f7fa6ed452177fb63c0f1f5d69470ca4162937e8431506d89931b1",
+    "manifestSha256": "9593a200f5953a04c571a9b2296e7b82b8ba8ac54318ede1115b776e563c87b5",
+    "ledgerSha256": "e116f23afc61a4e3c41691ee28a19e344acdeec0af427c99f1acdf51934bfefa",
+    "ci": "https://github.com/meetrust/looplab/actions/runs/47165202614"
+  },
+  "primaryShard": "vartrack-flops-main-1",
+  "memberships": 93,
+  "reusedReferenceIds": [
+    "vartrack-data-D_loop_moe-s0",
+    "vartrack-data-D_loop_moe-s1",
+    "vartrack-data-D_loop_moe-s2"
+  ],
+  "overview": {
+    "plannedRuns": 90,
+    "scoredEndpoints": 89,
+    "testTraces": 79616,
+    "optimizerUpdates": 26850,
+    "processedPositions": 41241600,
+    "trainDenseMatmulEstimate": 94709927116800,
+    "trainIdealCausalMatmulEstimate": 90934227763200,
+    "ledgerEntries": 629,
+    "ledgerSeconds": 4441.2695016692305
+  },
+  "shards": [
+    {
+      "id": "vartrack-flops-main-1",
+      "label": "Vartrack · FLOPs 匹配",
+      "file": "vartrack-flops-main-1.json",
+      "archiveEntry": "results/v2/vartrack-flops-main-1.json",
+      "bytes": 3060878,
+      "sha256": "e99b113c3416ade9bc294ab101f04335992849fb164174c6bc40e047c180e8d8"
+    },
+    {
+      "id": "vartrack-params-main-1",
+      "label": "Vartrack · 参数匹配",
+      "file": "vartrack-params-main-1.json",
+      "archiveEntry": "results/v2/vartrack-params-main-1.json",
+      "bytes": 3061103,
+      "sha256": "4715d0acd4b5149278055038eea62a197e56d87e363f4127fa53bec08a4fbb63"
+    },
+    {
+      "id": "vartrack-data-main-1",
+      "label": "Vartrack · 数据匹配",
+      "file": "vartrack-data-main-1.json",
+      "archiveEntry": "results/v2/vartrack-data-main-1.json",
+      "bytes": 3061066,
+      "sha256": "9a080fd703e8ca15bd9e3dfa9efc8c05f9b3700925eaf1f28e19fba05ed730c7"
+    },
+    {
+      "id": "vartrack-data-controls-1",
+      "label": "Vartrack · 机制对照",
+      "file": "vartrack-data-controls-1.json",
+      "archiveEntry": "results/v2/vartrack-data-controls-1.json",
+      "bytes": 1404932,
+      "sha256": "e23c6ddea734dd9dfc7330b954a8706c1c65e6b2ad7a70c530fcad40bb3cbc63"
+    },
+    {
+      "id": "add-data-main-1",
+      "label": "Add · 数据匹配",
+      "file": "add-data-main-1.json",
+      "archiveEntry": "results/v2/add-data-main-1.json",
+      "bytes": 1834838,
+      "sha256": "2c120b50eabf4a7178a87bdcd44f4637811f9d725edd9592a9c4335629f17e4f"
+    },
+    {
+      "id": "parens-data-main-1",
+      "label": "Parens · 数据匹配",
+      "file": "parens-data-main-1.json",
+      "archiveEntry": "results/v2/parens-data-main-1.json",
+      "bytes": 1780554,
+      "sha256": "e1c4242af5d4dde00987a3d82d060d9d1226b33af8a95acd3f36d189effa867e"
+    }
+  ],
+  "sidecars": {
+    "baselines.json": {
+      "bytes": 17778,
+      "sha256": "e9cf5166d6eba9d5218ce6cca9df3be92aa8d426fb322d1e1d05a31fc6d6b13f"
+    },
+    "analysis-inputs.json": {
+      "bytes": 30567,
+      "sha256": "d189bd58a36405d092bdb1cf4441ea19cbd8553f379d8ebb0d58742de81cf92f"
+    }
+  },
+  "inputHashes": {
+    "experiment/test-release-pending.json": "b5e85592c4c2e4710e4c9d4ef6e4191a4635c52b9ee8b95fabacf32ed3f4216b",
+    "results/run-aggregates.json": "933fd8e1745150bb2167c76db251528d6a40831e222d9044ac8e1ceada8734f0",
+    "results/analysis.json": "6e97bcb554c956f35d4206b26e1774a4e8b4373721919b6b65c6eaa4e3f710cd"
+  }
+}

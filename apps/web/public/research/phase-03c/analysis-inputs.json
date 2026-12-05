@@ -1,0 +1,1066 @@
+{
+  "pairsByShard": {
+    "vartrack-flops-main-1": [
+      {
+        "cohort": "vartrack-flops",
+        "seed": 0,
+        "role": "primary",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "primary OOD hops 5/6/8"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s0",
+        "right": "vartrack-flops-A_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s0",
+        "right": "vartrack-flops-B_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s0",
+        "right": "vartrack-flops-C_loop_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 1,
+        "role": "primary",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "primary OOD hops 5/6/8"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s1",
+        "right": "vartrack-flops-A_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s1",
+        "right": "vartrack-flops-B_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s1",
+        "right": "vartrack-flops-C_loop_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 2,
+        "role": "primary",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "primary OOD hops 5/6/8"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s2",
+        "right": "vartrack-flops-A_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s2",
+        "right": "vartrack-flops-B_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s2",
+        "right": "vartrack-flops-C_loop_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 3,
+        "role": "primary",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "primary OOD hops 5/6/8"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s3",
+        "right": "vartrack-flops-A_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s3",
+        "right": "vartrack-flops-B_moe-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s3",
+        "right": "vartrack-flops-C_loop_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 4,
+        "role": "primary",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "primary OOD hops 5/6/8"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s4",
+        "right": "vartrack-flops-A_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s4",
+        "right": "vartrack-flops-B_moe-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-flops",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-flops-D_loop_moe-s4",
+        "right": "vartrack-flops-C_loop_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ],
+    "vartrack-params-main-1": [
+      {
+        "cohort": "vartrack-params",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s0",
+        "right": "vartrack-params-A_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s0",
+        "right": "vartrack-params-B_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s0",
+        "right": "vartrack-params-C_loop_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s1",
+        "right": "vartrack-params-A_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s1",
+        "right": "vartrack-params-B_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s1",
+        "right": "vartrack-params-C_loop_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s2",
+        "right": "vartrack-params-A_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s2",
+        "right": "vartrack-params-B_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s2",
+        "right": "vartrack-params-C_loop_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s3",
+        "right": "vartrack-params-A_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s3",
+        "right": "vartrack-params-B_moe-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s3",
+        "right": "vartrack-params-C_loop_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s4",
+        "right": "vartrack-params-A_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s4",
+        "right": "vartrack-params-B_moe-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-params",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-params-D_loop_moe-s4",
+        "right": "vartrack-params-C_loop_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ],
+    "vartrack-data-main-1": [
+      {
+        "cohort": "vartrack-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s0",
+        "right": "vartrack-data-A_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s0",
+        "right": "vartrack-data-B_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s0",
+        "right": "vartrack-data-C_loop_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s1",
+        "right": "vartrack-data-A_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s1",
+        "right": "vartrack-data-B_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s1",
+        "right": "vartrack-data-C_loop_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s2",
+        "right": "vartrack-data-A_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s2",
+        "right": "vartrack-data-B_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s2",
+        "right": "vartrack-data-C_loop_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s3",
+        "right": "vartrack-data-A_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s3",
+        "right": "vartrack-data-B_moe-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 3,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s3",
+        "right": "vartrack-data-C_loop_dense-s3",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s4",
+        "right": "vartrack-data-A_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s4",
+        "right": "vartrack-data-B_moe-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 4,
+        "role": "secondary descriptive",
+        "scope": [
+          "ID hop comparisons",
+          "hop curves",
+          "same-seed Vartrack comparisons"
+        ],
+        "left": "vartrack-data-D_loop_moe-s4",
+        "right": "vartrack-data-C_loop_dense-s4",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ],
+    "vartrack-data-controls-1": [
+      {
+        "cohort": "vartrack-data",
+        "seed": 0,
+        "role": "mechanism descriptive",
+        "scope": [
+          "gate comparison"
+        ],
+        "left": "vartrack-data-D_loop_moe-s0",
+        "right": "vartrack-data-D_fixed-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 0,
+        "role": "mechanism descriptive",
+        "scope": [
+          "fixed-gate depth comparison"
+        ],
+        "left": "vartrack-data-D_fixed-s0",
+        "right": "vartrack-data-depth_matched_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 1,
+        "role": "mechanism descriptive",
+        "scope": [
+          "gate comparison"
+        ],
+        "left": "vartrack-data-D_loop_moe-s1",
+        "right": "vartrack-data-D_fixed-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 1,
+        "role": "mechanism descriptive",
+        "scope": [
+          "fixed-gate depth comparison"
+        ],
+        "left": "vartrack-data-D_fixed-s1",
+        "right": "vartrack-data-depth_matched_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 2,
+        "role": "mechanism descriptive",
+        "scope": [
+          "gate comparison"
+        ],
+        "left": "vartrack-data-D_loop_moe-s2",
+        "right": "vartrack-data-D_fixed-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "vartrack-data",
+        "seed": 2,
+        "role": "mechanism descriptive",
+        "scope": [
+          "fixed-gate depth comparison"
+        ],
+        "left": "vartrack-data-D_fixed-s2",
+        "right": "vartrack-data-depth_matched_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ],
+    "add-data-main-1": [
+      {
+        "cohort": "add-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s0",
+        "right": "add-data-A_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s0",
+        "right": "add-data-B_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s0",
+        "right": "add-data-C_loop_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s1",
+        "right": "add-data-A_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s1",
+        "right": "add-data-B_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s1",
+        "right": "add-data-C_loop_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s2",
+        "right": "add-data-A_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s2",
+        "right": "add-data-B_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "add-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "digit-by-carry stratum",
+          "multicharacter strict EM"
+        ],
+        "left": "add-data-D_loop_moe-s2",
+        "right": "add-data-C_loop_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ],
+    "parens-data-main-1": [
+      {
+        "cohort": "parens-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s0",
+        "right": "parens-data-A_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s0",
+        "right": "parens-data-B_moe-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 0,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s0",
+        "right": "parens-data-C_loop_dense-s0",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s1",
+        "right": "parens-data-A_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s1",
+        "right": "parens-data-B_moe-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 1,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s1",
+        "right": "parens-data-C_loop_dense-s1",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s2",
+        "right": "parens-data-A_dense-s2",
+        "candidateBeforeRelease": false,
+        "missingOrIneligibleReasons": [
+          "parens-data-A_dense-s2: invocation segment limit reached",
+          "parens-data-A_dense-s2: exhausted 240s cumulative logical-run budget",
+          "parens-data-A_dense-s2: Resource limit termination by written decision; step-300 endpoint missing."
+        ]
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s2",
+        "right": "parens-data-B_moe-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      },
+      {
+        "cohort": "parens-data",
+        "seed": 2,
+        "role": "secondary descriptive",
+        "scope": [
+          "length-by-easy/hard stratum",
+          "count-only baseline diagnostics"
+        ],
+        "left": "parens-data-D_loop_moe-s2",
+        "right": "parens-data-C_loop_dense-s2",
+        "candidateBeforeRelease": true,
+        "missingOrIneligibleReasons": []
+      }
+    ]
+  },
+  "addMulticharacter": {
+    "add-data-A_dense-s0": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 38,
+      "teacherForcedSuccessCount": 38
+    },
+    "add-data-A_dense-s1": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 16,
+      "teacherForcedSuccessCount": 16
+    },
+    "add-data-A_dense-s2": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 34,
+      "teacherForcedSuccessCount": 34
+    },
+    "add-data-B_moe-s0": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 33,
+      "teacherForcedSuccessCount": 33
+    },
+    "add-data-B_moe-s1": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 22,
+      "teacherForcedSuccessCount": 22
+    },
+    "add-data-B_moe-s2": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 22,
+      "teacherForcedSuccessCount": 22
+    },
+    "add-data-C_loop_dense-s0": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 69,
+      "teacherForcedSuccessCount": 69
+    },
+    "add-data-C_loop_dense-s1": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 23,
+      "teacherForcedSuccessCount": 23
+    },
+    "add-data-C_loop_dense-s2": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 49,
+      "teacherForcedSuccessCount": 49
+    },
+    "add-data-D_loop_moe-s0": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 50,
+      "teacherForcedSuccessCount": 50
+    },
+    "add-data-D_loop_moe-s1": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 43,
+      "teacherForcedSuccessCount": 43
+    },
+    "add-data-D_loop_moe-s2": {
+      "key": [
+        "multicharacter",
+        true
+      ],
+      "sampleCount": 768,
+      "successCount": 18,
+      "teacherForcedSuccessCount": 18
+    }
+  }
+}

@@ -134,9 +134,9 @@ export const MISCONCEPTIONS = {
     at: { lesson: "day4", stage: "math" },
   },
   "balance-norm-n": {
-    name: "负载统计 f 按 token 数 N 归一化",
-    why: "“每个专家分到多少 token”最自然的分母是 N。",
-    counter: "Top-2 时一共有 $N\\cdot k$ 个分发槽位；按 N 归一化，均匀路由的损失会变成 k 而不是 1。",
+    name: "辅助负载直接除以处理位置数",
+    why: "容易漏乘 k，或者把 PAD 也算进辅助损失。",
+    counter: "辅助负载分母为 $|\\mathcal V|\\cdot k$，概率均值也只用有效位置 $\\mathcal V$。实际专家处理量包含 PAD。",
     at: { lesson: "day4", stage: "math" },
   },
   "balance-loss": {
@@ -148,7 +148,7 @@ export const MISCONCEPTIONS = {
   "balance-constant": {
     name: "负载均衡损失恒为 1，或越集中越小",
     why: "均匀路由时它恰好是 1，像一个归一化后的常数；也容易把它当成“路由有多确定”的指标。",
-    counter: "它衡量的是不均匀：$E\\sum_e f_e\\bar p_e$ 在均匀时取最小值 1；$E=4$、全部路由到概率 0.7 的专家 1 时是 $4\\times 0.7=2.8$。",
+    counter: "它衡量的是不均匀：$E\\sum_e f_e\\bar p_e$ 在两项都均匀时等于 1；$E=4$、全部路由到概率 0.7 的专家 1 时是 $4\\times 0.7=2.8$。",
     at: { lesson: "day4", stage: "math" },
   },
   "loop-params-times-t": {
@@ -298,15 +298,16 @@ export const MISCONCEPTIONS = {
     at: { lesson: "day4", stage: "math" },
   },
   "moe-params-vs-active": {
-    name: "MoE 的参数和每 token 计算都按 E 增长",
+    name: "增加 E 时，每 token 的专家计算按 E 增长",
     why: "稠密模型里两者成正比，习惯性地把这个比例套到 MoE 上。",
-    counter: "参数 $3Edf+dE$ 随 $E$ 增长；每个 token 只过 $k$ 个专家，计算约为 $3kdf+dE$ 次乘加；router 的 $dE$ 两边都要算。",
+    counter: "存储参数为 $3Edf+dE$，router 占 $dE$ 个。每 token 的矩阵乘法估算为所选专家 $6kdf$ 加完整路由投影 $2dE$ FLOPs。",
     at: { lesson: "day4", stage: "intuition" },
   },
   "gate-bounds": {
     name: "β = 0 时状态被清零，β = 1 时跳过核心",
     why: "门控像一个开关，0 和 1 的含义容易记反。",
-    counter: "$S_{r+1}=S_r+\\beta(\\hat S_{r+1}-S_r)$：$\\beta=0$ 时 $S_{r+1}=S_r$（核心被跳过），$\\beta=1$ 时 $S_{r+1}=R_\\theta(S_r)$。",
+    counter:
+      "$S_{r+1}=S_r+\\beta(\\hat S_{r+1}-S_r)$：$\\beta=0$ 时 $S_{r+1}=S_r$，当前实现仍执行候选 Core，$\\beta=1$ 时 $S_{r+1}=R_\\theta(S_r)$。",
     at: { lesson: "day5", stage: "math" },
   },
   "beta-per-token": {
@@ -410,7 +411,7 @@ export const MISCONCEPTIONS = {
   overclaim: {
     name: "均值差一点就能说谁更好",
     why: "表格里的数字有高有低，排名看起来很明确。",
-    counter: "A 0.20 ± 0.04 与 D 0.22 ± 0.03：差异小于种子间的波动，只能说没有观察到可分辨的差异。",
+    counter: "两组各自的均值和标准差无法确定同种子差值的波动。先核对可比运行，再用配对差计算不确定性。",
     at: { lesson: "day7", stage: "math" },
   },
   "verify-first": {

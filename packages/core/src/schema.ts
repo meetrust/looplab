@@ -5,6 +5,7 @@
  * 无法测得的指标写 null，界面显示“未测”，不得填入估计值冒充实测。
  */
 import { z } from "zod";
+import { validateConfig } from "./params.ts";
 
 export const SCHEMA_VERSION = 1;
 
@@ -20,24 +21,34 @@ export const VARIANT_LABEL: Record<VariantId, string> = {
   D_loop_moe: "D · Loop-MoE",
 };
 
-export const RunConfig = z.object({
-  d: z.number().int().positive(),
-  heads: z.number().int().positive(),
-  vocab: z.number().int().min(2),
-  context: z.number().int().positive(),
-  prelude: z.number().int().min(0),
-  core: z.number().int().positive(),
-  coda: z.number().int().min(0),
-  T: z.number().int().positive(),
-  ffn: z.enum(["moe", "dense"]),
-  E: z.number().int().positive(),
-  k: z.number().int().positive(),
-  f: z.number().int().positive(),
-  gate: z.enum(["learned", "fixed"]),
-  fixedBeta: z.number().min(0).max(1).nullable(),
-  routeMode: z.enum(["renorm", "raw"]),
-  tieEmbeddings: z.boolean(),
-});
+export const RunConfig = z
+  .object({
+    d: z.number().int().positive(),
+    heads: z.number().int().positive(),
+    vocab: z.number().int().min(2),
+    context: z.number().int().positive(),
+    prelude: z.number().int().min(0),
+    core: z.number().int().positive(),
+    coda: z.number().int().min(0),
+    T: z.number().int().positive(),
+    ffn: z.enum(["moe", "dense"]),
+    E: z.number().int().positive(),
+    k: z.number().int().positive(),
+    f: z.number().int().positive(),
+    gate: z.enum(["learned", "fixed"]),
+    fixedBeta: z.number().min(0).max(1).nullable(),
+    routeMode: z.enum(["renorm", "raw"]),
+    tieEmbeddings: z.boolean(),
+  })
+  .strict()
+  .superRefine((config, ctx) => {
+    for (const issue of validateConfig({ ...config, fixedBeta: config.fixedBeta ?? undefined })) {
+      if (issue.level === "error") ctx.addIssue({ code: "custom", path: [issue.field], message: issue.message });
+    }
+    if (config.gate === "fixed" && config.fixedBeta === null) {
+      ctx.addIssue({ code: "custom", path: ["fixedBeta"], message: "固定门控需要明确的 β。" });
+    }
+  });
 
 export const Curve = z
   .object({
