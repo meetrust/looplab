@@ -162,20 +162,99 @@ test("选择器边界：320px 真实键盘切换、箭头中心点按及长选�
   await page.keyboard.press("p");
   await expect(shard).toHaveValue("parens-data-main-1");
 
-  const position = await shard.evaluate((select: HTMLSelectElement) => {
-    select.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-    const arrow = select.nextElementSibling!.getBoundingClientRect();
+  const pointerProbe = await shard.evaluateHandle((select: HTMLSelectElement) => {
+    const rect = (element: Element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    const identify = (target: EventTarget | null) => (target instanceof Element ? { tag: target.tagName, id: target.id } : null);
+    const measure = () => {
+      const arrow = rect(select.nextElementSibling!);
+      const center = { x: arrow.x + arrow.width / 2, y: arrow.y + arrow.height / 2 };
+      const control = rect(select);
+      const hit = document.elementFromPoint(center.x, center.y);
+      return {
+        arrow,
+        center,
+        control,
+        position: { x: center.x - control.x - select.clientLeft, y: center.y - control.y - select.clientTop },
+        scroll: { x: window.scrollX, y: window.scrollY, viewportY: window.visualViewport?.pageTop },
+        connected: select.isConnected,
+        hit: identify(hit),
+        hitsSelect: hit === select,
+      };
+    };
+    const measurePointer = (event: PointerEvent) => ({
+      x: event.clientX,
+      y: event.clientY,
+      type: event.pointerType,
+      trusted: event.isTrusted,
+      target: identify(event.target),
+      targetIsSelect: event.target === select,
+      layout: measure(),
+    });
+    const diagnostic = {
+      beforeScroll: measure(),
+      stableFrames: null as { first: ReturnType<typeof measure>; second: ReturnType<typeof measure>; stable: boolean } | null,
+      pointer: null as ReturnType<typeof measurePointer> | null,
+    };
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        diagnostic.pointer = measurePointer(event);
+      },
+      { capture: true, once: true },
+    );
     select.addEventListener(
       "pointerdown",
-      (event) => select.setAttribute("data-test-arrow-pointer", `${event.pointerType}:${event.isTrusted}`),
-      {
-        once: true,
+      (event) => {
+        select.setAttribute("data-test-arrow-pointer", `${event.pointerType}:${event.isTrusted}`);
       },
+      { once: true },
     );
-    return { x: (arrow.left + arrow.right) / 2, y: (arrow.top + arrow.bottom) / 2 };
+    return { diagnostic, measure };
   });
-  await page.mouse.click(position.x, position.y);
-  await expect(shard).toHaveAttribute("data-test-arrow-pointer", "mouse:true");
+  const pointerDiagnostic = await pointerProbe.getProperty("diagnostic");
+  try {
+    await shard.scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          pointerProbe.evaluate(async ({ diagnostic, measure }) => {
+            const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            await nextFrame();
+            const first = measure();
+            await nextFrame();
+            const second = measure();
+            const stable = JSON.stringify(first) === JSON.stringify(second);
+            diagnostic.stableFrames = { first, second, stable };
+            return stable && second.connected && second.hitsSelect;
+          }),
+        { message: "箭头中心在连续绘制帧中稳定地命中原生 Select" },
+      )
+      .toBe(true);
+
+    const position = await pointerDiagnostic.evaluate(({ stableFrames }) => stableFrames!.second.position);
+    await shard.click({ position });
+    await expect(shard).toHaveAttribute("data-test-arrow-pointer", "mouse:true");
+    const { pointer } = await pointerDiagnostic.jsonValue();
+    expect(pointer).toMatchObject({
+      type: "mouse",
+      trusted: true,
+      target: { tag: "SELECT" },
+      targetIsSelect: true,
+      layout: { connected: true, hitsSelect: true },
+    });
+    expect(Math.abs(pointer!.x - pointer!.layout.center.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(pointer!.y - pointer!.layout.center.y)).toBeLessThanOrEqual(1);
+  } finally {
+    await testInfo.attach("arrow-pointer-action", {
+      body: JSON.stringify(await pointerDiagnostic.jsonValue(), null, 2),
+      contentType: "application/json",
+    });
+    await pointerDiagnostic.dispose();
+    await pointerProbe.dispose();
+  }
   await page.keyboard.press("Escape");
   await page.keyboard.press(tab);
   await expect(launch).toBeFocused();
@@ -201,6 +280,7 @@ test("选择器边界：320px 真实键盘切换、箭头中心点按及长选�
       ellipsis: css.textOverflow,
       textBoxWidth: select.clientWidth - Number.parseFloat(css.paddingLeft) - Number.parseFloat(css.paddingRight),
       viewport: window.innerWidth,
+      viewportHeight: window.innerHeight,
       documentWidth: document.documentElement.scrollWidth,
     };
   });
@@ -209,16 +289,13 @@ test("选择器边界：320px 真实键盘切换、箭头中心点按及长选�
   expect(geometry.ellipsis).toBe("ellipsis");
   expect(longOption.textWidth).toBeGreaterThan(geometry.textBoxWidth);
   expect(geometry.viewport).toBe(320);
+  expect(geometry.viewportHeight).toBe(780);
   await expectNoHorizontalScroll(page);
   const layout = await measureSelect(contrast, "对照与分层");
   expect(errors).toEqual([]);
   await testInfo.attach("long-option-320px", { body: await contrast.locator("..").screenshot(), contentType: "image/png" });
   await testInfo.attach("keyboard-pointer-and-clipping", {
-    body: JSON.stringify(
-      { keyboardFocus, keyboardValue: "parens-data-main-1", pointer: { ...position, trusted: true }, longOption, geometry, layout },
-      null,
-      2,
-    ),
+    body: JSON.stringify({ keyboardFocus, keyboardValue: "parens-data-main-1", longOption, geometry, layout }, null, 2),
     contentType: "application/json",
   });
 });
