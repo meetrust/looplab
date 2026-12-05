@@ -10,6 +10,7 @@ import type { ExperimentBundleV2 } from "@looplab/core/schema-v2";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { Note } from "@/components/ts/primitives";
 import { ScrollRegion } from "@/components/ts/scroll-region";
+import { NativeSelect } from "@/components/ui/native-select";
 import { buildContrasts, isPrimary, type LoadedStudy, PRIMARY_MIN_PAIRS, studyAsset, studyIndex } from "@/lib/formal-study";
 import { KV } from "./kit";
 import { LinePlot } from "./plot";
@@ -160,9 +161,8 @@ export function ResearchResults({
             <label className="cn-label" htmlFor={`${identity}-contrast`}>
               对照与分层
             </label>
-            <select
+            <NativeSelect
               id={`${identity}-contrast`}
-              className="cn-input"
               value={selected ? options.indexOf(selected) : 0}
               onChange={(e) => setContrastIndex(Number(e.target.value))}
             >
@@ -171,7 +171,7 @@ export function ResearchResults({
                   {contrast.leftVariant} − {contrast.rightVariant} · {contrast.measurement.id}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           {selected && <PairResults label="分层 Seed 配对明细" result={selected} />}
         </section>
@@ -182,15 +182,14 @@ export function ResearchResults({
           <label className="cn-label" htmlFor={`${identity}-split`}>
             评估数据划分
           </label>
-          <select
+          <NativeSelect
             id={`${identity}-split`}
-            className="cn-input"
             value={selectedSplit}
             onChange={(e) => setSplit(e.target.value === "test" ? "test" : "validation")}
           >
             <option value="validation">Validation</option>
             {assessments && <option value="test">Test</option>}
-          </select>
+          </NativeSelect>
         </div>
         {strata.length > 0 ? (
           <ResearchTable
@@ -221,13 +220,13 @@ export function ResearchResults({
           <label className="cn-label" htmlFor={`${identity}-run`}>
             查看 Run
           </label>
-          <select id={`${identity}-run`} className="cn-input" value={run?.id ?? ""} onChange={(e) => setRunId(e.target.value)}>
+          <NativeSelect id={`${identity}-run`} value={run?.id ?? ""} onChange={(e) => setRunId(e.target.value)}>
             {bundle.runs.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.id} · {status[r.status]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {run && <RunDetails key={run.id} run={run} bundle={bundle} />}
       </section>

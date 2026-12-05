@@ -655,11 +655,15 @@ code {
   margin-inline-start: 0;
   color: var(--dim);
 }
-.research-table tbody th:first-child {
+.research-table th[scope="row"] {
+  box-sizing: content-box;
+  min-inline-size: 15ch;
   max-inline-size: 15ch;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .research-table td {
+  box-sizing: content-box;
   min-inline-size: 8ch;
   overflow-wrap: anywhere;
 }

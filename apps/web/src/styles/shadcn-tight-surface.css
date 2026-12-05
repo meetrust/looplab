@@ -69,7 +69,7 @@
   background: var(--panel);
 }
 
-/* ---------- Input / Textarea / Label ---------- */
+/* ---------- Input / Textarea / Label / Select ---------- */
 .cn-label {
   display: block;
   font: 500 var(--fs-xs)/1.4 var(--font-body);
@@ -99,6 +99,25 @@
   line-height: 1.6;
   resize: vertical;
   min-height: calc(var(--h-filter) * 2);
+}
+.cn-select {
+  position: relative;
+}
+.cn-select > select {
+  display: block;
+  appearance: none;
+  padding-inline-end: calc(2 * var(--sp-3) + var(--icon-menu));
+  text-overflow: ellipsis;
+}
+.cn-select > svg {
+  position: absolute;
+  inset-inline-end: var(--sp-3);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: var(--icon-menu);
+  block-size: var(--icon-menu);
+  color: var(--ink);
+  pointer-events: none;
 }
 
 /* ---------- Slider ---------- */
@@ -396,6 +415,9 @@
   .cn-checkbox,
   .cn-radio-group-item {
     border: 1px solid ButtonText;
+  }
+  .cn-select > svg {
+    color: ButtonText;
   }
   .cn-tabs-indicator {
     display: none;
