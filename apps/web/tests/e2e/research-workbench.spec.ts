@@ -29,7 +29,7 @@ test("研究工作台列出唯一预注册主要对照及实际分子分母", as
   await test.info().attach("primary-comparison", { body: await result.screenshot(), contentType: "image/png" });
 });
 
-test("预算表 940×725：Run、状态和配置完整，容器可滚至末列", async ({ page, browserName }) => {
+test("预算表 940×725：Run、状态和配置完整，容器可滚至末列", async ({ page, browserName, isMobile }) => {
   await page.setViewportSize({ width: 940, height: 725 });
   await page.addInitScript(() => localStorage.setItem("looplab:theme", "day"));
   await open(page, "/workbench");
@@ -129,19 +129,45 @@ test("预算表 940×725：Run、状态和配置完整，容器可滚至末列",
   expect(start.lastColumnTextClipped).toBeGreaterThan(0);
   await scroller.focus();
   await expect(scroller).toBeFocused();
-  if (browserName === "webkit") {
+  const beforeInput = await measureScroll();
+  expect(beforeInput.offset).toBe(start.offset);
+  const mobileWebKit = browserName === "webkit" && isMobile;
+  const input = browserName === "webkit" && !isMobile ? "wheel" : "ArrowRight";
+  const keyPresses = input === "wheel" ? 0 : mobileWebKit ? 16 : 1;
+  const keyHoldMs = mobileWebKit ? 500 : 0;
+  if (input === "wheel") {
     await scroller.hover({ position: { x: 600, y: 80 } });
     await page.mouse.wheel(256, 0);
   } else {
-    await page.keyboard.press("ArrowRight");
+    // 移动 WebKit 模拟项目使用一串分开的方向键遍历整张表，以验证键盘输入。
+    for (let index = 0; index < keyPresses; index += 1) {
+      await page.keyboard.press(input, { delay: keyHoldMs });
+    }
   }
   await expect.poll(async () => (await measureScroll()).offset).toBeGreaterThan(start.offset);
   const afterInput = await measureScroll();
-  await scroller.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
+  expect(afterInput.viewportOffset).toBe(0);
+  if (mobileWebKit) {
+    await expect.poll(async () => (await measureScroll()).offset).toBe(start.max);
+  } else {
+    await scroller.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
+  }
   const end = await measureScroll();
-  await test
-    .info()
-    .attach("research-budget-scroll-geometry", { body: JSON.stringify({ start, afterInput, end }), contentType: "application/json" });
+  await test.info().attach("research-budget-scroll-geometry", {
+    body: JSON.stringify({
+      browserName,
+      isMobile,
+      input,
+      keyPresses,
+      keyHoldMs,
+      start,
+      beforeInput,
+      afterInput,
+      end,
+      endMethod: mobileWebKit ? "keyboard" : "element.scrollTo",
+    }),
+    contentType: "application/json",
+  });
   expect(end.offset).toBe(end.max);
   expect(end.lastColumnTextClipped).toBeLessThanOrEqual(1);
   expect(end.viewportOffset).toBe(0);
