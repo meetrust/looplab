@@ -29,6 +29,151 @@ test("研究工作台列出唯一预注册主要对照及实际分子分母", as
   await test.info().attach("primary-comparison", { body: await result.screenshot(), contentType: "image/png" });
 });
 
+test("预算表 940×725：Run、状态和配置完整，容器可滚至末列", async ({ page, browserName, isMobile }) => {
+  await page.setViewportSize({ width: 940, height: 725 });
+  await page.addInitScript(() => localStorage.setItem("looplab:theme", "day"));
+  await open(page, "/workbench");
+  await page.getByLabel("正式研究分片", { exact: true }).selectOption("vartrack-params-main-1");
+  await page.getByRole("button", { name: "查看正式研究" }).click();
+  await expect(page.getByRole("link", { name: "下载原始 V2 JSON" })).toHaveAttribute("href", /\/vartrack-params-main-1\.json$/);
+  const table = page.getByRole("table", { name: "模型配置与实际预算", exact: true });
+  await expect(table.locator("tbody tr")).toHaveCount(20);
+  await page.evaluate(() => document.fonts.ready);
+  await expectNoHorizontalScroll(page);
+  const scroller = page.getByRole("region", { name: "模型配置与实际预算", exact: true });
+  await scroller.evaluate((node) => window.scrollTo({ top: window.scrollY + node.getBoundingClientRect().top - 96, behavior: "instant" }));
+
+  const rows = await table.locator("tbody tr").evaluateAll((nodes) => {
+    function textBoxes(cell: HTMLTableCellElement) {
+      const range = document.createRange();
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      const boxes: DOMRect[] = [];
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (!text.textContent?.trim()) continue;
+        range.selectNodeContents(text);
+        boxes.push(...range.getClientRects());
+      }
+      return boxes;
+    }
+
+    function inlineOverflow(cell: HTMLTableCellElement, boxes: DOMRect[]) {
+      const bounds = cell.getBoundingClientRect();
+      return Math.max(0, ...boxes.map((box) => Math.max(bounds.left - box.left, box.right - bounds.right)));
+    }
+
+    return nodes.map((node) => {
+      const { cells } = node as HTMLTableRowElement;
+      const run = cells[0]!;
+      const status = cells[1]!;
+      const configuration = cells[2]!;
+      const statusCell = status.getBoundingClientRect();
+      const runBoxes = textBoxes(run);
+      const statusBoxes = textBoxes(status);
+      const configurationBoxes = textBoxes(configuration);
+      const tokens = [];
+      const walker = document.createTreeWalker(configuration, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        for (const match of text.textContent!.matchAll(/\b[dfN]=\d+/g)) {
+          range.setStart(text, match.index);
+          range.setEnd(text, match.index + match[0].length);
+          tokens.push({ value: match[0], fragments: range.getClientRects().length });
+        }
+      }
+      return {
+        id: run.textContent,
+        overflow: inlineOverflow(run, runBoxes),
+        crossesStatusCell: runBoxes.some((box) => box.right > statusCell.left + 0.25),
+        overlapsStatusText: runBoxes.some((box) =>
+          statusBoxes.some(
+            (statusBox) =>
+              Math.min(box.right, statusBox.right) - Math.max(box.left, statusBox.left) > 0.25 &&
+              Math.min(box.bottom, statusBox.bottom) - Math.max(box.top, statusBox.top) > 0.25,
+          ),
+        ),
+        status: status.textContent,
+        statusLines: new Set(statusBoxes.map((box) => box.top)).size,
+        statusOverflow: inlineOverflow(status, statusBoxes),
+        configurationOverflow: inlineOverflow(configuration, configurationBoxes),
+        tokens,
+      };
+    });
+  });
+  await test.info().attach("research-budget-row-geometry", { body: JSON.stringify(rows), contentType: "application/json" });
+  expect.soft(rows.filter((row) => row.overflow > 0.25 || row.crossesStatusCell || row.overlapsStatusText)).toEqual([]);
+  expect.soft(rows.filter((row) => row.status !== "已完成" || row.statusLines !== 1 || row.statusOverflow > 0.25)).toEqual([]);
+  expect
+    .soft(
+      rows.filter(
+        (row) => row.configurationOverflow > 0.25 || row.tokens.length !== 3 || row.tokens.some((token) => token.fragments !== 1),
+      ),
+    )
+    .toEqual([]);
+
+  const measureScroll = () =>
+    scroller.evaluate((node) => {
+      const edge = node.getBoundingClientRect().right;
+      const last = node.querySelector("tbody tr td:last-child")!;
+      const range = document.createRange();
+      range.selectNodeContents(last);
+      return {
+        offset: node.scrollLeft,
+        max: node.scrollWidth - node.clientWidth,
+        viewportOffset: window.scrollX,
+        lastColumnTextClipped: range.getBoundingClientRect().right - edge,
+      };
+    });
+
+  const start = await measureScroll();
+  expect(start.max).toBeGreaterThan(0);
+  expect(start.lastColumnTextClipped).toBeGreaterThan(0);
+  await scroller.focus();
+  await expect(scroller).toBeFocused();
+  const beforeInput = await measureScroll();
+  expect(beforeInput.offset).toBe(start.offset);
+  const mobileWebKit = browserName === "webkit" && isMobile;
+  const input = browserName === "webkit" && !isMobile ? "wheel" : "ArrowRight";
+  const keyPresses = input === "wheel" ? 0 : mobileWebKit ? 16 : 1;
+  const keyHoldMs = mobileWebKit ? 500 : 0;
+  if (input === "wheel") {
+    await scroller.hover({ position: { x: 600, y: 80 } });
+    await page.mouse.wheel(256, 0);
+  } else {
+    // 移动 WebKit 模拟项目使用一串分开的方向键遍历整张表，以验证键盘输入。
+    for (let index = 0; index < keyPresses; index += 1) {
+      await page.keyboard.press(input, { delay: keyHoldMs });
+    }
+  }
+  await expect.poll(async () => (await measureScroll()).offset).toBeGreaterThan(start.offset);
+  const afterInput = await measureScroll();
+  expect(afterInput.viewportOffset).toBe(0);
+  if (mobileWebKit) {
+    await expect.poll(async () => (await measureScroll()).offset).toBe(start.max);
+  } else {
+    await scroller.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
+  }
+  const end = await measureScroll();
+  await test.info().attach("research-budget-scroll-geometry", {
+    body: JSON.stringify({
+      browserName,
+      isMobile,
+      input,
+      keyPresses,
+      keyHoldMs,
+      start,
+      beforeInput,
+      afterInput,
+      end,
+      endMethod: mobileWebKit ? "keyboard" : "element.scrollTo",
+    }),
+    contentType: "application/json",
+  });
+  expect(end.offset).toBe(end.max);
+  expect(end.lastColumnTextClipped).toBeLessThanOrEqual(1);
+  expect(end.viewportOffset).toBe(0);
+  await expectNoHorizontalScroll(page);
+});
+
 for (const theme of ["night", "day"] as const) {
   test(`独立实验室真实 V2 导入 · ${theme} · 外部未验证且全页无 axe 违规`, async ({ page }) => {
     await page.addInitScript((value) => localStorage.setItem("looplab:theme", value), theme);

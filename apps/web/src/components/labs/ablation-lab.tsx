@@ -7,6 +7,7 @@ import { EmptyState, Note } from "@/components/ts/primitives";
 import { ScrollRegion } from "@/components/ts/scroll-region";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { importExperimentJson, MAX_BUNDLE_BYTES } from "@/lib/experiment-import";
 import { type LoadedStudy, loadStudyShard, studyIndex } from "@/lib/formal-study";
 import { Bars, fmt, heatClass, KV, LabFrame } from "./kit";
@@ -88,13 +89,13 @@ export function AblationLab({ resultHeading = "h2" }: { resultHeading?: "h2" | "
           <label className="cn-label" htmlFor={studyId}>
             正式研究分片
           </label>
-          <select id={studyId} className="cn-input" value={shard} onChange={(e) => setShard(e.target.value)}>
+          <NativeSelect id={studyId} value={shard} onChange={(e) => setShard(e.target.value)}>
             {studyIndex.shards.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <div className="btn-row">
             <Button
               onClick={() =>
@@ -394,13 +395,13 @@ function BundleView({ bundle, archive, source }: { bundle: ExperimentBundle; arc
             <label className="cn-label" htmlFor={routingId}>
               路由负载（选择一组 MoE 运行）
             </label>
-            <select id={routingId} className="cn-input" value={selRun.id} onChange={(e) => setSel(e.target.value)}>
+            <NativeSelect id={routingId} value={selRun.id} onChange={(e) => setSel(e.target.value)}>
               {moeRuns.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.id}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <RoutingView run={selRun} />
         </div>
